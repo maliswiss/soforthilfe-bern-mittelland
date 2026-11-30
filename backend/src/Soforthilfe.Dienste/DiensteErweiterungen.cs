@@ -15,6 +15,7 @@ using Soforthilfe.Dienste.Preise;
 using Soforthilfe.Dienste.Protokoll;
 using Soforthilfe.Dienste.Regionen;
 using Soforthilfe.Dienste.Sprachen;
+using Soforthilfe.Dienste.Vermittlung;
 using Soforthilfe.Dienste.Verstaendnis;
 
 namespace Soforthilfe.Dienste;
@@ -71,6 +72,9 @@ public static class DiensteErweiterungen
             konfiguration.GetValue("Matching:Gewichte:Verfuegbarkeit", standard.Verfuegbarkeit),
             konfiguration.GetValue("Matching:Gewichte:Erfahrung", standard.Erfahrung)).Normalisiert());
         dienste.AddScoped<IMatchingDienst, MatchingDienst>();
+
+        // Vermittlung: Anfrage an Helfende, Zusage und Absage; die erste Zusage gilt.
+        dienste.AddScoped<IVermittlungDienst, VermittlungDienst>();
 
         // Der Klassifikator wird beim Start einmal trainiert und danach nur noch gelesen.
         dienste.AddSingleton<ITextKlassifikator, TfIdfKlassifikator>();

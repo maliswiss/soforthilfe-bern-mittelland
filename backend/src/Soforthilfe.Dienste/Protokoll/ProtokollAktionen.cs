@@ -13,6 +13,11 @@ public static class ProtokollAktionen
     // Vorschläge des Smart-Matchings, nur mit Anzahl.
     public const string AnfrageVorgeschlagen = "Anfrage.Vorgeschlagen";
 
+    // Vermittlung: Anfrage an eine helfende Person, Zusage und Absage, ohne Namen und Kontaktdaten.
+    public const string VorschlagAngefragt = "Vorschlag.Angefragt";
+    public const string VorschlagAngenommen = "Vorschlag.Angenommen";
+    public const string VorschlagAbgelehnt = "Vorschlag.Abgelehnt";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
 }

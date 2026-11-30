@@ -159,6 +159,10 @@ public sealed class SoforthilfeDbContext : DbContext
             anfrage.HasOne(a => a.Konto).WithMany().HasForeignKey(a => a.KontoId).OnDelete(DeleteBehavior.Restrict);
             anfrage.HasOne(a => a.Kategorie).WithMany().HasForeignKey(a => a.KategorieId).OnDelete(DeleteBehavior.Restrict);
 
+            // Wird ein Helferprofil gelöscht, bleibt die Anfrage mit ihrem Verlauf erhalten.
+            anfrage.HasOne(a => a.AngenommenVon).WithMany().HasForeignKey(a => a.AngenommenVonHelferprofilId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             anfrage.HasQueryFilter(a => _mandant.Uebergreifend || a.RegionId == _mandant.RegionId);
         });
 
@@ -166,10 +170,16 @@ public sealed class SoforthilfeDbContext : DbContext
         {
             vorschlag.ToTable("Vorschlaege");
             vorschlag.Property(v => v.Begruendung).HasMaxLength(400);
+            // Vorhandene Vorschläge gelten nach der Migration als «Vorgeschlagen».
+            vorschlag.Property(v => v.Status).HasConversion<string>().HasMaxLength(20)
+                .HasDefaultValue(Vorschlagsstatus.Vorgeschlagen).ValueGeneratedNever();
 
             // Eine helfende Person erscheint höchstens einmal je Anfrage; gelesen wird je Anfrage nach Rang.
             vorschlag.HasIndex(v => new { v.AnfrageId, v.HelferprofilId }).IsUnique();
             vorschlag.HasIndex(v => v.RegionId);
+
+            // Offene Anfragen einer helfenden Person werden je Profil und Stand gelesen.
+            vorschlag.HasIndex(v => new { v.HelferprofilId, v.Status });
 
             vorschlag.HasOne(v => v.Anfrage).WithMany().HasForeignKey(v => v.AnfrageId).OnDelete(DeleteBehavior.Cascade);
             vorschlag.HasOne(v => v.Helferprofil).WithMany().HasForeignKey(v => v.HelferprofilId).OnDelete(DeleteBehavior.Cascade);

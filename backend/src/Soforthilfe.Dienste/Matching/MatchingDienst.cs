@@ -6,6 +6,7 @@ using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Orte;
 using Soforthilfe.Dienste.Preise;
 using Soforthilfe.Dienste.Protokoll;
+using Soforthilfe.Dienste.Vermittlung;
 using Soforthilfe.Dienste.Verstaendnis;
 
 namespace Soforthilfe.Dienste.Matching;
@@ -93,10 +94,12 @@ public sealed class MatchingDienst(
             .ToListAsync(abbruch);
 
         // Preisangaben wie jetzt, damit der Preis vor der Zusage dem aktuellen Profil entspricht (Anforderung A9).
+        // Kontaktdaten der zusagenden Person nur für die anfragende Person selbst, nicht für Koordination und Verwaltung.
         var bezahlpflichtig = anfrage.Kategorie?.Kostenpflichtig ?? false;
         var jetzt = DateTimeOffset.UtcNow;
         return vorschlaege
-            .Select(v => Info(v, preise.Berechnen(HelferprofilDienst.Preise(v.Helferprofil!), bezahlpflichtig, jetzt)))
+            .Select(v => Info(v, preise.Berechnen(HelferprofilDienst.Preise(v.Helferprofil!), bezahlpflichtig, jetzt),
+                nurVon is not null && Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, v.Status) ? Kontakt(v.Helferprofil!) : null))
             .ToList();
     }
 
@@ -167,7 +170,14 @@ public sealed class MatchingDienst(
         ErstelltAm = jetzt,
     };
 
-    private static VorschlagInfo Info(Vorschlag v, PreisInfo? preis)
+    // Bei Betrieben der Betriebsname, sonst der Name des Kontos; Adresse aus dem Helferprofil.
+    private static KontaktInfo Kontakt(Helferprofil profil) => new(
+        profil.Betriebsname ?? profil.Konto?.Anzeigename ?? string.Empty,
+        profil.Konto?.Telefon,
+        profil.Konto?.EMail ?? string.Empty,
+        profil.Adresse);
+
+    private static VorschlagInfo Info(Vorschlag v, PreisInfo? preis, KontaktInfo? kontakt)
     {
         var profil = v.Helferprofil!;
         var teilpunkte = new Teilpunkte(v.TeilpunkteDistanz, v.TeilpunkteFaehigkeit, v.TeilpunkteBewertung,
@@ -195,6 +205,10 @@ public sealed class MatchingDienst(
             v.Begruendung,
             Begruendung.Kriterien(teilpunkte, verwendet),
             preis,
-            v.ErstelltAm);
+            v.ErstelltAm,
+            v.Status,
+            v.AngefragtAm,
+            v.BeantwortetAm,
+            kontakt);
     }
 }

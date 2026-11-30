@@ -1,6 +1,6 @@
 # Schnittstelle
 
-Stand Release 2. Die Schnittstelle ist eine REST-API unter `/api`. Sie spricht JSON; Feldnamen beginnen mit einem Kleinbuchstaben (`eMail`, `kategorieId`). In der Containerplattform ist sie 체ber den Lastverteiler unter `https://localhost/api` erreichbar, in der Entwicklung unter `http://localhost:5000/api`.
+Stand Release 2, erg채nzt um die Vermittlung aus Release 3. Die Schnittstelle ist eine REST-API unter `/api`. Sie spricht JSON; Feldnamen beginnen mit einem Kleinbuchstaben (`eMail`, `kategorieId`). In der Containerplattform ist sie 체ber den Lastverteiler unter `https://localhost/api` erreichbar, in der Entwicklung unter `http://localhost:5000/api`.
 
 ## Endpunkte
 
@@ -23,6 +23,11 @@ Stand Release 2. Die Schnittstelle ist eine REST-API unter `/api`. Sie spricht J
 | GET | `/api/anfragen/{id}` | wie oben | einzelne Anfrage; fremde Anfragen liefern `404` |
 | POST | `/api/anfragen/vorschau` | offen | Unverbindliche Vorschau zu Kategorie und Postleitzahl: bis drei Helfende mit Begr체ndung und Preisangaben; Namen nur angemeldet, Telefonnummern nie ([matching.md](matching.md)) |
 | GET | `/api/anfragen/{id}/vorschlaege` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Vorschl채ge des Smart-Matchings nach Rang mit Punktzahl, Begr체ndung, Teilpunkten aller Kriterien und bei kostenpflichtigen Kategorien den Preisangaben ([matching.md](matching.md)) |
+| POST | `/api/anfragen/{id}/vorschlaege/{vorschlagId}/anfragen` | Hilfesuchende (eigene) | vorgeschlagene Person anfragen ([vermittlung.md](vermittlung.md)) |
+| GET | `/api/vorschlaege/offen` | Helfende | Anfragen, zu denen die Person angefragt ist, ohne Namen und Kontaktdaten der anfragenden Person |
+| POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; die erste Zusage gilt, danach `409` |
+| POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen |
+| GET | `/api/einsaetze` | Helfende | Anfragen mit eigener Zusage, mit Kontaktdaten der anfragenden Person |
 | GET | `/api/anfragen/{id}/kandidaten` | Koordination, Mandantenadministration, Plattformbetrieb | Kandidaten der Kandidatensuche nach Postleitzahl, F채higkeit und Suchradius, n채chste zuerst ([matching.md](matching.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
 | PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos 채ndern |
@@ -186,7 +191,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | `403` | Rolle fehlt oder Kopf `X-Region` passt nicht zum Konto |
 | `404` | nicht vorhanden, auch f체r Daten einer fremden Region |
 | `405` | Methode nicht erlaubt, zum Beispiel Koordinaten per `GET` |
-| `409` | E-Mail-Adresse oder Region besteht bereits |
+| `409` | E-Mail-Adresse oder Region besteht bereits; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen |
 | `413` | Anfrage zu gross, zum Beispiel eine Sprachdatei 체ber 1 MB |
 | `415` | Medientyp nicht unterst체tzt, zum Beispiel ein Upload statt JSON |
 | `451` | Notfall-Stopp: Hinweis auf einen gesundheitlichen Notfall, die Anfrage wird nicht vermittelt |
@@ -204,6 +209,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | 6 | Keine Mehrwertnummern (Anforderung A10) | 0900, 0901 und 0906 auch als +41 oder 0041 und mit Trennzeichen abgelehnt, Feld `telefon` |
 | 7 | Kostenlos und kostenpflichtig getrennt (Anforderung A12) | jede Kategorie ist entweder kostenlos oder kostenpflichtig; die Anfrage meldet `bezahlpflichtig` |
 | 8 | Genaue Adresse getrennt | `adresse` getrennt von `plz` und `ort` gespeichert |
+| 9 | Kontaktdaten erst nach der Zusage | Name, Telefon, E-Mail-Adresse und Adresse nur f체r die beiden Beteiligten, nach einem Abbruch nicht mehr ([vermittlung.md](vermittlung.md)) |
 
 ## Pr체fung
 

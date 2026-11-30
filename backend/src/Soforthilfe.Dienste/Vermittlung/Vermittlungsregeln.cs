@@ -1,0 +1,26 @@
+using Soforthilfe.Datenzugriff.Modell;
+
+namespace Soforthilfe.Dienste.Vermittlung;
+
+/// <summary>
+/// Regeln der Vermittlung zwischen anfragender und helfender Person, ohne Datenbank und darum direkt prüfbar.
+/// Die anfragende Person wählt selbst, wen sie anfragt; die erste Zusage gilt.
+/// </summary>
+public static class Vermittlungsregeln
+{
+    /// <summary>Solange niemand zugesagt hat und die Anfrage nicht abgeschlossen ist, läuft die Vermittlung.</summary>
+    public static bool AnfrageOffen(AnfrageStatus status) => status is AnfrageStatus.Offen or AnfrageStatus.Vorgeschlagen;
+
+    /// <summary>Angefragt werden kann nur, wer noch nicht angefragt wurde und noch nicht geantwortet hat.</summary>
+    public static bool KannAngefragtWerden(Vorschlagsstatus status) => status == Vorschlagsstatus.Vorgeschlagen;
+
+    /// <summary>Zusagen oder absagen kann nur, wer angefragt wurde und noch nicht geantwortet hat.</summary>
+    public static bool KannAntworten(Vorschlagsstatus status) => status == Vorschlagsstatus.Benachrichtigt;
+
+    /// <summary>
+    /// Kontaktdaten gibt es erst nach der Zusage und nur für die zusagende Person; nach einem Abbruch nicht mehr.
+    /// </summary>
+    public static bool KontaktFreigegeben(AnfrageStatus anfrage, Vorschlagsstatus vorschlag) =>
+        vorschlag == Vorschlagsstatus.Angenommen
+        && anfrage is AnfrageStatus.Angenommen or AnfrageStatus.Unterwegs or AnfrageStatus.Erledigt;
+}

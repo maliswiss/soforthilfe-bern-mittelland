@@ -89,16 +89,17 @@ export function tokenInhalt(token) {
 
 /**
  * Helfende Person mit gespeichertem Profil in Bern/Mittelland, auf Wunsch von der Koordination verifiziert
- * (Nachweis «E-Mail-Adresse des Kontos»). Braucht für die Freigabe TESTDATEN_PASSWORT.
- * @returns {Promise<{ token: string, profil: any }>}
+ * (Nachweis «E-Mail-Adresse des Kontos»). Braucht für die Freigabe TESTDATEN_PASSWORT. Telefon (Konto) und
+ * Adresse (Profil) sind freiwillig.
+ * @returns {Promise<{ token: string, profil: any, eMail: string }>}
  */
-export async function helferprofil({ plz, ort, radiusKm = 10, skills, preise = {}, verifiziert = true, koordination, typ = 0, betriebsname = null }) {
-  const konto = await neuesKonto(BERN, HELFENDE);
+export async function helferprofil({ plz, ort, radiusKm = 10, skills, preise = {}, verifiziert = true, koordination, typ = 0, betriebsname = null, telefon = null, adresse = null }) {
+  const konto = await neuesKonto(BERN, HELFENDE, telefon ? { telefon } : {});
   const alle = (await aufruf('GET', '/api/skills')).inhalt;
   const skillIds = skills.map((code) => alle.find((s) => s.code === code).id);
   const gespeichert = await aufruf('PUT', '/api/helferprofil', {
     token: konto.token,
-    daten: { typ, betriebsname, plz, ort, radiusKm, skillIds, ...preise },
+    daten: { typ, betriebsname, plz, ort, radiusKm, skillIds, adresse, ...preise },
   });
   if (gespeichert.status !== 200) {
     throw new Error(`Helferprofil nicht gespeichert: ${gespeichert.status}`);
@@ -115,5 +116,5 @@ export async function helferprofil({ plz, ort, radiusKm = 10, skills, preise = {
     }
   }
 
-  return { token: konto.token, profil: gespeichert.inhalt };
+  return { token: konto.token, profil: gespeichert.inhalt, eMail: konto.adresse };
 }

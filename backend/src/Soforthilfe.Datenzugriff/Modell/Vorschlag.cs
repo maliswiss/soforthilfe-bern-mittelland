@@ -58,4 +58,12 @@ public sealed class Vorschlag
     public string Begruendung { get; set; } = string.Empty;
 
     public DateTimeOffset ErstelltAm { get; set; }
+
+    public Vorschlagsstatus Status { get; set; } = Vorschlagsstatus.Vorgeschlagen;
+
+    // Zeitpunkt, zu dem die anfragende Person diese helfende Person angefragt hat.
+    public DateTimeOffset? AngefragtAm { get; set; }
+
+    // Zeitpunkt der Zusage oder Absage.
+    public DateTimeOffset? BeantwortetAm { get; set; }
 }

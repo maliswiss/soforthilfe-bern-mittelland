@@ -44,4 +44,11 @@ public sealed class Anfrage
     public AnfrageStatus Status { get; set; } = AnfrageStatus.Offen;
 
     public DateTimeOffset ErstelltAm { get; set; }
+
+    // Erste Zusage: wann und von welchem Helferprofil. Weitere Zusagen sind danach nicht mehr möglich.
+    public DateTimeOffset? AngenommenAm { get; set; }
+
+    public Guid? AngenommenVonHelferprofilId { get; set; }
+
+    public Helferprofil? AngenommenVon { get; set; }
 }

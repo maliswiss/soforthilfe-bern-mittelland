@@ -49,6 +49,12 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
+                    b.Property<DateTimeOffset?>("AngenommenAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AngenommenVonHelferprofilId")
+                        .HasColumnType("uuid");
+
                     b.Property<double?>("EinordnungKonfidenz")
                         .HasColumnType("double precision");
 
@@ -97,6 +103,8 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasColumnType("character varying(120)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AngenommenVonHelferprofilId");
 
                     b.HasIndex("KategorieId");
 
@@ -699,6 +707,12 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<Guid>("AnfrageId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("AngefragtAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("BeantwortetAm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Begruendung")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -740,6 +754,12 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<Guid>("RegionId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Vorgeschlagen");
+
                     b.Property<double>("TeilpunkteBewertung")
                         .HasColumnType("double precision");
 
@@ -757,12 +777,12 @@ namespace Soforthilfe.Datenzugriff.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("HelferprofilId");
-
                     b.HasIndex("RegionId");
 
                     b.HasIndex("AnfrageId", "HelferprofilId")
                         .IsUnique();
+
+                    b.HasIndex("HelferprofilId", "Status");
 
                     b.ToTable("Vorschlaege", (string)null);
                 });
@@ -784,6 +804,11 @@ namespace Soforthilfe.Datenzugriff.Migrations
 
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Anfrage", b =>
                 {
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Helferprofil", "AngenommenVon")
+                        .WithMany()
+                        .HasForeignKey("AngenommenVonHelferprofilId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Soforthilfe.Datenzugriff.Modell.Kategorie", "Kategorie")
                         .WithMany()
                         .HasForeignKey("KategorieId")
@@ -800,6 +825,8 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasForeignKey("RegionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("AngenommenVon");
 
                     b.Navigation("Kategorie");
 

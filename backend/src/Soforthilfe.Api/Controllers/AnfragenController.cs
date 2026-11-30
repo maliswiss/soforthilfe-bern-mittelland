@@ -9,6 +9,7 @@ using Soforthilfe.Dienste.Konten;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Orte;
 using Soforthilfe.Dienste.Regionen;
+using Soforthilfe.Dienste.Vermittlung;
 using Soforthilfe.Dienste.Verstaendnis;
 
 namespace Soforthilfe.Api.Controllers;
@@ -24,7 +25,8 @@ public sealed class AnfragenController(
     IKandidatenSuche kandidaten,
     IMatchingDienst matching,
     IOrtDienst orte,
-    IRegionDienst regionen) : ControllerBase
+    IRegionDienst regionen,
+    IVermittlungDienst vermittlung) : ControllerBase
 {
     private const string Lesende = Rollen.Hilfesuchende + "," + Rollen.KontenEinsehen;
 
@@ -169,6 +171,32 @@ public sealed class AnfragenController(
         var vorschlaege = await matching.VorschlaegeAsync(id, NurEigene(), abbruch);
         return vorschlaege is null ? NotFound() : Ok(vorschlaege.Select(VorschlagAntwort.Aus).ToList());
     }
+
+    // Die anfragende Person fragt eine vorgeschlagene helfende Person an. Mehrere Personen können nacheinander
+    // angefragt werden; die erste Zusage gilt. Antwort: die aktualisierten Vorschläge.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/vorschlaege/{vorschlagId:guid}/anfragen")]
+    public async Task<IActionResult> Anfragen(Guid id, Guid vorschlagId, CancellationToken abbruch)
+    {
+        var kontoId = KontoId() ?? Guid.Empty;
+        var fehler = await vermittlung.AnfragenAsync(id, vorschlagId, kontoId, abbruch);
+        if (fehler is not null)
+        {
+            return VermittlungsFehler(fehler.Value);
+        }
+
+        var vorschlaege = await matching.VorschlaegeAsync(id, kontoId, abbruch);
+        return Ok(vorschlaege!.Select(VorschlagAntwort.Aus).ToList());
+    }
+
+    private ObjectResult VermittlungsFehler(VermittlungFehler fehler) => fehler switch
+    {
+        VermittlungFehler.AnfrageNichtOffen => this.Fehler(StatusCodes.Status409Conflict, "Anfrage nicht mehr offen",
+            "Diese Anfrage wurde bereits vergeben oder abgeschlossen."),
+        VermittlungFehler.BereitsAngefragt => this.Fehler(StatusCodes.Status409Conflict, "Bereits angefragt",
+            "Diese Person wurde bereits angefragt oder hat schon geantwortet."),
+        _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage oder Vorschlag nicht gefunden."),
+    };
 
     private Guid? KontoId() => Guid.TryParse(User.FindFirstValue("sub"), out var id) ? id : null;
 
