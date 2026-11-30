@@ -54,6 +54,22 @@ Haben alle Angefragten abgesagt und ist niemand mehr anzufragen, erweitert die S
 
 Bei dringenden Anliegen fragt die anfragende Person alle Vorschläge auf einmal an, die noch nicht angefragt sind. Alle erhalten die Anfrage zum selben Zeitpunkt. Wer zuerst zusagt, erhält den Einsatz; für alle übrigen ist die Anfrage danach nicht mehr aktuell (Regel 3).
 
+## Antwortfrist und Eskalation
+
+Sagt niemand zu, bleibt die Anfrage an die angefragten Personen offen; die Vermittlung eskaliert in zwei Stufen. Gezählt wird ab der ersten Anfrage an eine helfende Person.
+
+| Dringlichkeit | Antwortfrist | Erinnerung | Koordination |
+|---|---|---|---|
+| hoch | 5 Minuten | nach 5 Minuten | nach 10 Minuten |
+| mittel | 20 Minuten | nach 20 Minuten | nach 40 Minuten |
+| tief | 60 Minuten | nach 60 Minuten | nach 120 Minuten |
+
+Nach der Frist erhält die anfragende Person eine Erinnerung: weitere Personen anfragen oder die Suche erweitern. Nach der doppelten Frist geht die Anfrage an die Koordination der Region. Die Anfrage meldet beide Stufen in `erinnertAm` und `anKoordinationAm`; die Koordination sieht sie in der Liste der Anfragen ihrer Region. Eine Zusage bleibt auch danach möglich und beendet die Eskalation.
+
+Die Prüfung läuft im Hintergrund der Schnittstelle, standardmässig alle 30 Sekunden. Sie sucht über alle Regionen und ändert jede Anfrage in ihrer eigenen Region. Jede Stufe wird nur gesetzt, wenn sie noch fehlt und niemand zugesagt hat; so gilt sie genau einmal, auch wenn mehrere Instanzen der Schnittstelle gleichzeitig prüfen.
+
+Fristen und Takt lassen sich im Abschnitt `Vermittlung` von `appsettings.json` oder über die Umgebung einstellen, zum Beispiel `Vermittlung__AntwortfristSekunden__Hoch=300` oder `Vermittlung__PruefintervallSekunden=30`. Werte von null oder kleiner verhindern den Start. Die CI verkürzt die Frist für tiefe Dringlichkeit auf 2 Sekunden und prüft jede Sekunde, damit der Schnittstellentest die Eskalation in Sekunden durchläuft.
+
 ## Endpunkte
 
 | Methode | Pfad | Zugriff | Zweck |
@@ -104,6 +120,8 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `Vorschlag.Abgelehnt` | ohne Detail |
 | `Anfrage.SucheErweitert` | Radius vorher und nachher und Anzahl neuer Vorschläge, zum Beispiel «5 km auf 10 km, 1 neuer Vorschlag»; von selbst mit dem Zusatz «automatisch nach Absage aller Angefragten» |
 | `Anfrage.AlleAngefragt` | Anzahl, zum Beispiel «3 Personen angefragt» |
+| `Anfrage.Erinnerung` | «Antwortfrist ohne Zusage abgelaufen» |
+| `Anfrage.AnKoordination` | «Doppelte Antwortfrist ohne Zusage abgelaufen» |
 
 ## Tests
 
@@ -111,5 +129,7 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 |---|---|---|
 | Einheitentests | [`VermittlungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/VermittlungsregelnTests.cs) | offene Anfrage, wer angefragt werden und wer antworten kann, Freigabe der Kontaktdaten |
 | Einheitentests | [`SucheErweiternTests.cs`](../backend/tests/Soforthilfe.Tests/SucheErweiternTests.cs) | doppelter Radius bis 50 km, Radius einer Anfrage, automatische Erweiterung nach Absage aller Angefragten |
+| Einheitentests | [`EskalationTests.cs`](../backend/tests/Soforthilfe.Tests/EskalationTests.cs) | Antwortfrist nach Dringlichkeit, Erinnerung, Koordination, jede Stufe einmal, ungültige Fristen |
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
 | Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |
+| Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |

@@ -49,6 +49,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
+                    b.Property<DateTimeOffset?>("AnKoordinationAm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset?>("AngenommenAm")
                         .HasColumnType("timestamp with time zone");
 
@@ -61,6 +64,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<string>("Erfassungsweg")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
+
+                    b.Property<DateTimeOffset?>("ErinnertAm")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("ErstelltAm")
                         .HasColumnType("timestamp with time zone");

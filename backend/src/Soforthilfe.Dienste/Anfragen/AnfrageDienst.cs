@@ -165,5 +165,7 @@ public sealed partial class AnfrageDienst(
         anfrage.Erfassungsweg is { } weg ? (int?)weg : null,
         anfrage.Kategorie?.Kennung,
         anfrage.AngenommenAm,
-        Suchradius.FuerAnfrage(anfrage));
+        Suchradius.FuerAnfrage(anfrage),
+        anfrage.ErinnertAm,
+        anfrage.AnKoordinationAm);
 }

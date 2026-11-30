@@ -76,6 +76,15 @@ public static class DiensteErweiterungen
         // Vermittlung: Anfrage an Helfende, Zusage und Absage; die erste Zusage gilt.
         dienste.AddScoped<IVermittlungDienst, VermittlungDienst>();
 
+        // Antwortfristen aus «Vermittlung:AntwortfristSekunden» und Takt der Prüfung; ungültige Werte verhindern den Start.
+        var fristen = VermittlungEinstellungen.Standard;
+        dienste.AddSingleton(new VermittlungEinstellungen(
+            TimeSpan.FromSeconds(konfiguration.GetValue("Vermittlung:AntwortfristSekunden:Hoch", fristen.FristHoch.TotalSeconds)),
+            TimeSpan.FromSeconds(konfiguration.GetValue("Vermittlung:AntwortfristSekunden:Mittel", fristen.FristMittel.TotalSeconds)),
+            TimeSpan.FromSeconds(konfiguration.GetValue("Vermittlung:AntwortfristSekunden:Niedrig", fristen.FristNiedrig.TotalSeconds)),
+            TimeSpan.FromSeconds(konfiguration.GetValue("Vermittlung:PruefintervallSekunden", fristen.Pruefintervall.TotalSeconds))).Geprueft());
+        dienste.AddHostedService<EskalationsPruefung>();
+
         // Der Klassifikator wird beim Start einmal trainiert und danach nur noch gelesen.
         dienste.AddSingleton<ITextKlassifikator, TfIdfKlassifikator>();
 

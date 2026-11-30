@@ -22,6 +22,10 @@ public static class ProtokollAktionen
     public const string AnfrageSucheErweitert = "Anfrage.SucheErweitert";
     public const string AnfrageAlleAngefragt = "Anfrage.AlleAngefragt";
 
+    // Antwortfrist ohne Zusage: Erinnerung an die anfragende Person, danach Übergabe an die Koordination.
+    public const string AnfrageErinnerung = "Anfrage.Erinnerung";
+    public const string AnfrageAnKoordination = "Anfrage.AnKoordination";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
 }

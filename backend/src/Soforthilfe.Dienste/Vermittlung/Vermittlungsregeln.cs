@@ -24,6 +24,29 @@ public static class Vermittlungsregeln
     public static bool AlleAbgesagt(IReadOnlyCollection<Vorschlagsstatus> staende) =>
         staende.Count > 0 && staende.All(s => s == Vorschlagsstatus.Abgelehnt);
 
+    /// <summary>Antwortfrist nach Dringlichkeit.</summary>
+    public static TimeSpan Antwortfrist(Prioritaet prioritaet, VermittlungEinstellungen einstellungen) => prioritaet switch
+    {
+        Prioritaet.Hoch => einstellungen.FristHoch,
+        Prioritaet.Mittel => einstellungen.FristMittel,
+        _ => einstellungen.FristNiedrig,
+    };
+
+    /// <summary>
+    /// Fällige Stufe ohne Zusage, gezählt ab der ersten Anfrage: nach der Antwortfrist eine Erinnerung an die
+    /// anfragende Person, nach der doppelten Frist die Übergabe an die Koordination. Jede Stufe gilt nur einmal.
+    /// </summary>
+    public static Eskalationsstufe Eskalation(DateTimeOffset ersteAnfrage, TimeSpan frist, DateTimeOffset jetzt, bool erinnert)
+    {
+        var gewartet = jetzt - ersteAnfrage;
+        if (gewartet >= frist * 2)
+        {
+            return Eskalationsstufe.Koordination;
+        }
+
+        return gewartet >= frist && !erinnert ? Eskalationsstufe.Erinnerung : Eskalationsstufe.Keine;
+    }
+
     /// <summary>
     /// Kontaktdaten gibt es erst nach der Zusage und nur für die zusagende Person; nach einem Abbruch nicht mehr.
     /// </summary>

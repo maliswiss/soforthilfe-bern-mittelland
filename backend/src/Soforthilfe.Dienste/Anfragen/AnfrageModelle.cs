@@ -6,6 +6,7 @@ namespace Soforthilfe.Dienste.Anfragen;
 /// (0 Kategorieauswahl, 1 Regeln, 2 maschinelles Lernen, 3 Sprachmodell, leer ohne Kategorie) sind Zahlen.
 /// Über den Code der Kategorie zeigt die Oberfläche den Namen in der gewählten Sprache. AngenommenAm ist der
 /// Zeitpunkt der ersten Zusage, SuchradiusKm der aktuelle Suchradius (nach Dringlichkeit oder erweitert).
+/// ErinnertAm und AnKoordinationAm melden die Eskalation ohne Zusage.
 /// </summary>
 public sealed record AnfrageInfo(
     Guid Id,
@@ -23,7 +24,9 @@ public sealed record AnfrageInfo(
     int? Erfassungsweg,
     string? KategorieCode,
     DateTimeOffset? AngenommenAm,
-    int SuchradiusKm);
+    int SuchradiusKm,
+    DateTimeOffset? ErinnertAm,
+    DateTimeOffset? AnKoordinationAm);
 
 /// <summary>
 /// Daten einer neuen Anfrage: Kategorie, Freitext oder beides, dazu der Einsatzort. Ohne Prioritaet wird die

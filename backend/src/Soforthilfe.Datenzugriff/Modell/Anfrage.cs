@@ -54,4 +54,10 @@ public sealed class Anfrage
     public Guid? AngenommenVonHelferprofilId { get; set; }
 
     public Helferprofil? AngenommenVon { get; set; }
+
+    // Antwortfrist ohne Zusage abgelaufen: Erinnerung an die anfragende Person, nach der doppelten Frist Übergabe
+    // an die Koordination. Gezählt wird ab der ersten Anfrage an eine helfende Person.
+    public DateTimeOffset? ErinnertAm { get; set; }
+
+    public DateTimeOffset? AnKoordinationAm { get; set; }
 }
