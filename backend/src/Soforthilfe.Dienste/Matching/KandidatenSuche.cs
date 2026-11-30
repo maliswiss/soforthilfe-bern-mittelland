@@ -25,7 +25,7 @@ public sealed class KandidatenSuche(SoforthilfeDbContext datenbank, IOrtDienst o
             return null;
         }
 
-        var suchradius = Suchradius.FuerPrioritaet(anfrage.Prioritaet);
+        var suchradius = Suchradius.FuerAnfrage(anfrage);
         if (anfrage.Kategorie is null)
         {
             return new KandidatenErgebnis(suchradius, true, []);

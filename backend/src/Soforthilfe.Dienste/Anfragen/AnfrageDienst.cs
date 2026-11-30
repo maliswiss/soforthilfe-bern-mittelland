@@ -164,5 +164,6 @@ public sealed partial class AnfrageDienst(
         anfrage.Kategorie?.Kostenpflichtig ?? false,
         anfrage.Erfassungsweg is { } weg ? (int?)weg : null,
         anfrage.Kategorie?.Kennung,
-        anfrage.AngenommenAm);
+        anfrage.AngenommenAm,
+        Suchradius.FuerAnfrage(anfrage));
 }

@@ -24,6 +24,8 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/anfragen/vorschau` | offen | Unverbindliche Vorschau zu Kategorie und Postleitzahl: bis drei Helfende mit Begründung und Preisangaben; Namen nur angemeldet, Telefonnummern nie ([matching.md](matching.md)) |
 | GET | `/api/anfragen/{id}/vorschlaege` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Vorschläge des Smart-Matchings nach Rang mit Punktzahl, Begründung, Teilpunkten aller Kriterien und bei kostenpflichtigen Kategorien den Preisangaben ([matching.md](matching.md)) |
 | POST | `/api/anfragen/{id}/vorschlaege/{vorschlagId}/anfragen` | Hilfesuchende (eigene) | vorgeschlagene Person anfragen ([vermittlung.md](vermittlung.md)) |
+| POST | `/api/anfragen/{id}/vorschlaege/alle-anfragen` | Hilfesuchende (eigene) | «Dringend: alle gleichzeitig»: alle noch nicht angefragten Vorschläge anfragen |
+| POST | `/api/anfragen/{id}/suche-erweitern` | Hilfesuchende (eigene) | Suchradius verdoppeln, höchstens 50 km |
 | GET | `/api/vorschlaege/offen` | Helfende | Anfragen, zu denen die Person angefragt ist, ohne Namen und Kontaktdaten der anfragenden Person |
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; die erste Zusage gilt, danach `409` |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen |
@@ -191,7 +193,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | `403` | Rolle fehlt oder Kopf `X-Region` passt nicht zum Konto |
 | `404` | nicht vorhanden, auch für Daten einer fremden Region |
 | `405` | Methode nicht erlaubt, zum Beispiel Koordinaten per `GET` |
-| `409` | E-Mail-Adresse oder Region besteht bereits; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen |
+| `409` | E-Mail-Adresse oder Region besteht bereits; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen, Suche bereits auf 50 km erweitert |
 | `413` | Anfrage zu gross, zum Beispiel eine Sprachdatei über 1 MB |
 | `415` | Medientyp nicht unterstützt, zum Beispiel ein Upload statt JSON |
 | `451` | Notfall-Stopp: Hinweis auf einen gesundheitlichen Notfall, die Anfrage wird nicht vermittelt |

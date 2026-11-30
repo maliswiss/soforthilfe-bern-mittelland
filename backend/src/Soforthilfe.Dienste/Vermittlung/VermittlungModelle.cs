@@ -42,6 +42,16 @@ public sealed record EinsatzInfo(
     KontaktInfo? Kontakt);
 
 /// <summary>
+/// Ergebnis von «Suche erweitern»: Radius vorher und nachher und die Anzahl neuer Vorschläge.
+/// </summary>
+public sealed record SucheErweitertInfo(int VorherKm, int SuchradiusKm, int NeueVorschlaege);
+
+/// <summary>
+/// Ergebnis von «Dringend: alle gleichzeitig»: Anzahl der angefragten Personen.
+/// </summary>
+public sealed record AlleAngefragtInfo(int Angefragt);
+
+/// <summary>
 /// Gründe, aus denen ein Schritt der Vermittlung nicht möglich ist.
 /// </summary>
 public enum VermittlungFehler
@@ -60,6 +70,12 @@ public enum VermittlungFehler
 
     // Die Antwort ist nicht mehr möglich, zum Beispiel nach einer Absage oder weil eine andere Person zugesagt hat.
     NichtMehrOffen,
+
+    // Der Suchradius hat die Grenze bereits erreicht.
+    MaximalerSuchradius,
+
+    // Es gibt keinen Vorschlag mehr, der noch nicht angefragt ist.
+    KeineVorschlaege,
 }
 
 /// <summary>

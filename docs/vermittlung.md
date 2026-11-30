@@ -44,11 +44,23 @@ Gespeichert wird der Name des Stands, an der Schnittstelle gilt die Zahl. Vorsch
 | 7 | Kontaktdaten nur für die Beteiligten | Die Koordination sieht den Stand der Vorschläge, aber keine Kontaktdaten. Nach einem Abbruch werden keine Kontaktdaten mehr ausgeliefert |
 | 8 | Nachvollziehbar ohne Personendaten | Anfrage, Zusage und Absage stehen im Protokoll, nur mit Anfrage und festem Text |
 
+## Suche erweitern
+
+Findet sich niemand, erweitert die anfragende Person die Suche. Der Suchradius verdoppelt sich, höchstens bis 50 km, zum Beispiel bei tiefer Dringlichkeit 5, 10, 20, 40 und 50 km. Der Einsatzradius der Helfenden gilt weiterhin: Wer nur 10 km weit fährt, kommt auch bei 50 km Suchradius nicht für eine Anfrage in 20 km Entfernung in Frage. Neue Vorschläge kommen mit den nächsten Rängen hinten dazu; bestehende Vorschläge bleiben, wer abgesagt hat, wird nicht erneut vorgeschlagen.
+
+Haben alle Angefragten abgesagt und ist niemand mehr anzufragen, erweitert die Schnittstelle die Suche von selbst um eine Stufe. Die anfragende Person sieht danach die neuen Vorschläge und den neuen Radius in `suchradiusKm` der Anfrage.
+
+## Dringend: alle gleichzeitig
+
+Bei dringenden Anliegen fragt die anfragende Person alle Vorschläge auf einmal an, die noch nicht angefragt sind. Alle erhalten die Anfrage zum selben Zeitpunkt. Wer zuerst zusagt, erhält den Einsatz; für alle übrigen ist die Anfrage danach nicht mehr aktuell (Regel 3).
+
 ## Endpunkte
 
 | Methode | Pfad | Zugriff | Zweck |
 |---|---|---|---|
 | POST | `/api/anfragen/{id}/vorschlaege/{vorschlagId}/anfragen` | Hilfesuchende (eigene Anfrage) | vorgeschlagene Person anfragen; liefert die aktualisierten Vorschläge |
+| POST | `/api/anfragen/{id}/vorschlaege/alle-anfragen` | Hilfesuchende (eigene Anfrage) | «Dringend: alle gleichzeitig»; liefert `angefragt` und `hinweis` |
+| POST | `/api/anfragen/{id}/suche-erweitern` | Hilfesuchende (eigene Anfrage) | Suchradius verdoppeln, höchstens 50 km; liefert `suchradiusKm`, `neueVorschlaege` und `hinweis` |
 | GET | `/api/vorschlaege/offen` | Helfende | Anfragen, zu denen die Person angefragt ist und noch nicht geantwortet hat, dringende zuerst |
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; liefert den Einsatz mit den Kontaktdaten der anfragenden Person |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen; Antwort `204` |
@@ -60,6 +72,12 @@ Offene Anfrage einer helfenden Person:
 { "vorschlagId": "…", "anfrageId": "…", "kategorie": "Nachbarschaftshilfe", "kategorieCode": "nachbarschaftshilfe",
   "freitext": "Hilfe beim Tragen", "plz": "3314", "ort": "Schalunen", "distanzMeter": 0, "prioritaet": 1,
   "zeitfenster": "heute Abend", "bezahlpflichtig": false, "angefragtAm": "…", "erstelltAm": "…" }
+```
+
+Antwort von «Suche erweitern»:
+
+```
+{ "suchradiusKm": 20, "neueVorschlaege": 1, "hinweis": "Suche auf 20 km erweitert." }
 ```
 
 Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Person um `kontakt` mit `name`, `telefon`, `eMail` und `adresse`; vorher und für alle anderen ist `kontakt` leer. Die Anfrage selbst meldet den Zeitpunkt der Zusage in `angenommenAm`.
@@ -74,6 +92,8 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `409` | Diese Anfrage wurde bereits vergeben oder abgeschlossen. | Anfrage nach einer Zusage oder nach dem Abschluss |
 | `409` | Diese Anfrage wurde bereits von einer anderen Person übernommen. | Zusage, nachdem eine andere Person zugesagt hat |
 | `409` | Dieser Vorschlag ist nicht mehr offen. | Antwort nach der eigenen Absage oder ohne Anfrage |
+| `409` | Es gibt keine Vorschläge, die noch nicht angefragt sind. Erweitern Sie die Suche. | «alle gleichzeitig», wenn alle schon angefragt sind |
+| `409` | Die Suche ist bereits auf 50 km erweitert. | «Suche erweitern» an der Grenze |
 
 ## Protokoll
 
@@ -82,10 +102,14 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `Vorschlag.Angefragt` | Rang des angefragten Vorschlags, zum Beispiel «Rang 1» |
 | `Vorschlag.Angenommen` | «Kontaktdaten beider Seiten freigegeben» |
 | `Vorschlag.Abgelehnt` | ohne Detail |
+| `Anfrage.SucheErweitert` | Radius vorher und nachher und Anzahl neuer Vorschläge, zum Beispiel «5 km auf 10 km, 1 neuer Vorschlag»; von selbst mit dem Zusatz «automatisch nach Absage aller Angefragten» |
+| `Anfrage.AlleAngefragt` | Anzahl, zum Beispiel «3 Personen angefragt» |
 
 ## Tests
 
 | Ebene | Ort | Inhalt |
 |---|---|---|
 | Einheitentests | [`VermittlungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/VermittlungsregelnTests.cs) | offene Anfrage, wer angefragt werden und wer antworten kann, Freigabe der Kontaktdaten |
+| Einheitentests | [`SucheErweiternTests.cs`](../backend/tests/Soforthilfe.Tests/SucheErweiternTests.cs) | doppelter Radius bis 50 km, Radius einer Anfrage, automatische Erweiterung nach Absage aller Angefragten |
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
+| Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |

@@ -98,6 +98,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int?>("SuchradiusKm")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Zeitfenster")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");

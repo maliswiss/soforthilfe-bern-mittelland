@@ -35,6 +35,9 @@ public sealed class Anfrage
 
     public Prioritaet Prioritaet { get; set; } = Prioritaet.Mittel;
 
+    // Erweiterter Suchradius in Kilometern; leer, solange der Radius der Dringlichkeit gilt.
+    public int? SuchradiusKm { get; set; }
+
     // Weg, auf dem die Kategorie bestimmt wurde; leer, wenn keine Stufe sicher entschieden hat.
     public Erfassungsweg? Erfassungsweg { get; set; }
 

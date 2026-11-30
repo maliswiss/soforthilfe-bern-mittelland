@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Protokoll;
 
 namespace Soforthilfe.Dienste.Vermittlung;
@@ -9,7 +10,10 @@ namespace Soforthilfe.Dienste.Vermittlung;
 /// Vermittlung in der Region der laufenden Anfrage; der Datenzugriff trennt die Regionen. Im Protokoll stehen nur
 /// Vorgang, Anfrage und ein fester Text, nie Namen oder Kontaktdaten.
 /// </summary>
-public sealed class VermittlungDienst(SoforthilfeDbContext datenbank, IProtokollDienst protokoll) : IVermittlungDienst
+public sealed class VermittlungDienst(
+    SoforthilfeDbContext datenbank,
+    IMatchingDienst matching,
+    IProtokollDienst protokoll) : IVermittlungDienst
 {
     public async Task<VermittlungFehler?> AnfragenAsync(Guid anfrageId, Guid vorschlagId, Guid kontoId, CancellationToken abbruch)
     {
@@ -172,7 +176,77 @@ public sealed class VermittlungDienst(SoforthilfeDbContext datenbank, IProtokoll
 
         await protokoll.SchreibenAsync(ProtokollAktionen.VorschlagAbgelehnt, ProtokollAktionen.ObjektAnfrage,
             vorschlag.AnfrageId.ToString(), null, abbruch);
+
+        // Haben alle Angefragten abgesagt und ist niemand mehr anzufragen, wird die Suche von selbst erweitert.
+        var anfrage = await datenbank.Anfragen.FirstOrDefaultAsync(a => a.Id == vorschlag.AnfrageId, abbruch);
+        if (anfrage is not null && Vermittlungsregeln.AnfrageOffen(anfrage.Status))
+        {
+            var staende = await datenbank.Vorschlaege
+                .Where(v => v.AnfrageId == anfrage.Id)
+                .Select(v => v.Status)
+                .ToListAsync(abbruch);
+            if (Vermittlungsregeln.AlleAbgesagt(staende))
+            {
+                await ErweiternAsync(anfrage, automatisch: true, abbruch);
+            }
+        }
+
         return null;
+    }
+
+    public async Task<VermittlungErgebnis<SucheErweitertInfo>> SucheErweiternAsync(Guid anfrageId, Guid kontoId, CancellationToken abbruch)
+    {
+        var anfrage = await datenbank.Anfragen.FirstOrDefaultAsync(a => a.Id == anfrageId && a.KontoId == kontoId, abbruch);
+        if (anfrage is null)
+        {
+            return VermittlungErgebnis<SucheErweitertInfo>.Mit(VermittlungFehler.NichtGefunden);
+        }
+
+        if (!Vermittlungsregeln.AnfrageOffen(anfrage.Status))
+        {
+            return VermittlungErgebnis<SucheErweitertInfo>.Mit(VermittlungFehler.AnfrageNichtOffen);
+        }
+
+        var ergebnis = await ErweiternAsync(anfrage, automatisch: false, abbruch);
+        return ergebnis is null
+            ? VermittlungErgebnis<SucheErweitertInfo>.Mit(VermittlungFehler.MaximalerSuchradius)
+            : VermittlungErgebnis<SucheErweitertInfo>.Ok(ergebnis);
+    }
+
+    public async Task<VermittlungErgebnis<AlleAngefragtInfo>> AlleAnfragenAsync(Guid anfrageId, Guid kontoId, CancellationToken abbruch)
+    {
+        var anfrage = await datenbank.Anfragen.AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == anfrageId && a.KontoId == kontoId, abbruch);
+        if (anfrage is null)
+        {
+            return VermittlungErgebnis<AlleAngefragtInfo>.Mit(VermittlungFehler.NichtGefunden);
+        }
+
+        if (!Vermittlungsregeln.AnfrageOffen(anfrage.Status))
+        {
+            return VermittlungErgebnis<AlleAngefragtInfo>.Mit(VermittlungFehler.AnfrageNichtOffen);
+        }
+
+        var neue = await datenbank.Vorschlaege
+            .Where(v => v.AnfrageId == anfrageId && v.Status == Vorschlagsstatus.Vorgeschlagen)
+            .ToListAsync(abbruch);
+        if (neue.Count == 0)
+        {
+            return VermittlungErgebnis<AlleAngefragtInfo>.Mit(VermittlungFehler.KeineVorschlaege);
+        }
+
+        // Alle zum selben Zeitpunkt; wer zuerst zusagt, erhält den Einsatz, die übrigen sind danach nicht mehr aktuell.
+        var jetzt = DateTimeOffset.UtcNow;
+        foreach (var vorschlag in neue)
+        {
+            vorschlag.Status = Vorschlagsstatus.Benachrichtigt;
+            vorschlag.AngefragtAm = jetzt;
+        }
+
+        await datenbank.SaveChangesAsync(abbruch);
+        await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageAlleAngefragt, ProtokollAktionen.ObjektAnfrage,
+            anfrageId.ToString(), neue.Count == 1 ? "1 Person angefragt" : $"{neue.Count} Personen angefragt", abbruch);
+        return VermittlungErgebnis<AlleAngefragtInfo>.Ok(new AlleAngefragtInfo(neue.Count));
     }
 
     public async Task<IReadOnlyList<EinsatzInfo>?> EinsaetzeAsync(Guid kontoId, CancellationToken abbruch)
@@ -186,6 +260,26 @@ public sealed class VermittlungDienst(SoforthilfeDbContext datenbank, IProtokoll
             .OrderByDescending(a => a.AngenommenAm)
             .ToListAsync(abbruch);
         return liste.Select(Einsatz).ToList();
+    }
+
+    // Verdoppelt den Suchradius bis zur Grenze und ergänzt die Vorschläge; null, wenn die Grenze erreicht ist.
+    private async Task<SucheErweitertInfo?> ErweiternAsync(Anfrage anfrage, bool automatisch, CancellationToken abbruch)
+    {
+        var vorher = Suchradius.FuerAnfrage(anfrage);
+        if (!Suchradius.KannErweitern(vorher))
+        {
+            return null;
+        }
+
+        var nachher = Suchradius.Erweitert(vorher);
+        anfrage.SuchradiusKm = nachher;
+        await datenbank.SaveChangesAsync(abbruch);
+
+        var neue = await matching.VorschlaegeErzeugenAsync(anfrage.Id, abbruch);
+        var text = $"{vorher} km auf {nachher} km, " + (neue == 1 ? "1 neuer Vorschlag" : $"{neue} neue Vorschläge");
+        await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageSucheErweitert, ProtokollAktionen.ObjektAnfrage,
+            anfrage.Id.ToString(), automatisch ? $"automatisch nach Absage aller Angefragten: {text}" : text, abbruch);
+        return new SucheErweitertInfo(vorher, nachher, neue);
     }
 
     private Task<Guid?> ProfilIdAsync(Guid kontoId, CancellationToken abbruch) =>

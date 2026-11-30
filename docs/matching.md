@@ -23,6 +23,8 @@ Die Distanz gilt zwischen den Punkten der Postleitzahlen aus dem Ortschaftenverz
 | mittel | 10 km |
 | tief | 5 km |
 
+Mit «Suche erweitern» verdoppelt die anfragende Person den Suchradius, höchstens bis 50 km; der Einsatzradius der Helfenden gilt weiterhin ([vermittlung.md](vermittlung.md)).
+
 Die Kandidaten sind nach Distanz geordnet, bei gleicher Distanz nach Kennung. Helferprofile ohne Punkt, etwa aus Testdaten, erhalten beim Start der Schnittstelle den Punkt ihrer Postleitzahl.
 
 Koordination und Verwaltung sehen die Kandidaten einer Anfrage ihrer Region unter `GET /api/anfragen/{id}/kandidaten`: Name, Postleitzahl und Ort, Distanz, Einsatzradius und Verfügbarkeit, ohne Telefonnummer und Adresse.

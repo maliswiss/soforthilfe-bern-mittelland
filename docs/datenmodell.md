@@ -88,6 +88,7 @@ erDiagram
     text Status
     text Erfassungsweg
     float EinordnungKonfidenz
+    int SuchradiusKm
     timestamptz AngenommenAm
     uuid AngenommenVonHelferprofilId FK
   }
@@ -171,7 +172,7 @@ erDiagram
 | `Helferprofile` | Privatperson oder Betrieb, Einsatzgebiet, Radius, Fähigkeiten und Verfügbarkeit helfender Personen ([helferprofil.md](helferprofil.md)) | genau eine |
 | `Verifizierungen` | Nachweise zu Helferprofilen ohne Ausweisdokumente: Art, normalisierter Wert, Stand der Prüfung ([verifizierung.md](verifizierung.md)) | genau eine |
 | `HelferprofilSkills` | Zuordnung Profil zu Fähigkeit | über das Profil |
-| `Anfragen` | Anliegen mit Kategorie und/oder Freitext, Ort, Zeitfenster, Dringlichkeit und Status | genau eine |
+| `Anfragen` | Anliegen mit Kategorie und/oder Freitext, Ort, Zeitfenster, Dringlichkeit, Status und erweitertem Suchradius | genau eine |
 | `Vorschlaege` | Vorschläge des Smart-Matchings je Anfrage mit Rang, Punktzahl, Teilpunkten, Gewichten und Begründung ([matching.md](matching.md)), dazu Stand der Vermittlung mit Zeitpunkt von Anfrage und Antwort ([vermittlung.md](vermittlung.md)) | genau eine |
 | `Protokoll` | Sicherheitsrelevante Vorgänge wie der Notfall-Stopp, ohne Personendaten | eine oder keine (ohne Anmeldung) |
 | `Sprachen` | Importierte Sprachen der Oberfläche mit ihren Texten ([mehrsprachigkeit.md](mehrsprachigkeit.md)) | für alle Regionen gleich |
@@ -212,6 +213,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 16 | `Sprachen.Texte` als `jsonb` mit dem Sprachcode als Schlüssel; Deutsch und Französisch bleiben in der Oberfläche mitgeliefert | neue Sprachen und Korrekturen gelten ohne Deployment; ohne Datenbankeintrag bleibt die Oberfläche vollständig |
 | 17 | `Vorschlaege` speichern Teilpunkte, Gewichte und Begründung je Vorschlag; eine helfende Person höchstens einmal je Anfrage | jeder Vorschlag bleibt nachvollziehbar, auch wenn sich Gewichte oder Profil später ändern ([matching.md](matching.md)) |
 | 18 | Der Stand der Vermittlung liegt am Vorschlag; die Anfrage hält die erste Zusage in `AngenommenAm` und `AngenommenVonHelferprofilId` | Anfrage, Zusage und Absage je Person bleiben nachvollziehbar; die Zusage wird in einem einzigen bedingten Schritt gesetzt, darum gilt genau eine ([vermittlung.md](vermittlung.md)) |
+| 19 | `Anfragen.SuchradiusKm` bleibt leer, solange der Radius der Dringlichkeit gilt; gesetzt erst mit «Suche erweitern» | der Radius folgt ohne Erweiterung weiterhin der Dringlichkeit; die Erweiterung ist an der Anfrage sichtbar ([vermittlung.md](vermittlung.md)) |
 
 ## Testdaten
 

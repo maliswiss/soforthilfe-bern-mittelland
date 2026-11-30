@@ -189,12 +189,43 @@ public sealed class AnfragenController(
         return Ok(vorschlaege!.Select(VorschlagAntwort.Aus).ToList());
     }
 
+    // «Dringend: alle gleichzeitig»: alle Vorschläge, die noch nicht angefragt sind, auf einmal anfragen.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/vorschlaege/alle-anfragen")]
+    public async Task<IActionResult> AlleAnfragen(Guid id, CancellationToken abbruch)
+    {
+        var ergebnis = await vermittlung.AlleAnfragenAsync(id, KontoId() ?? Guid.Empty, abbruch);
+        return ergebnis.Wert is { } wert
+            ? Ok(new { angefragt = wert.Angefragt, hinweis = "Anfrage an alle Vorschläge gesendet. Die erste Zusage gilt." })
+            : VermittlungsFehler(ergebnis.Fehler!.Value);
+    }
+
+    // «Suche erweitern»: doppelter Suchradius, höchstens 50 km; der Einsatzradius der Helfenden gilt weiterhin.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/suche-erweitern")]
+    public async Task<IActionResult> SucheErweitern(Guid id, CancellationToken abbruch)
+    {
+        var ergebnis = await vermittlung.SucheErweiternAsync(id, KontoId() ?? Guid.Empty, abbruch);
+        return ergebnis.Wert is { } wert
+            ? Ok(new
+            {
+                suchradiusKm = wert.SuchradiusKm,
+                neueVorschlaege = wert.NeueVorschlaege,
+                hinweis = $"Suche auf {wert.SuchradiusKm} km erweitert.",
+            })
+            : VermittlungsFehler(ergebnis.Fehler!.Value);
+    }
+
     private ObjectResult VermittlungsFehler(VermittlungFehler fehler) => fehler switch
     {
         VermittlungFehler.AnfrageNichtOffen => this.Fehler(StatusCodes.Status409Conflict, "Anfrage nicht mehr offen",
             "Diese Anfrage wurde bereits vergeben oder abgeschlossen."),
         VermittlungFehler.BereitsAngefragt => this.Fehler(StatusCodes.Status409Conflict, "Bereits angefragt",
             "Diese Person wurde bereits angefragt oder hat schon geantwortet."),
+        VermittlungFehler.KeineVorschlaege => this.Fehler(StatusCodes.Status409Conflict, "Keine weiteren Vorschläge",
+            "Es gibt keine Vorschläge, die noch nicht angefragt sind. Erweitern Sie die Suche."),
+        VermittlungFehler.MaximalerSuchradius => this.Fehler(StatusCodes.Status409Conflict, "Suche nicht erweiterbar",
+            "Die Suche ist bereits auf 50 km erweitert."),
         _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage oder Vorschlag nicht gefunden."),
     };
 

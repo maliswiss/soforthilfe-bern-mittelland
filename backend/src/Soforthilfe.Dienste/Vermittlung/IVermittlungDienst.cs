@@ -18,6 +18,15 @@ public interface IVermittlungDienst
     /// <summary>Absage der helfenden Person. Null bei Erfolg.</summary>
     Task<VermittlungFehler?> AblehnenAsync(Guid vorschlagId, Guid kontoId, CancellationToken abbruch);
 
+    /// <summary>
+    /// «Suche erweitern»: verdoppelt den Suchradius der eigenen offenen Anfrage bis höchstens 50 km und ergänzt die
+    /// Vorschläge. Wer abgesagt hat, wird nicht erneut vorgeschlagen.
+    /// </summary>
+    Task<VermittlungErgebnis<SucheErweitertInfo>> SucheErweiternAsync(Guid anfrageId, Guid kontoId, CancellationToken abbruch);
+
+    /// <summary>«Dringend: alle gleichzeitig»: fragt alle Vorschläge an, die noch nicht angefragt sind.</summary>
+    Task<VermittlungErgebnis<AlleAngefragtInfo>> AlleAnfragenAsync(Guid anfrageId, Guid kontoId, CancellationToken abbruch);
+
     /// <summary>Einsätze der helfenden Person nach ihrer Zusage, neueste zuerst; null ohne Helferprofil.</summary>
     Task<IReadOnlyList<EinsatzInfo>?> EinsaetzeAsync(Guid kontoId, CancellationToken abbruch);
 }

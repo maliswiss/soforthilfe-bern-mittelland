@@ -18,6 +18,13 @@ public static class Vermittlungsregeln
     public static bool KannAntworten(Vorschlagsstatus status) => status == Vorschlagsstatus.Benachrichtigt;
 
     /// <summary>
+    /// Alle Vorschläge abgesagt: Niemand ist mehr anzufragen und niemand mehr angefragt. Dann wird die Suche von
+    /// selbst erweitert.
+    /// </summary>
+    public static bool AlleAbgesagt(IReadOnlyCollection<Vorschlagsstatus> staende) =>
+        staende.Count > 0 && staende.All(s => s == Vorschlagsstatus.Abgelehnt);
+
+    /// <summary>
     /// Kontaktdaten gibt es erst nach der Zusage und nur für die zusagende Person; nach einem Abbruch nicht mehr.
     /// </summary>
     public static bool KontaktFreigegeben(AnfrageStatus anfrage, Vorschlagsstatus vorschlag) =>

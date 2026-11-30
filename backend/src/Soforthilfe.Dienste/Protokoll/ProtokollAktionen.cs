@@ -18,6 +18,10 @@ public static class ProtokollAktionen
     public const string VorschlagAngenommen = "Vorschlag.Angenommen";
     public const string VorschlagAbgelehnt = "Vorschlag.Abgelehnt";
 
+    // Suche erweitern (von Hand oder nach Absage aller Angefragten) und «Dringend: alle gleichzeitig».
+    public const string AnfrageSucheErweitert = "Anfrage.SucheErweitert";
+    public const string AnfrageAlleAngefragt = "Anfrage.AlleAngefragt";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
 }
