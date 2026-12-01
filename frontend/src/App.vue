@@ -209,7 +209,7 @@ const navAktiv = 'bg-tanne-blass text-tanne';
 
     <footer v-else class="mt-14 bg-linear-to-b from-transparent to-[rgba(12,38,32,0.6)] text-sm text-[#eef3ef] print:hidden">
       <div class="mx-auto flex max-w-seite flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-8">
-        <span><b class="font-titel text-white">{{ t('kopf.marke') }}</b> · {{ konto.regionName }}</span>
+        <span><b class="font-titel text-white">{{ t('kopf.marke') }}</b> · {{ konto.regionName }} · {{ t('fuss.sprache', { sprache: spracheName }) }}</span>
         <span class="flex flex-wrap gap-x-3">
           <span>{{ t('fuss.impressum') }}</span><span aria-hidden="true">|</span>
           <span>{{ t('fuss.datenschutzKurz') }}</span><span aria-hidden="true">|</span>
