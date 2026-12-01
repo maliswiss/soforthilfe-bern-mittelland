@@ -5,13 +5,15 @@ using Microsoft.Extensions.Logging;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Protokoll;
 
 namespace Soforthilfe.Dienste.Vermittlung;
 
 /// <summary>
 /// Prüft im Hintergrund die Antwortfristen: Hat nach der Frist niemand zugesagt, erhält die anfragende Person eine
-/// Erinnerung; nach der doppelten Frist geht die Anfrage an die Koordination. Gesucht wird regionsübergreifend,
+/// Erinnerung; nach der doppelten Frist geht die Anfrage an die Koordination. Beide Stufen melden sich zusätzlich als
+/// Hinweis in Echtzeit, die zweite auch bei der Koordination der Region. Gesucht wird regionsübergreifend,
 /// geändert und protokolliert je Region. Jede Änderung ist bedingt, darum gilt jede Stufe nur einmal, auch wenn
 /// mehrere Instanzen der Schnittstelle gleichzeitig prüfen.
 /// </summary>
@@ -92,6 +94,7 @@ public sealed class EskalationsPruefung(
         bereich.ServiceProvider.GetRequiredService<IMandantenKontext>().SetzeRegion(faellig.RegionId);
         var datenbank = bereich.ServiceProvider.GetRequiredService<SoforthilfeDbContext>();
         var protokoll = bereich.ServiceProvider.GetRequiredService<IProtokollDienst>();
+        var hinweise = bereich.ServiceProvider.GetRequiredService<IHinweisDienst>();
 
         // Nur solange niemand zugesagt hat und die Stufe noch nicht gesetzt ist.
         var offen = datenbank.Anfragen.Where(a => a.Id == faellig.AnfrageId
@@ -107,6 +110,14 @@ public sealed class EskalationsPruefung(
             {
                 await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageAnKoordination, ProtokollAktionen.ObjektAnfrage,
                     faellig.AnfrageId.ToString(), "Doppelte Antwortfrist ohne Zusage abgelaufen", abbruch);
+                var hinweis = new Hinweis(Hinweisarten.AnKoordination, faellig.AnfrageId);
+                await hinweise.AnKontenAsync([await KontoIdAsync(datenbank, faellig.AnfrageId, abbruch)], hinweis, abbruch);
+                var region = await datenbank.Regionen
+                    .AsNoTracking()
+                    .Where(r => r.Id == faellig.RegionId)
+                    .Select(r => r.Kennung)
+                    .FirstAsync(abbruch);
+                await hinweise.AnKoordinationAsync(region, hinweis, abbruch);
             }
 
             return;
@@ -119,6 +130,16 @@ public sealed class EskalationsPruefung(
         {
             await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageErinnerung, ProtokollAktionen.ObjektAnfrage,
                 faellig.AnfrageId.ToString(), "Antwortfrist ohne Zusage abgelaufen", abbruch);
+            await hinweise.AnKontenAsync([await KontoIdAsync(datenbank, faellig.AnfrageId, abbruch)],
+                new Hinweis(Hinweisarten.Erinnerung, faellig.AnfrageId), abbruch);
         }
     }
+
+    // Konto der anfragenden Person.
+    private static Task<Guid> KontoIdAsync(SoforthilfeDbContext datenbank, Guid anfrageId, CancellationToken abbruch) =>
+        datenbank.Anfragen
+            .AsNoTracking()
+            .Where(a => a.Id == anfrageId)
+            .Select(a => a.KontoId)
+            .FirstAsync(abbruch);
 }

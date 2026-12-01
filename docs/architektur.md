@@ -100,7 +100,7 @@ Der Weg der Klassifikation wird festgehalten.
 
 ## Echtzeit
 
-SignalR für Hinweise und Chat. Bei mehreren API-Instanzen verteilt PostgreSQL die Nachrichten zwischen den Instanzen.
+SignalR für Hinweise und Chat, nur über WebSocket. Der Hub `EchtzeitHub` liegt in der Schnittstelle (`Soforthilfe.Api/Echtzeit`); die Dienste senden über `IHinweisDienst` und kennen SignalR nicht. Hinweise enthalten nur Art und Kennungen ([vermittlung.md](vermittlung.md#hinweise-in-echtzeit)). Bei mehreren API-Instanzen verteilt PostgreSQL die Nachrichten zwischen den Instanzen.
 
 ## Frontend
 

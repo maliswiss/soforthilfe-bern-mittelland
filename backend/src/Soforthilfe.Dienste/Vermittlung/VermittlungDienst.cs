@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Protokoll;
 
@@ -8,12 +9,14 @@ namespace Soforthilfe.Dienste.Vermittlung;
 
 /// <summary>
 /// Vermittlung in der Region der laufenden Anfrage; der Datenzugriff trennt die Regionen. Im Protokoll stehen nur
-/// Vorgang, Anfrage und ein fester Text, nie Namen oder Kontaktdaten.
+/// Vorgang, Anfrage und ein fester Text, nie Namen oder Kontaktdaten. Nach jedem Schritt erhält die andere Seite
+/// einen Hinweis in Echtzeit, erst nachdem die Änderung gespeichert ist.
 /// </summary>
 public sealed class VermittlungDienst(
     SoforthilfeDbContext datenbank,
     IMatchingDienst matching,
-    IProtokollDienst protokoll) : IVermittlungDienst
+    IProtokollDienst protokoll,
+    IHinweisDienst hinweise) : IVermittlungDienst
 {
     public async Task<VermittlungFehler?> AnfragenAsync(Guid anfrageId, Guid vorschlagId, Guid kontoId, CancellationToken abbruch)
     {
@@ -43,6 +46,7 @@ public sealed class VermittlungDienst(
         // Jede Anfrage an eine Person wird festgehalten; sie belegt die Vermittlung.
         await protokoll.SchreibenAsync(ProtokollAktionen.VorschlagAngefragt, ProtokollAktionen.ObjektAnfrage,
             anfrageId.ToString(), $"Rang {vorschlag.Rang}", abbruch);
+        await AnHelfendeAsync([vorschlag], Hinweisarten.NeueAnfrage, abbruch);
         return null;
     }
 
@@ -112,6 +116,7 @@ public sealed class VermittlungDienst(
         }
 
         var jetzt = DateTimeOffset.UtcNow;
+        List<Vorschlag> benachrichtigte;
         await using (var transaktion = await datenbank.Database.BeginTransactionAsync(abbruch))
         {
             // Bedingte Aktualisierung in einem Schritt: Sagen zwei Personen gleichzeitig zu, gewinnt genau eine.
@@ -135,6 +140,8 @@ public sealed class VermittlungDienst(
                 .Where(v => v.AnfrageId == vorschlag.AnfrageId && v.Id != vorschlag.Id)
                 .Where(v => v.Status == Vorschlagsstatus.Vorgeschlagen || v.Status == Vorschlagsstatus.Benachrichtigt)
                 .ToListAsync(abbruch);
+            // Wer schon angefragt war, erhält danach einen Hinweis; nur Vorgeschlagene wissen von der Anfrage nichts.
+            benachrichtigte = uebrige.Where(v => v.Status == Vorschlagsstatus.Benachrichtigt).ToList();
             foreach (var uebriger in uebrige)
             {
                 uebriger.Status = Vorschlagsstatus.Abgelaufen;
@@ -148,6 +155,8 @@ public sealed class VermittlungDienst(
             vorschlag.AnfrageId.ToString(), "Kontaktdaten beider Seiten freigegeben", abbruch);
 
         var einsatz = await EinsaetzeAbfrage(profilId).FirstAsync(a => a.Id == vorschlag.AnfrageId, abbruch);
+        await hinweise.AnKontenAsync([einsatz.KontoId], new Hinweis(Hinweisarten.Zugesagt, vorschlag.AnfrageId, vorschlag.Id), abbruch);
+        await AnHelfendeAsync(benachrichtigte, Hinweisarten.NichtMehrOffen, abbruch);
         return VermittlungErgebnis<EinsatzInfo>.Ok(Einsatz(einsatz));
     }
 
@@ -179,15 +188,20 @@ public sealed class VermittlungDienst(
 
         // Haben alle Angefragten abgesagt und ist niemand mehr anzufragen, wird die Suche von selbst erweitert.
         var anfrage = await datenbank.Anfragen.FirstOrDefaultAsync(a => a.Id == vorschlag.AnfrageId, abbruch);
+        if (anfrage is not null)
+        {
+            await hinweise.AnKontenAsync([anfrage.KontoId], new Hinweis(Hinweisarten.Abgesagt, anfrage.Id, vorschlag.Id), abbruch);
+        }
+
         if (anfrage is not null && Vermittlungsregeln.AnfrageOffen(anfrage.Status))
         {
             var staende = await datenbank.Vorschlaege
                 .Where(v => v.AnfrageId == anfrage.Id)
                 .Select(v => v.Status)
                 .ToListAsync(abbruch);
-            if (Vermittlungsregeln.AlleAbgesagt(staende))
+            if (Vermittlungsregeln.AlleAbgesagt(staende) && await ErweiternAsync(anfrage, automatisch: true, abbruch) is not null)
             {
-                await ErweiternAsync(anfrage, automatisch: true, abbruch);
+                await hinweise.AnKontenAsync([anfrage.KontoId], new Hinweis(Hinweisarten.SucheErweitert, anfrage.Id), abbruch);
             }
         }
 
@@ -246,6 +260,7 @@ public sealed class VermittlungDienst(
         await datenbank.SaveChangesAsync(abbruch);
         await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageAlleAngefragt, ProtokollAktionen.ObjektAnfrage,
             anfrageId.ToString(), neue.Count == 1 ? "1 Person angefragt" : $"{neue.Count} Personen angefragt", abbruch);
+        await AnHelfendeAsync(neue, Hinweisarten.NeueAnfrage, abbruch);
         return VermittlungErgebnis<AlleAngefragtInfo>.Ok(new AlleAngefragtInfo(neue.Count));
     }
 
@@ -280,6 +295,28 @@ public sealed class VermittlungDienst(
         await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageSucheErweitert, ProtokollAktionen.ObjektAnfrage,
             anfrage.Id.ToString(), automatisch ? $"automatisch nach Absage aller Angefragten: {text}" : text, abbruch);
         return new SucheErweitertInfo(vorher, nachher, neue);
+    }
+
+    // Hinweis an die helfenden Personen der Vorschläge, je mit ihrem eigenen Vorschlag.
+    private async Task AnHelfendeAsync(IReadOnlyCollection<Vorschlag> vorschlaege, string art, CancellationToken abbruch)
+    {
+        if (vorschlaege.Count == 0)
+        {
+            return;
+        }
+
+        var profilIds = vorschlaege.Select(v => v.HelferprofilId).Distinct().ToList();
+        var konten = await datenbank.Helferprofile
+            .AsNoTracking()
+            .Where(p => profilIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.KontoId, abbruch);
+        foreach (var vorschlag in vorschlaege)
+        {
+            if (konten.TryGetValue(vorschlag.HelferprofilId, out var kontoId))
+            {
+                await hinweise.AnKontenAsync([kontoId], new Hinweis(art, vorschlag.AnfrageId, vorschlag.Id), abbruch);
+            }
+        }
     }
 
     private Task<Guid?> ProfilIdAsync(Guid kontoId, CancellationToken abbruch) =>

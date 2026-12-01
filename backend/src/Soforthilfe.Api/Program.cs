@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using Soforthilfe.Api.Anmeldung;
+using Soforthilfe.Api.Echtzeit;
 using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Api.Konfiguration;
 using Soforthilfe.Api.Mandanten;
 using Soforthilfe.Dienste;
 using Soforthilfe.Dienste.Helfende;
+using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Orte;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,6 +58,22 @@ builder.Services
             NameClaimType = "sub",
             RoleClaimType = "role",
         };
+
+        // Echtzeit: Beim Aufbau einer WebSocket-Verbindung kann der Browser keinen Kopf setzen. Nur für diesen Pfad
+        // kommt das Token darum aus dem Parameter «access_token»; überall sonst gilt nur der Kopf Authorization.
+        optionen.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = kontext =>
+            {
+                var token = kontext.Request.Query["access_token"].ToString();
+                if (token.Length > 0 && kontext.Request.Path.StartsWithSegments(EchtzeitHub.Pfad))
+                {
+                    kontext.Token = token;
+                }
+
+                return Task.CompletedTask;
+            },
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -68,6 +88,11 @@ builder.Services.AddHealthChecks();
 // Fachdienste inklusive Datenzugriff. Die Schnittstelle kennt nur die Dienstschicht.
 builder.Services.AddDienste(builder.Configuration);
 
+// Hinweise in Echtzeit (SignalR): Verbindungen gehören zum Konto aus dem Token; die Dienste senden über IHinweisDienst.
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, KontoKennung>();
+builder.Services.AddSingleton<IHinweisDienst, EchtzeitHinweise>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -79,6 +104,14 @@ app.UseMiddleware<MandantenMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Nur WebSocket: Jede Verbindung bleibt bei einer Instanz, ohne Zuordnung im Lastverteiler. Läuft das Token ab,
+// wird die Verbindung geschlossen; die Oberfläche meldet sich neu an und verbindet sich wieder.
+app.MapHub<EchtzeitHub>(EchtzeitHub.Pfad, optionen =>
+{
+    optionen.Transports = HttpTransportType.WebSockets;
+    optionen.CloseOnAuthenticationExpiration = true;
+});
 
 // Lebt der Prozess? Ohne weitere Prüfungen.
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

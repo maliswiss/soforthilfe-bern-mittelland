@@ -11,10 +11,12 @@ sequenceDiagram
   participant H as Helfende Person
   A->>S: Vorschlag anfragen
   S-->>A: Vorschlag «angefragt»
+  S--)H: Hinweis «neue-anfrage»
   H->>S: offene Anfragen lesen
   S-->>H: Kategorie, Freitext, PLZ und Ort, Distanz, Dringlichkeit, Zeitfenster
   H->>S: zusagen
   S-->>H: Einsatz mit Kontaktdaten der anfragenden Person
+  S--)A: Hinweis «zugesagt»
   A->>S: Vorschläge lesen
   S-->>A: Vorschlag «zugesagt» mit Kontaktdaten der helfenden Person
 ```
@@ -69,6 +71,38 @@ Nach der Frist erhält die anfragende Person eine Erinnerung: weitere Personen a
 Die Prüfung läuft im Hintergrund der Schnittstelle, standardmässig alle 30 Sekunden. Sie sucht über alle Regionen und ändert jede Anfrage in ihrer eigenen Region. Jede Stufe wird nur gesetzt, wenn sie noch fehlt und niemand zugesagt hat; so gilt sie genau einmal, auch wenn mehrere Instanzen der Schnittstelle gleichzeitig prüfen.
 
 Fristen und Takt lassen sich im Abschnitt `Vermittlung` von `appsettings.json` oder über die Umgebung einstellen, zum Beispiel `Vermittlung__AntwortfristSekunden__Hoch=300` oder `Vermittlung__PruefintervallSekunden=30`. Werte von null oder kleiner verhindern den Start. Die CI verkürzt die Frist für tiefe Dringlichkeit auf 2 Sekunden und prüft jede Sekunde, damit der Schnittstellentest die Eskalation in Sekunden durchläuft.
+
+## Hinweise in Echtzeit
+
+Jeder Schritt meldet sich bei der anderen Seite sofort, ohne dass die Oberfläche nachfragen muss. Die Schnittstelle sendet die Hinweise über eine WebSocket-Verbindung (SignalR) unter `/api/echtzeit`; die Oberfläche hört nur zu und kann über diese Verbindung nichts aufrufen.
+
+| Art | Empfänger | Auslöser |
+|---|---|---|
+| `neue-anfrage` | angefragte helfende Person | Anfrage an einen Vorschlag, auch bei «alle gleichzeitig» |
+| `abgesagt` | anfragende Person | Absage einer angefragten Person |
+| `zugesagt` | anfragende Person | Zusage; die Kontaktdaten sind freigegeben |
+| `nicht-mehr-offen` | übrige angefragte Helfende | eine andere Person hat zugesagt |
+| `suche-erweitert` | anfragende Person | alle Angefragten haben abgesagt, die Suche wurde von selbst erweitert |
+| `erinnerung` | anfragende Person | Antwortfrist ohne Zusage abgelaufen |
+| `an-koordination` | anfragende Person und Koordination der Region | doppelte Antwortfrist ohne Zusage abgelaufen |
+
+Ein Hinweis enthält nur Art, Anfrage, Vorschlag und Zeitpunkt, keine Namen, Texte oder Kontaktdaten:
+
+```
+{ "art": "zugesagt", "anfrageId": "…", "vorschlagId": "…", "zeitpunkt": "…" }
+```
+
+Die Oberfläche übersetzt die Art in die Sprache der Person und lädt die Daten danach über die Schnittstelle, mit denselben Berechtigungen wie sonst.
+
+| Nr. | Regel | Umsetzung |
+|---|---|---|
+| 1 | Nur mit Anmeldung | Verbindung nur mit gültigem Token; ohne Token `401`. Läuft das Token ab, schliesst die Schnittstelle die Verbindung |
+| 2 | Nur die eigenen Hinweise | Jede Verbindung gehört zum Konto aus dem Token; die Koordination erhält zusätzlich die Hinweise an die Koordination ihrer Region |
+| 3 | Token im Parameter nur hier | Beim Aufbau einer WebSocket-Verbindung kann der Browser keinen Kopf setzen; das Token im Parameter `access_token` gilt darum nur für `/api/echtzeit` |
+| 4 | Nur WebSocket | Jede Verbindung bleibt bei einer Instanz, ohne Zuordnung im Lastverteiler |
+| 5 | Ergänzung, kein Ersatz | Gesendet wird erst nach dem Speichern. Ohne offene Verbindung geht der Hinweis verloren, der Stand bleibt über die Schnittstelle abrufbar; ein Fehler beim Senden bricht den Vorgang nicht ab |
+
+Ablauf einer Verbindung im JSON-Protokoll von SignalR: Verbindung zu `wss://…/api/echtzeit?access_token=…`, Handschlag `{"protocol":"json","version":1}`, danach Nachrichten mit `"target": "hinweis"`. Die Oberfläche verwendet dafür den Client von SignalR.
 
 ## Endpunkte
 
@@ -130,6 +164,8 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Einheitentests | [`VermittlungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/VermittlungsregelnTests.cs) | offene Anfrage, wer angefragt werden und wer antworten kann, Freigabe der Kontaktdaten |
 | Einheitentests | [`SucheErweiternTests.cs`](../backend/tests/Soforthilfe.Tests/SucheErweiternTests.cs) | doppelter Radius bis 50 km, Radius einer Anfrage, automatische Erweiterung nach Absage aller Angefragten |
 | Einheitentests | [`EskalationTests.cs`](../backend/tests/Soforthilfe.Tests/EskalationTests.cs) | Antwortfrist nach Dringlichkeit, Erinnerung, Koordination, jede Stufe einmal, ungültige Fristen |
+| Einheitentests | [`HinweisTests.cs`](../backend/tests/Soforthilfe.Tests/HinweisTests.cs) | feste, eindeutige Arten der Hinweise, keine Personendaten im Hinweis |
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
 | Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |
 | Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |
+| Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Token und nur über WebSocket, Token im Parameter nur für die Echtzeit; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist |

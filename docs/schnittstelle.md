@@ -30,6 +30,7 @@ Stand Release 2, erg채nzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; die erste Zusage gilt, danach `409` |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen |
 | GET | `/api/einsaetze` | Helfende | Anfragen mit eigener Zusage, mit Kontaktdaten der anfragenden Person |
+| WebSocket | `/api/echtzeit` | angemeldet | Hinweise in Echtzeit (SignalR); Token im Parameter `access_token` ([vermittlung.md](vermittlung.md#hinweise-in-echtzeit)) |
 | GET | `/api/anfragen/{id}/kandidaten` | Koordination, Mandantenadministration, Plattformbetrieb | Kandidaten der Kandidatensuche nach Postleitzahl, F채higkeit und Suchradius, n채chste zuerst ([matching.md](matching.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
 | PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos 채ndern |
@@ -212,6 +213,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | 7 | Kostenlos und kostenpflichtig getrennt (Anforderung A12) | jede Kategorie ist entweder kostenlos oder kostenpflichtig; die Anfrage meldet `bezahlpflichtig` |
 | 8 | Genaue Adresse getrennt | `adresse` getrennt von `plz` und `ort` gespeichert |
 | 9 | Kontaktdaten erst nach der Zusage | Name, Telefon, E-Mail-Adresse und Adresse nur f체r die beiden Beteiligten, nach einem Abbruch nicht mehr ([vermittlung.md](vermittlung.md)) |
+| 10 | Echtzeit nur f체r das eigene Konto | Token im Parameter nur f체r `/api/echtzeit`, Verbindung endet mit dem Token; Hinweise ohne Personendaten |
 
 ## Pr체fung
 
