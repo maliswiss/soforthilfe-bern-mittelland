@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Notfall;
 using Soforthilfe.Dienste.Orte;
@@ -112,6 +113,7 @@ public sealed partial class AnfrageDienst(
         };
 
         datenbank.Anfragen.Add(anfrage);
+        Statusverlauf.Festhalten(datenbank, anfrage.Id, anfrage.RegionId, null, AnfrageStatus.Offen, Statusausloeser.Anfragende, anfrage.ErstelltAm);
         await datenbank.SaveChangesAsync(abbruch);
 
         // Der Weg der Einordnung wird nachvollziehbar protokolliert; «Offen», wenn keine Stufe entschieden hat.

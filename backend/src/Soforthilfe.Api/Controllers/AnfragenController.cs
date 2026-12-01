@@ -5,6 +5,7 @@ using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Api.Modelle;
 using Soforthilfe.Datenzugriff.Modell;
 using Soforthilfe.Dienste.Anfragen;
+using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Konten;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Orte;
@@ -26,7 +27,8 @@ public sealed class AnfragenController(
     IMatchingDienst matching,
     IOrtDienst orte,
     IRegionDienst regionen,
-    IVermittlungDienst vermittlung) : ControllerBase
+    IVermittlungDienst vermittlung,
+    IStatusDienst status) : ControllerBase
 {
     private const string Lesende = Rollen.Hilfesuchende + "," + Rollen.KontenEinsehen;
 
@@ -214,6 +216,31 @@ public sealed class AnfragenController(
                 hinweis = $"Suche auf {wert.SuchradiusKm} km erweitert.",
             })
             : VermittlungsFehler(ergebnis.Fehler!.Value);
+    }
+
+    // Statusverlauf: Hilfesuchende zu eigenen Anfragen, Koordination und Verwaltung in der Region. Nur Status,
+    // Zeitpunkt und auslösende Seite, keine Personen.
+    [Authorize(Roles = Lesende)]
+    [HttpGet("{id:guid}/verlauf")]
+    public async Task<IActionResult> Verlauf(Guid id, CancellationToken abbruch)
+    {
+        var verlauf = await status.VerlaufAsync(id, NurEigene(), abbruch);
+        return verlauf is null ? NotFound() : Ok(verlauf);
+    }
+
+    // Die anfragende Person bricht ihre Anfrage ab, vor oder nach der Zusage, aber nicht nach dem Abschluss.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/abbrechen")]
+    public async Task<IActionResult> Abbrechen(Guid id, CancellationToken abbruch)
+    {
+        var fehler = await status.AbbrechenAsync(id, KontoId() ?? Guid.Empty, abbruch);
+        return fehler switch
+        {
+            null => NoContent(),
+            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Nicht möglich",
+                "Diese Anfrage kann nicht mehr abgebrochen werden."),
+            _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage nicht gefunden."),
+        };
     }
 
     private ObjectResult VermittlungsFehler(VermittlungFehler fehler) => fehler switch

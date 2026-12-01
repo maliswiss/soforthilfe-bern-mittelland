@@ -19,6 +19,7 @@ erDiagram
   ANFRAGE ||--o{ VORSCHLAG : erhält
   HELFERPROFIL ||--o{ VORSCHLAG : "wird vorgeschlagen"
   HELFERPROFIL |o--o{ ANFRAGE : "sagt zu"
+  ANFRAGE ||--o{ STATUSEINTRAG : "hat Verlauf"
 
   REGION {
     uuid Id PK
@@ -152,6 +153,14 @@ erDiagram
     timestamptz AngefragtAm
     timestamptz BeantwortetAm
   }
+  STATUSEINTRAG {
+    uuid Id PK
+    uuid RegionId FK
+    uuid AnfrageId FK
+    text Status
+    timestamptz Zeitpunkt
+    text Ausloeser
+  }
   SPRACHE {
     varchar Code PK
     varchar Name
@@ -176,6 +185,7 @@ erDiagram
 | `HelferprofilSkills` | Zuordnung Profil zu Fähigkeit | über das Profil |
 | `Anfragen` | Anliegen mit Kategorie und/oder Freitext, Ort, Zeitfenster, Dringlichkeit, Status und erweitertem Suchradius | genau eine |
 | `Vorschlaege` | Vorschläge des Smart-Matchings je Anfrage mit Rang, Punktzahl, Teilpunkten, Gewichten und Begründung ([matching.md](matching.md)), dazu Stand der Vermittlung mit Zeitpunkt von Anfrage und Antwort ([vermittlung.md](vermittlung.md)) | genau eine |
+| `Statusverlauf` | Jeder Statuswechsel einer Anfrage mit Zeitpunkt und auslösender Seite, ohne Personen ([vermittlung.md](vermittlung.md#status-der-anfrage)) | genau eine |
 | `Protokoll` | Sicherheitsrelevante Vorgänge wie der Notfall-Stopp, ohne Personendaten | eine oder keine (ohne Anmeldung) |
 | `Sprachen` | Importierte Sprachen der Oberfläche mit ihren Texten ([mehrsprachigkeit.md](mehrsprachigkeit.md)) | für alle Regionen gleich |
 | `Ortschaften` | Amtliches Ortschaftenverzeichnis von swisstopo: Postleitzahl, Ortschaft, Gemeinde mit Adressenanteil, Kanton und Punkt | für alle Regionen gleich |
@@ -217,6 +227,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 18 | Der Stand der Vermittlung liegt am Vorschlag; die Anfrage hält die erste Zusage in `AngenommenAm` und `AngenommenVonHelferprofilId` | Anfrage, Zusage und Absage je Person bleiben nachvollziehbar; die Zusage wird in einem einzigen bedingten Schritt gesetzt, darum gilt genau eine ([vermittlung.md](vermittlung.md)) |
 | 19 | `Anfragen.SuchradiusKm` bleibt leer, solange der Radius der Dringlichkeit gilt; gesetzt erst mit «Suche erweitern» | der Radius folgt ohne Erweiterung weiterhin der Dringlichkeit; die Erweiterung ist an der Anfrage sichtbar ([vermittlung.md](vermittlung.md)) |
 | 20 | `Anfragen.ErinnertAm` und `AnKoordinationAm` halten die Eskalation ohne Zusage fest | jede Stufe gilt einmal und bleibt sichtbar; die Prüfung setzt sie bedingt, auch bei mehreren Instanzen ([vermittlung.md](vermittlung.md)) |
+| 21 | `Statusverlauf` als eigene Tabelle; `Ausloeser` nennt nur die Seite (Plattform, anfragende Person, helfende Person, Koordination), nie eine Person | der Verlauf bleibt nachvollziehbar, ohne zusätzliche Personendaten; der Eintrag entsteht in derselben Speicherung wie der Wechsel |
 
 ## Testdaten
 

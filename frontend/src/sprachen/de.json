@@ -496,7 +496,20 @@
     "erweitern": "Suche erweitern",
     "weiterTitel": "Wie geht es weiter?",
     "weiterText": "Die helfende Person meldet sich bei Ihnen. Sie können sie auch direkt anrufen.",
-    "angaben": "Ihre Angaben"
+    "angaben": "Ihre Angaben",
+    "verlaufTitel": "Verlauf",
+    "ausloeser": {
+      "0": "durch die Plattform",
+      "1": "durch Sie",
+      "2": "durch die helfende Person",
+      "3": "durch die Koordination"
+    },
+    "abbrechen": "Anfrage abbrechen",
+    "abbrechenFrage": "Wollen Sie die Anfrage wirklich abbrechen? Angefragte und zusagende Personen erhalten einen Hinweis.",
+    "abbrechenJa": "Ja, abbrechen",
+    "abbrechenNein": "Nein",
+    "abgebrochenMeldung": "Die Anfrage ist abgebrochen.",
+    "unterwegsStand": "{name} ist unterwegs zu Ihnen."
   },
   "helfen": {
     "titel1": "Willkommen bei",
@@ -519,7 +532,9 @@
     "angenommenAm": "angenommen {zeit}",
     "angenommenMeldung": "Sie haben zugesagt. Die Kontaktdaten stehen bei Ihren Einsätzen.",
     "abgelehntMeldung": "Sie haben abgesagt. Die anfragende Person wurde informiert.",
-    "offenLassen": "Lassen Sie diese Seite geöffnet: Neue Anfragen erscheinen sofort mit einem Hinweis."
+    "offenLassen": "Lassen Sie diese Seite geöffnet: Neue Anfragen erscheinen sofort mit einem Hinweis.",
+    "unterwegs": "Ich bin unterwegs",
+    "unterwegsMeldung": "Die anfragende Person sieht jetzt, dass Sie unterwegs sind."
   },
   "echtzeit": {
     "ansehen": "Ansehen",
@@ -556,6 +571,14 @@
     "an-koordination-koordination": {
       "titel": "Anfrage ohne Zusage",
       "text": "Eine Anfrage der Region wartet auf die Koordination."
+    },
+    "unterwegs": {
+      "titel": "Unterwegs",
+      "text": "Die helfende Person ist unterwegs zu Ihnen."
+    },
+    "abgebrochen": {
+      "titel": "Anfrage abgebrochen",
+      "text": "Die anfragende Person hat die Anfrage abgebrochen. Die Kontaktdaten sind nicht mehr sichtbar."
     }
   }
 }

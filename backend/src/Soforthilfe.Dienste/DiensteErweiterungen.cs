@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Dienste.Anfragen;
+using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Info;
 using Soforthilfe.Dienste.Kategorien;
@@ -75,6 +76,9 @@ public static class DiensteErweiterungen
 
         // Vermittlung: Anfrage an Helfende, Zusage und Absage; die erste Zusage gilt.
         dienste.AddScoped<IVermittlungDienst, VermittlungDienst>();
+
+        // Status nach der Zusage («unterwegs», Abbruch) und Verlauf der Anfrage.
+        dienste.AddScoped<IStatusDienst, StatusDienst>();
 
         // Antwortfristen aus «Vermittlung:AntwortfristSekunden» und Takt der Prüfung; ungültige Werte verhindern den Start.
         var fristen = VermittlungEinstellungen.Standard;

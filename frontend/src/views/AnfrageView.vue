@@ -25,6 +25,8 @@ const vorschlaege = ref(null);
 const fehler = ref('');
 const meldung = ref('');
 const laeuft = ref(null);
+const verlauf = ref([]);
+const abbruchFragen = ref(false);
 
 // Status der Anfrage: 1 offen, 2 Vorschläge vorhanden, 3 angenommen, 4 unterwegs
 const offen = computed(() => anfrage.value?.status === 1 || anfrage.value?.status === 2);
@@ -33,10 +35,16 @@ const neueVorschlaege = computed(() => (vorschlaege.value ?? []).filter((v) => v
 const angefragt = computed(() => (vorschlaege.value ?? []).filter((v) => v.status === 1));
 const zugesagt = computed(() => (vorschlaege.value ?? []).find((v) => v.status === 2) ?? null);
 const nameVon = (v) => v.betriebsname ?? v.anzeigename;
+// Abbrechen ist bis zum Abschluss möglich
+const abbrechbar = computed(() => offen.value || vermittelt.value);
+const zeit = (wert) => new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' });
 
 async function laden() {
   try {
-    anfrage.value = await holen(`/anfragen/${route.params.id}`, konto.token);
+    [anfrage.value, verlauf.value] = await Promise.all([
+      holen(`/anfragen/${route.params.id}`, konto.token),
+      holen(`/anfragen/${route.params.id}/verlauf`, konto.token)
+    ]);
     // Vorschläge gibt es bei Anfragen mit Kategorie, offen oder vermittelt
     if (anfrage.value.kategorieId && anfrage.value.status >= 1 && anfrage.value.status <= 4) {
       vorschlaege.value = await holen(`/anfragen/${route.params.id}/vorschlaege`, konto.token);
@@ -86,6 +94,13 @@ const alleAnfragen = () =>
     return t('vermittlung.alleMeldung', { anzahl: ergebnis.angefragt }, ergebnis.angefragt);
   });
 
+const abbrechen = () =>
+  ausfuehren('abbrechen', async () => {
+    await senden(`/anfragen/${route.params.id}/abbrechen`, undefined, konto.token);
+    abbruchFragen.value = false;
+    return t('vermittlung.abgebrochenMeldung');
+  });
+
 const sucheErweitern = () =>
   ausfuehren('erweitern', async () => {
     const ergebnis = await senden(`/anfragen/${route.params.id}/suche-erweitern`, undefined, konto.token);
@@ -127,7 +142,8 @@ const sucheErweitern = () =>
       class="mt-4 flex gap-3 rounded-2xl border border-[#cfe0d6] bg-[#eef5f1]/95 px-5 py-4 text-[#244a40]"
       role="status"
     >
-      <template v-if="vermittelt && zugesagt">{{ t('vermittlung.zugesagtStand', { name: nameVon(zugesagt) }) }}</template>
+      <template v-if="anfrage.status === 4 && zugesagt">{{ t('vermittlung.unterwegsStand', { name: nameVon(zugesagt) }) }}</template>
+      <template v-else-if="vermittelt && zugesagt">{{ t('vermittlung.zugesagtStand', { name: nameVon(zugesagt) }) }}</template>
       <template v-else-if="vermittelt">{{ t(`status.${anfrage.status}`) }}</template>
       <template v-else>{{ anfrage.status === 2 ? t('anfrage.vorschlaegeGefunden') : t('anfrage.erfasst') }}</template>
     </p>
@@ -180,6 +196,33 @@ const sucheErweitern = () =>
         <div v-if="vermittelt" class="karte">
           <h2 class="mb-2 text-lg">{{ t('vermittlung.weiterTitel') }}</h2>
           <p class="text-[14.5px] text-grau">{{ t('vermittlung.weiterText') }}</p>
+        </div>
+
+        <!-- Verlauf: jeder Statuswechsel mit Zeitpunkt und auslösender Seite -->
+        <div v-if="verlauf.length" class="karte text-sm" data-test="verlauf">
+          <h2 class="mb-3 text-lg">{{ t('vermittlung.verlaufTitel') }}</h2>
+          <ol class="relative space-y-3 border-l-2 border-tanne-blass pl-4">
+            <li v-for="(eintrag, nummer) in verlauf" :key="nummer" class="relative">
+              <span class="absolute top-1.5 -left-[21px] h-2.5 w-2.5 rounded-full bg-tanne-hell" aria-hidden="true"></span>
+              <b class="font-titel text-tanne">{{ t(`status.${eintrag.status}`) }}</b>
+              <span class="block text-grau">{{ zeit(eintrag.zeitpunkt) }} · {{ t(`vermittlung.ausloeser.${eintrag.ausloeser}`) }}</span>
+            </li>
+          </ol>
+        </div>
+
+        <div v-if="abbrechbar" class="karte text-sm">
+          <template v-if="!abbruchFragen">
+            <button type="button" class="knopf-leise w-full" :disabled="laeuft !== null" @click="abbruchFragen = true">
+              <Ikone name="x" :groesse="17" />{{ t('vermittlung.abbrechen') }}
+            </button>
+          </template>
+          <template v-else>
+            <p class="mb-3 text-grau">{{ t('vermittlung.abbrechenFrage') }}</p>
+            <div class="flex gap-2">
+              <button type="button" class="knopf-dringend flex-1" :disabled="laeuft !== null" @click="abbrechen">{{ t('vermittlung.abbrechenJa') }}</button>
+              <button type="button" class="knopf-leise flex-1" @click="abbruchFragen = false">{{ t('vermittlung.abbrechenNein') }}</button>
+            </div>
+          </template>
         </div>
 
         <div class="karte text-sm">

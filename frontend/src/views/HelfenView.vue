@@ -55,7 +55,7 @@ onMounted(laden);
 watch(
   () => hinweise.letzter,
   (hinweis) => {
-    if (hinweis && (hinweis.art === 'neue-anfrage' || hinweis.art === 'nicht-mehr-offen')) {
+    if (hinweis && ['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen'].includes(hinweis.art)) {
       laden();
     }
   }
@@ -83,6 +83,22 @@ function abstand(meter) {
   return meter < 1000
     ? t('anfrage.entfernungMeter', { meter: zahl(meter) })
     : t('anfrage.entfernungKm', { km: zahl(Math.round(meter / 100) / 10) });
+}
+
+// Nach der Zusage: die anfragende Person sieht, dass die helfende Person unterwegs ist
+async function unterwegs(einsatz) {
+  fehler.value = '';
+  meldung.value = '';
+  laeuft.value = einsatz.anfrageId;
+  try {
+    await senden(`/einsaetze/${einsatz.anfrageId}/unterwegs`, undefined, konto.token);
+    meldung.value = t('helfen.unterwegsMeldung');
+  } catch (problem) {
+    fehler.value = problem.message;
+  } finally {
+    laeuft.value = null;
+    await laden();
+  }
 }
 
 const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' }) : '');
@@ -200,9 +216,14 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
           <div v-if="einsatz.kontakt.adresse"><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.adresse') }}</dt><dd>{{ einsatz.kontakt.adresse }}</dd></div>
         </dl>
         <p v-if="einsatz.freitext" class="mt-2.5 text-[15px] text-[#33403b] italic">«{{ einsatz.freitext }}»</p>
-        <a v-if="einsatz.kontakt?.telefon" :href="`tel:${einsatz.kontakt.telefon}`" class="knopf mt-3.5">
-          <Ikone name="phone" :groesse="18" />{{ t('vermittlung.anrufen') }}
-        </a>
+        <div class="mt-3.5 flex flex-wrap gap-2.5">
+          <a v-if="einsatz.kontakt?.telefon" :href="`tel:${einsatz.kontakt.telefon}`" class="knopf flex-1">
+            <Ikone name="phone" :groesse="18" />{{ t('vermittlung.anrufen') }}
+          </a>
+          <button v-if="einsatz.status === 3" type="button" class="knopf-leise flex-1" :disabled="laeuft !== null" @click="unterwegs(einsatz)">
+            <Ikone name="car" :groesse="18" />{{ t('helfen.unterwegs') }}
+          </button>
+        </div>
       </article>
     </section>
   </div>

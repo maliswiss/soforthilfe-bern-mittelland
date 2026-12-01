@@ -170,3 +170,30 @@ test('Hinweise bei abgelaufener Antwortfrist an die anfragende Person und die Ko
     assert.ok(await anKoordination.erwarte(hinweis('an-koordination', id), bis), 'Koordination der Region');
     assert.deepEqual(arten(anHelfende, id), ['neue-anfrage'], 'die helfende Person erhält keine Eskalation');
   });
+
+test('Hinweise zu Unterwegs und Abbruch', { skip: OHNE_TESTPASSWORT }, async (t) => {
+  const [erste, zweite] = await helfende(t, 2);
+  const suchende = await neuesKonto();
+  const [anErste, anZweite, anSuchende] = await Promise.all([erste, zweite, suchende].map((konto) => verbunden(t, konto.token)));
+
+  // Zusage, danach unterwegs: Hinweis an die anfragende Person; Abbruch: Hinweis an die zusagende Person
+  const angenommen = await anfrage(suchende.token, 1);
+  const v1 = vorschlagVon(angenommen.vorschlaege, erste);
+  assert.equal((await anfragen(suchende.token, angenommen.id, v1.id)).status, 200);
+  assert.equal((await aufruf('POST', `/api/vorschlaege/${v1.id}/annehmen`, { token: erste.token })).status, 200);
+  assert.equal((await aufruf('POST', `/api/einsaetze/${angenommen.id}/unterwegs`, { token: erste.token })).status, 204);
+  assert.ok(await anSuchende.erwarte(hinweis('unterwegs', angenommen.id)), 'unterwegs');
+  assert.equal((await aufruf('POST', `/api/anfragen/${angenommen.id}/abbrechen`, { token: suchende.token })).status, 204);
+  assert.ok(await anErste.erwarte(hinweis('abgebrochen', angenommen.id)), 'abgebrochen');
+
+  // Abbruch vor der Zusage: Wer angefragt ist, erfährt, dass die Anfrage nicht mehr offen ist
+  const offen = await anfrage(suchende.token, 1);
+  const v2 = vorschlagVon(offen.vorschlaege, zweite);
+  assert.equal((await anfragen(suchende.token, offen.id, v2.id)).status, 200);
+  assert.equal((await aufruf('POST', `/api/anfragen/${offen.id}/abbrechen`, { token: suchende.token })).status, 204);
+  assert.ok(await anZweite.erwarte(hinweis('nicht-mehr-offen', offen.id, v2.id)), 'nicht mehr offen');
+
+  await warten(500);
+  assert.deepEqual(arten(anZweite, angenommen.id), [], 'nur wer beteiligt ist');
+  assert.deepEqual(arten(anErste, offen.id), []);
+});

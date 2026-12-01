@@ -26,6 +26,10 @@ public static class ProtokollAktionen
     public const string AnfrageErinnerung = "Anfrage.Erinnerung";
     public const string AnfrageAnKoordination = "Anfrage.AnKoordination";
 
+    // Status nach der Zusage: unterwegs durch die zusagende Person, Abbruch durch die anfragende Person.
+    public const string AnfrageUnterwegs = "Anfrage.Unterwegs";
+    public const string AnfrageAbgebrochen = "Anfrage.Abgebrochen";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
 }

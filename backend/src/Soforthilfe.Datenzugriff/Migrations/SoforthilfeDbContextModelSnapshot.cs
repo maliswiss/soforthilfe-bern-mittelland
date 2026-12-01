@@ -659,6 +659,40 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.ToTable("Sprachen", (string)null);
                 });
 
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Statuseintrag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AnfrageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Ausloeser")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("RegionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTimeOffset>("Zeitpunkt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegionId");
+
+                    b.HasIndex("AnfrageId", "Zeitpunkt");
+
+                    b.ToTable("Statusverlauf", (string)null);
+                });
+
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Verifizierung", b =>
                 {
                     b.Property<Guid>("Id")
@@ -892,6 +926,23 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .IsRequired();
 
                     b.Navigation("Kategorie");
+                });
+
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Statuseintrag", b =>
+                {
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Anfrage", "Anfrage")
+                        .WithMany()
+                        .HasForeignKey("AnfrageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Region", null)
+                        .WithMany()
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Anfrage");
                 });
 
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Verifizierung", b =>

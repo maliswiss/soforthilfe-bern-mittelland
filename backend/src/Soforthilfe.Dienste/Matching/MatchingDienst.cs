@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Orte;
 using Soforthilfe.Dienste.Preise;
@@ -63,6 +64,8 @@ public sealed class MatchingDienst(
             datenbank.Vorschlaege.Add(Neu(anfrage, eintrag, rang++, jetzt));
         }
 
+        Statusverlauf.Festhalten(datenbank, anfrage.Id, anfrage.RegionId, anfrage.Status, AnfrageStatus.Vorgeschlagen,
+            Statusausloeser.Plattform, jetzt);
         anfrage.Status = AnfrageStatus.Vorgeschlagen;
         await datenbank.SaveChangesAsync(abbruch);
 

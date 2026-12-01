@@ -1,7 +1,8 @@
-// Oberflächentests: Auswahl, Zusage und Hinweise in Echtzeit. Die anfragende Person fragt einen vorgeschlagenen
-// Betrieb an; die helfende Person sieht die Anfrage ohne Neuladen, sagt zu, und die anfragende Person erhält die
-// Zusage mit den Kontaktdaten ebenfalls ohne Neuladen. Vorbereitet wird über die Schnittstelle; die Anfrage liegt in
-// 3088 Rüeggisberg, Kategorie Kleine Reparatur, die sonst kein Oberflächentest verwendet.
+// Oberflächentests: Auswahl, Zusage, Status und Hinweise in Echtzeit. Die anfragende Person fragt einen
+// vorgeschlagenen Betrieb an; die helfende Person sieht die Anfrage ohne Neuladen, sagt zu und meldet sich als
+// unterwegs, und die anfragende Person erhält Zusage, Kontaktdaten und neuen Stand ebenfalls ohne Neuladen.
+// Vorbereitet wird über die Schnittstelle; die Anfrage liegt in 3088 Rüeggisberg, Kategorie Kleine Reparatur, die
+// sonst kein Oberflächentest verwendet.
 
 import { test, expect } from '@playwright/test';
 import { anmelden, konsoleBeobachten, erwarteKeineFehler, neueAdresse, OHNE_TESTPASSWORT, TESTPASSWORT } from './hilfen.mjs';
@@ -43,7 +44,7 @@ async function betrieb(request, betriebsname) {
   return { ...helfer, skillIds };
 }
 
-test('Anfragen, Zusage in Echtzeit und Kontaktdaten beider Seiten', { tag: '@testdaten' }, async ({ page, browser, request }) => {
+test('Anfragen, Zusage und Unterwegs in Echtzeit mit Kontaktdaten beider Seiten', { tag: '@testdaten' }, async ({ page, browser, request }) => {
   test.skip(OHNE_TESTPASSWORT, 'Die Freigabe des Betriebs braucht die Koordination aus den Testdaten');
   const betriebsname = `Reparatur Echtzeit ${Date.now()}`;
   const helfer = await betrieb(request, betriebsname);
@@ -101,6 +102,16 @@ test('Anfragen, Zusage in Echtzeit und Kontaktdaten beider Seiten', { tag: '@tes
     await expect(karte.locator('[data-test=stand]')).toHaveText('hat zugesagt');
     await expect(karte.locator('[data-test=kontakt]')).toContainText(/031 ?555 ?03 ?03/);
     await expect(karte.locator('[data-test=kontakt]')).toContainText('Werkstattweg 1');
+
+    // Unterwegs: Hinweis, neuer Stand und Eintrag im Verlauf bei der anfragenden Person, ohne Neuladen
+    await einsatz.getByRole('button', { name: 'Ich bin unterwegs' }).click();
+    await expect(einsatz).toContainText('unterwegs');
+    await expect(page.locator('[data-test=echtzeit-hinweis]', { hasText: 'Unterwegs' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'unterwegs' })).toContainText(`${betriebsname} ist unterwegs zu Ihnen.`);
+    const verlauf = page.locator('[data-test=verlauf] li');
+    await expect(verlauf).toHaveCount(4);
+    await expect(verlauf.last()).toContainText('unterwegs');
+    await expect(verlauf.last()).toContainText('durch die helfende Person');
 
     await erwarteKeineFehler(fehler);
     await erwarteKeineFehler(helferFehler);

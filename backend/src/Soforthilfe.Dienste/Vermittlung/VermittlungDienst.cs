@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Protokoll;
@@ -134,6 +135,8 @@ public sealed class VermittlungDienst(
 
             vorschlag.Status = Vorschlagsstatus.Angenommen;
             vorschlag.BeantwortetAm = jetzt;
+            Statusverlauf.Festhalten(datenbank, vorschlag.AnfrageId, vorschlag.RegionId, AnfrageStatus.Vorgeschlagen,
+                AnfrageStatus.Angenommen, Statusausloeser.Helfende, jetzt);
 
             // Alle übrigen Vorschläge der Anfrage sind nicht mehr aktuell, auch die gleichzeitig angefragten.
             var uebrige = await datenbank.Vorschlaege

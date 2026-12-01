@@ -30,10 +30,16 @@ public static class Hinweisarten
     // An die anfragende Person und die Koordination der Region: Die Anfrage liegt jetzt bei der Koordination.
     public const string AnKoordination = "an-koordination";
 
-    // An weitere angefragte Helfende: Eine andere Person hat zugesagt, die Anfrage ist nicht mehr offen.
+    // An weitere angefragte Helfende: Eine andere Person hat zugesagt oder die Anfrage wurde abgebrochen.
     public const string NichtMehrOffen = "nicht-mehr-offen";
+
+    // An die anfragende Person: Die zusagende Person ist unterwegs.
+    public const string Unterwegs = "unterwegs";
+
+    // An die zusagende Person: Die anfragende Person hat die Anfrage abgebrochen.
+    public const string Abgebrochen = "abgebrochen";
 
     /// <summary>Alle Arten, zum Beispiel für die Prüfung der Übersetzungen.</summary>
     public static IReadOnlyList<string> Alle { get; } =
-        [NeueAnfrage, Zugesagt, Abgesagt, SucheErweitert, Erinnerung, AnKoordination, NichtMehrOffen];
+        [NeueAnfrage, Zugesagt, Abgesagt, SucheErweitert, Erinnerung, AnKoordination, NichtMehrOffen, Unterwegs, Abgebrochen];
 }

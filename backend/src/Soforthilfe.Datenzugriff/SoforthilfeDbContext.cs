@@ -6,7 +6,7 @@ namespace Soforthilfe.Datenzugriff;
 
 /// <summary>
 /// Datenbankkontext der Plattform (PostgreSQL mit PostGIS).
-/// Konten, Helferprofile, Verifizierungen, Anfragen, Vorschläge und Protokolleinträge sind strikt nach Region (Mandant)
+/// Konten, Helferprofile, Verifizierungen, Anfragen, Vorschläge, Statusverlauf und Protokolleinträge sind strikt nach Region (Mandant)
 /// getrennt.
 /// </summary>
 public sealed class SoforthilfeDbContext : DbContext
@@ -34,6 +34,8 @@ public sealed class SoforthilfeDbContext : DbContext
     public DbSet<Anfrage> Anfragen => Set<Anfrage>();
 
     public DbSet<Vorschlag> Vorschlaege => Set<Vorschlag>();
+
+    public DbSet<Statuseintrag> Statusverlauf => Set<Statuseintrag>();
 
     public DbSet<Protokolleintrag> Protokoll => Set<Protokolleintrag>();
 
@@ -188,6 +190,23 @@ public sealed class SoforthilfeDbContext : DbContext
             vorschlag.HasQueryFilter(v => _mandant.Uebergreifend || v.RegionId == _mandant.RegionId);
         });
 
+        // Statusverlauf je Anfrage, ohne Personen: nur Status, Zeitpunkt und auslösende Seite.
+        modell.Entity<Statuseintrag>(eintrag =>
+        {
+            eintrag.ToTable("Statusverlauf");
+            eintrag.Property(e => e.Status).HasConversion<string>().HasMaxLength(30);
+            eintrag.Property(e => e.Ausloeser).HasConversion<string>().HasMaxLength(20);
+
+            // Gelesen wird je Anfrage in zeitlicher Reihenfolge.
+            eintrag.HasIndex(e => new { e.AnfrageId, e.Zeitpunkt });
+            eintrag.HasIndex(e => e.RegionId);
+
+            eintrag.HasOne(e => e.Anfrage).WithMany().HasForeignKey(e => e.AnfrageId).OnDelete(DeleteBehavior.Cascade);
+            eintrag.HasOne<Region>().WithMany().HasForeignKey(e => e.RegionId).OnDelete(DeleteBehavior.Restrict);
+
+            eintrag.HasQueryFilter(e => _mandant.Uebergreifend || e.RegionId == _mandant.RegionId);
+        });
+
         // Sprachen gelten für die ganze Plattform, ohne Regionsfilter.
         modell.Entity<Sprache>(sprache =>
         {
@@ -279,6 +298,9 @@ public sealed class SoforthilfeDbContext : DbContext
                     break;
                 case Vorschlag vorschlag:
                     region = vorschlag.RegionId;
+                    break;
+                case Statuseintrag statuseintrag:
+                    region = statuseintrag.RegionId;
                     break;
                 case Protokolleintrag protokoll:
                     // Ein Notfall-Stopp ohne Anmeldung und Referenzdaten werden ohne Region protokolliert.

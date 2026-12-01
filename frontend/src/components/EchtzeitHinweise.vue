@@ -23,11 +23,13 @@ const ikone = {
   'nicht-mehr-offen': 'user-round-check',
   'suche-erweitert': 'radar',
   erinnerung: 'clock',
-  'an-koordination': 'users'
+  'an-koordination': 'users',
+  unterwegs: 'car',
+  abgebrochen: 'x'
 };
 
 function ziel(hinweis) {
-  if (hinweis.art === 'neue-anfrage' || hinweis.art === 'nicht-mehr-offen') {
+  if (['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen'].includes(hinweis.art)) {
     return { name: 'helfen' };
   }
   if (hinweis.art === 'an-koordination' && konto.istKoordination) {

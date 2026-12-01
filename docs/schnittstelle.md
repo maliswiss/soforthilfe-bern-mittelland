@@ -30,6 +30,9 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; die erste Zusage gilt, danach `409` |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen |
 | GET | `/api/einsaetze` | Helfende | Anfragen mit eigener Zusage, mit Kontaktdaten der anfragenden Person |
+| GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf mit Zeitpunkt und auslösender Seite ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
+| POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene) | Anfrage abbrechen, vor oder nach der Zusage, nicht nach dem Abschluss |
+| POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden |
 | WebSocket | `/api/echtzeit` | angemeldet | Hinweise in Echtzeit (SignalR); Token im Parameter `access_token` ([vermittlung.md](vermittlung.md#hinweise-in-echtzeit)) |
 | GET | `/api/anfragen/{id}/kandidaten` | Koordination, Mandantenadministration, Plattformbetrieb | Kandidaten der Kandidatensuche nach Postleitzahl, Fähigkeit und Suchradius, nächste zuerst ([matching.md](matching.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |

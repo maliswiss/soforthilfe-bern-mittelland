@@ -496,7 +496,20 @@
     "erweitern": "Étendre la recherche",
     "weiterTitel": "Et ensuite ?",
     "weiterText": "La personne aidante vous contacte. Vous pouvez aussi l’appeler directement.",
-    "angaben": "Vos indications"
+    "angaben": "Vos indications",
+    "verlaufTitel": "Historique",
+    "ausloeser": {
+      "0": "par la plateforme",
+      "1": "par vous",
+      "2": "par la personne aidante",
+      "3": "par la coordination"
+    },
+    "abbrechen": "Annuler la demande",
+    "abbrechenFrage": "Voulez-vous vraiment annuler la demande ? Les personnes sollicitées et la personne qui a accepté recevront un avis.",
+    "abbrechenJa": "Oui, annuler",
+    "abbrechenNein": "Non",
+    "abgebrochenMeldung": "La demande est annulée.",
+    "unterwegsStand": "{name} est en route vers vous."
   },
   "helfen": {
     "titel1": "Bienvenue chez",
@@ -519,7 +532,9 @@
     "angenommenAm": "acceptée le {zeit}",
     "angenommenMeldung": "Vous avez accepté. Les coordonnées figurent dans vos interventions.",
     "abgelehntMeldung": "Vous avez refusé. La personne demandeuse a été informée.",
-    "offenLassen": "Laissez cette page ouverte : les nouvelles demandes s’affichent immédiatement avec un avis."
+    "offenLassen": "Laissez cette page ouverte : les nouvelles demandes s’affichent immédiatement avec un avis.",
+    "unterwegs": "Je suis en route",
+    "unterwegsMeldung": "La personne demandeuse voit maintenant que vous êtes en route."
   },
   "echtzeit": {
     "ansehen": "Voir",
@@ -556,6 +571,14 @@
     "an-koordination-koordination": {
       "titel": "Demande sans acceptation",
       "text": "Une demande de la région attend la coordination."
+    },
+    "unterwegs": {
+      "titel": "En route",
+      "text": "La personne aidante est en route vers vous."
+    },
+    "abgebrochen": {
+      "titel": "Demande annulée",
+      "text": "La personne demandeuse a annulé la demande. Les coordonnées ne sont plus visibles."
     }
   }
 }
