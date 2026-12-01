@@ -110,12 +110,13 @@ Vue 3 mit Vite, Tailwind CSS und PWA, Zustand mit Pinia, Texte über vue-i18n. A
 |---|---|
 | `frontend/src/views` | Eine Ansicht je Seite, angebunden über `src/router/index.js` |
 | `frontend/src/components` | Wiederverwendbare Teile wie Postleitzahl und Ort, Hinweise, Status- und Dringlichkeitsmarke |
-| `frontend/src/stores` | Pinia: Konto und Sitzung (`konto.js`), Entwurf der Anfrage (`anfrage.js`) |
-| `frontend/src/api` | Aufruf der Schnittstelle (`klient.js`), Prüfung der Mehrwertnummern, sichere Weiterleitung nach der Anmeldung |
+| `frontend/src/stores` | Pinia: Konto und Sitzung (`konto.js`), Entwurf der Anfrage (`anfrage.js`), Hinweise in Echtzeit (`hinweise.js`) |
+| `frontend/src/api` | Aufruf der Schnittstelle (`klient.js`), Verbindung für Hinweise in Echtzeit (`echtzeit.js`), Prüfung der Mehrwertnummern, sichere Weiterleitung nach der Anmeldung |
+| `frontend/src/assets` | Bilder der Kategorien, Fotos und Logo; Vite liefert sie mit Prüfsumme im Namen aus |
 | `frontend/src/sprachen` | Alle Oberflächentexte in `de.json`; Zugriff nur über `t('bereich.schluessel')` |
 | `frontend/public` | Symbole für Browser und installierte App |
 
-- In der Entwicklung leitet Vite `/api` und `/health` an die Schnittstelle weiter; die Oberfläche läuft damit wie im Betrieb unter demselben Ursprung.
+- In der Entwicklung leitet Vite `/api` und `/health` an die Schnittstelle weiter, auch die WebSocket-Verbindung unter `/api/echtzeit`; die Oberfläche läuft damit wie im Betrieb unter demselben Ursprung.
 - Die PWA speichert nur die Oberfläche zwischen, nie Antworten der Schnittstelle.
 - Schriften (Archivo, Source Sans 3) werden mit der Anwendung ausgeliefert; die Oberfläche lädt nichts von fremden Servern (Content-Security-Policy nur für den eigenen Ursprung, `frontend/csp.js` für die Vorschau, `frontend/nginx-sicherheit.conf` im Container).
 - Die Region wählt die Person nicht: Bei der Registrierung folgt sie aus der Postleitzahl (`GET /api/orte`) und wird im Feld `mandant` gesendet; die Anmeldung braucht keine Region, danach gilt die Region aus dem Token.

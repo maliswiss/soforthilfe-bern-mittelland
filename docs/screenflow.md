@@ -1,6 +1,6 @@
 # Screenflow und Bildschirme
 
-Ablauf der Oberfläche von der Startseite über Anmeldung oder Registrierung bis zur erfassten Anfrage, dazu das Helferprofil mit Nachweisen und die Prüfung durch die Koordination. Eine Regionswahl gibt es nicht: Die Region folgt bei der Registrierung aus der Postleitzahl und danach aus dem Konto.
+Ablauf der Oberfläche von der Startseite über Anmeldung oder Registrierung bis zur erfassten Anfrage, dazu das Helferprofil mit Nachweisen, die Prüfung durch die Koordination und die Vermittlung mit Hinweisen in Echtzeit. Eine Regionswahl gibt es nicht: Die Region folgt bei der Registrierung aus der Postleitzahl und danach aus dem Konto.
 
 ## Grundsätze der Oberfläche
 
@@ -56,7 +56,7 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 | 02 | Anmeldung | `/anmeldung` | offen | E-Mail-Adresse und Passwort, die Region kommt aus dem Konto; danach zurück zum gewünschten Ziel |
 | 03 | Registrierung | `/registrierung` | offen | «Hilfe suchen» oder «Hilfe anbieten», Name, E-Mail-Adresse, freiwillige Telefonnummer, Postleitzahl und Ort (bestimmen die Region), Passwort |
 | 04 | Wo und wann? | `/anfrage/erfassen` | angemeldet | beim Freitext die erkannte Kategorie mit Begründung, änderbar oder bei Unsicherheit aus den ähnlichsten zu wählen; Preishinweis vor der Zusage oder «kostenlos»; Postleitzahl mit ergänztem Ort, Adresse und Zeitfenster zur Anfrage |
-| 05 | Anfrage | `/anfragen/:id` | angemeldet | Kategorie, Status, Dringlichkeit, Ort, Beschreibung, kostenlos oder kostenpflichtig mit Preishinweis; Hinweis «erfasst und offen» oder «Passende Helfende sind gefunden»; Vorschläge mit Begründung, Entfernung, Punktzahl, Preisangaben und aufklappbaren Teilpunkten, Telefonnummer erst nach der Zusage |
+| 05 | Anfrage | `/anfragen/:id` | angemeldet | Kategorie, Status, Dringlichkeit, Ort, Suchradius, Beschreibung, kostenlos oder kostenpflichtig mit Preishinweis; Hinweis «erfasst und offen» oder «Passende Helfende sind gefunden»; Vorschläge mit Stand, Begründung, Entfernung, Punktzahl, Teilpunkten als Balken und aufklappbar, Preisangaben; «Diese Person anfragen», «Dringend: alle gleichzeitig anfragen», «Suche erweitern»; nach der Zusage die Kontaktdaten der zusagenden Person ([vermittlung.md](vermittlung.md)) |
 | 06 | Meine Anfragen | `/anfragen` | angemeldet | eigene Anfragen, neueste zuerst |
 | 07 | So funktioniert es | `/so-funktioniert-es` | offen | Ablauf in vier Schritten und Abgrenzung |
 | 08 | Notfall | `/notfall` | offen | Notfall-Stopp: «Bitte sofort 144 anrufen», Anrufknopf und Abgrenzung |
@@ -64,6 +64,7 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 | 10 | Koordination | `/koordination` | Koordination | offene Verifizierungen der Region mit Profilangaben, Bemerkung, «Freigeben» und «Ablehnen»; Protokoll der Region |
 | 11 | Sprachen | `/sprachen` | Plattformbetrieb | importierte Sprachen mit Anzahl Texte und Stand, «Einschalten», «Ausschalten», «Texte ersetzen» und «Löschen»; Sprachdatei importieren mit Prüfung im Browser und deutscher Vorlage ([mehrsprachigkeit.md](mehrsprachigkeit.md)) |
 | 12 | Vorschau | `/vorschau` | offen | «Wer könnte helfen?»: Postleitzahl und Ort, bis drei Helfende mit Begründung, Punktzahl und Preisangaben; ohne Anmeldung Name und Telefonnummer verdeckt, angemeldet mit Namen; «Konto erstellen und Angaben freischalten», «Anmelden» oder «Anfrage erfassen» ([matching.md](matching.md)) |
+| 13 | Helfen | `/helfen` | Helfende | Stand von Verfügbarkeit und Verifizierung; offene Anfragen ohne Namen, Adresse und Kontaktdaten der anfragenden Person mit «Annehmen» und «Ablehnen»; Einsätze nach der Zusage mit Kontaktdaten und Anrufknopf |
 
 ## Navigation
 
@@ -71,12 +72,14 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 |---|---|
 | Ohne Anmeldung | Logo mit Region · So funktioniert es · Für Helfende · Anmelden |
 | Hilfesuchende | Logo mit Region · So funktioniert es · Meine Anfragen · Name · Abmelden |
-| Helfende | Logo mit Region · So funktioniert es · Helferprofil · Name · Abmelden |
+| Helfende | Logo mit Region · Helfen · Helferprofil · So funktioniert es · Name · Abmelden |
 | Koordination | Logo mit Region · So funktioniert es · Koordination · Name · Abmelden |
 | Plattformbetrieb | Logo mit Region · So funktioniert es · Sprachen · Name · Abmelden |
 | Andere Rollen | Logo mit Region · So funktioniert es · Name · Abmelden |
 
 Seiten einer bestimmten Rolle führen ohne diese Rolle zur Startseite; die Schnittstelle prüft die Rolle zusätzlich.
+
+Angemeldet verbindet sich die Oberfläche für Hinweise in Echtzeit mit der Schnittstelle. Ein Hinweis erscheint unten rechts für einige Sekunden mit Titel, kurzem Text und «Ansehen»; die offene Seite lädt ihre Daten danach neu, ohne dass die Person etwas tun muss. Texte nach der Art des Hinweises stehen im Bereich `echtzeit` der Sprachdateien.
 
 Am Ende jeder Kopfzeile steht der Sprachumschalter `DE` `FR` ([mehrsprachigkeit.md](mehrsprachigkeit.md)).
 
@@ -104,8 +107,10 @@ Massgebend bleibt die Schnittstelle; ihre Meldungen (Feld `fehler`) erscheinen u
 |---|---|---|
 | 1 | Farbpalette Tannengrün, Papierweiss, Kiesel, Notrufrot | ruhige, zivile Anmutung; Rot bleibt allein dem Notfall vorbehalten |
 | 2 | Archivo für Titel, Source Sans 3 für Text | gut lesbar in kleinen Grössen, klar unterscheidbar |
-| 3 | Kein Schlagschatten, klare Linien statt Kacheloptik | die Oberfläche soll sachlich wirken |
+| 3 | Startseite mit Foto der Stadt Bern, übrige Seiten auf einem weich gezeichneten Foto einer Wiese mit Karten aus Milchglas; abgerundete Karten mit leichtem Schatten | Ortsbezug zur Region, ruhiger Hintergrund; der Inhalt bleibt auf hellen Flächen gut lesbar |
 | 4 | Status und Dringlichkeit als Marke mit Wort, nie nur als Farbe | auch ohne Farbwahrnehmung verständlich |
 | 5 | Ansicht für Mobilgeräte zuerst, Raster ab mittlerer Breite | Hilfesuchende sind oft unterwegs |
+| 6 | Kategorien mit 3D-Ikonen, übrige Ikonen als Linien (Lucide), immer mit Wort daneben | schnelle Orientierung; die Ikonen sind dekorativ und werden nicht vorgelesen |
+| 7 | Eigenes Logo: Standortnadel mit Haus, Hand und Münster | Hilfe in der Nähe, erkennbar auch als Symbol im Browser und auf dem Startbildschirm |
 
-Die Farben und Schriften stehen in [`frontend/src/style.css`](../frontend/src/style.css), alle Texte in [`frontend/src/sprachen/de.json`](../frontend/src/sprachen/de.json).
+Die Farben und Schriften stehen in [`frontend/src/style.css`](../frontend/src/style.css), alle Texte in [`frontend/src/sprachen/de.json`](../frontend/src/sprachen/de.json), Bilder in `frontend/src/assets`. Herkunft und Lizenz der Bilder und Ikonen: [drittkomponenten.md](drittkomponenten.md#bilder-und-ikonen).

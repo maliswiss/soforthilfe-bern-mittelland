@@ -36,7 +36,9 @@
     "fuerHelfende": "Pour les aidant·e·s",
     "anmelden": "Se connecter",
     "sprache": "Choisir la langue",
-    "sprachen": "Langues"
+    "sprachen": "Langues",
+    "navigation": "Navigation principale",
+    "helfen": "Aider"
   },
   "notfall": {
     "titel": "Veuillez appeler immédiatement le 144",
@@ -55,7 +57,13 @@
     "agb": "Conditions générales",
     "region": "Région",
     "sprache": "Langue : {sprache}",
-    "ortsdaten": "Données de localités : Répertoire officiel des localités © swisstopo"
+    "ortsdaten": "Données de localités : Répertoire officiel des localités © swisstopo",
+    "slogan": "Mise en relation hyperlocale pour l’aide urgente au quotidien.",
+    "bilder": "Photos : Stephen H (Unsplash), Mehmet Ali Gür · Icônes : 3dicons (CC0), Lucide (ISC)",
+    "notruf": "Urgence médicale : 144",
+    "sicher": "Sûr et confidentiel",
+    "datenschutzKurz": "Protection des données",
+    "servicezeitenKurz": "Horaires lu–ve, 9 h–17 h"
   },
   "sprache": {
     "de": "Deutsch",
@@ -114,7 +122,28 @@
     "vertrauen2": "Les personnes aidantes ne voient votre adresse exacte et votre numéro de téléphone qu'après l'acceptation.",
     "vertrauen3": "En cas de signes de problème de santé aigu, la mise en relation s'arrête et renvoie au 144.",
     "vertrauen4": "Aucune pièce d'identité n'est enregistrée pour la vérification.",
-    "pruefen": "Vérification …"
+    "pruefen": "Vérification …",
+    "punktGeprueft": "Aidant·e·s vérifié·e·s",
+    "punktNaehe": "Près de chez vous",
+    "punktBegruendet": "Chaque proposition est justifiée",
+    "wieHelfen": "Comment pouvons-nous aider ?",
+    "wieText": "Choisissez ce qui vous correspond.",
+    "sucheHilfe": "Je cherche de l’aide",
+    "sucheHilfeText": "Décrire ma demande",
+    "bieteHilfe": "J’offre mon aide",
+    "bieteHilfeText": "Créer un profil",
+    "frageText": "Choisissez une catégorie ou décrivez votre demande avec vos propres mots, en français ou en allemand.",
+    "vertrauenGeprueft": "Vérifié",
+    "vertrauenGeschuetzt": "Protégé",
+    "vertrauenNotfall": "Urgence 144",
+    "vertrauenDatensparsam": "Données limitées",
+    "ablaufTitel1": "En quatre étapes",
+    "ablaufTitel2": "vers l’aide adaptée.",
+    "bildAltstadt": "Vieille ville de Berne",
+    "regionChip": "Région {region}",
+    "helfenPunkt1": "Des demandes de votre zone d’intervention",
+    "helfenPunkt2": "Disponibilité modifiable à tout moment",
+    "helfenPunkt3": "Aide gratuite ou prix visibles avant l’acceptation"
   },
   "ablauf": {
     "titel": "Comment ça marche",
@@ -433,5 +462,100 @@
     "lieferdienst": "Service de livraison pharmacie et courses",
     "nachbarschaftshilfe": "Aide de voisinage",
     "begleitung": "Accompagnement et orientation"
+  },
+  "vermittlung": {
+    "stand": {
+      "0": "pas encore sollicité·e",
+      "1": "sollicité·e, réponse en attente",
+      "2": "a accepté",
+      "3": "a refusé",
+      "4": "n’est plus d’actualité"
+    },
+    "name": "Nom",
+    "telefon": "Téléphone",
+    "eMail": "E-mail",
+    "adresse": "Adresse",
+    "anrufen": "Appeler maintenant",
+    "personAnfragen": "Solliciter cette personne",
+    "betriebAnfragen": "Solliciter cette entreprise",
+    "gesendet": "Demande envoyée. Les coordonnées deviennent visibles après l’acceptation.",
+    "angefragtMeldung": "{name} est sollicité·e. Dès qu’une réponse arrive, un avis s’affiche ici.",
+    "alleMeldung": "Une personne sollicitée. La première acceptation compte. | {anzahl} personnes sollicitées. La première acceptation compte.",
+    "erweitertMeldung": "Recherche étendue à {km} km. Aucune nouvelle proposition. | Recherche étendue à {km} km. Une nouvelle proposition. | Recherche étendue à {km} km. {anzahl} nouvelles propositions.",
+    "suchradius": "Rayon de recherche {km} km",
+    "zugesagtStand": "{name} a accepté. Vous voyez maintenant les coordonnées ; {name} a également reçu les vôtres.",
+    "wartet": "Sollicité·e·s : {namen}. Dès qu’une personne accepte, un avis s’affiche ici. Laissez cette page ouverte.",
+    "erinnerung": "Pas encore d’acceptation. Sollicitez d’autres personnes ou étendez la recherche.",
+    "beiKoordination": "Pas encore d’acceptation : la coordination de la région s’occupe désormais aussi de votre demande.",
+    "dringendTitel": "Urgent ?",
+    "dringendText": "Sollicitez toutes les propositions en même temps. La première acceptation compte, la demande n’est ensuite plus d’actualité pour les autres.",
+    "alleAnfragen": "Urgent : solliciter tout le monde",
+    "erweiternTitel": "Étendre la recherche",
+    "erweiternText": "Personne ne convient ou pas de réponse ? Cherchez dans un rayon plus grand (actuellement {km} km). Les propositions et demandes en cours sont conservées.",
+    "erweiternGrenze": "La recherche est déjà étendue à 50 km.",
+    "erweitern": "Étendre la recherche",
+    "weiterTitel": "Et ensuite ?",
+    "weiterText": "La personne aidante vous contacte. Vous pouvez aussi l’appeler directement.",
+    "angaben": "Vos indications"
+  },
+  "helfen": {
+    "titel1": "Bienvenue chez",
+    "titel2": "Soforthilfe",
+    "untertitel": "Aider ensemble. Rapidement et simplement.",
+    "verfuegbar": "Disponible maintenant",
+    "nichtVerfuegbar": "Actuellement indisponible",
+    "profilStand": "Rayon {km} km · {stand}",
+    "ohneProfilTitel": "Pas encore de profil d’aidant·e",
+    "ohneProfilText": "Créez d’abord votre profil avec vos compétences, votre zone d’intervention et vos prix. Après la vérification par la coordination, vous recevrez ici des demandes.",
+    "profilAnlegen": "Créer le profil",
+    "offeneTitel": "Demandes ouvertes pour vous",
+    "keineOffenen": "Aucune demande n’attend actuellement votre réponse.",
+    "kostenpflichtig": "payant",
+    "kontaktNachZusage": "Le nom, l’adresse exacte et le numéro de téléphone deviennent visibles après votre acceptation.",
+    "annehmen": "Accepter",
+    "ablehnen": "Refuser",
+    "einsaetzeTitel": "Mes interventions",
+    "keineEinsaetze": "Pas encore d’interventions.",
+    "angenommenAm": "acceptée le {zeit}",
+    "angenommenMeldung": "Vous avez accepté. Les coordonnées figurent dans vos interventions.",
+    "abgelehntMeldung": "Vous avez refusé. La personne demandeuse a été informée.",
+    "offenLassen": "Laissez cette page ouverte : les nouvelles demandes s’affichent immédiatement avec un avis."
+  },
+  "echtzeit": {
+    "ansehen": "Voir",
+    "schliessen": "Fermer l’avis",
+    "unbekannt": "Nouvel avis",
+    "neue-anfrage": {
+      "titel": "Nouvelle demande",
+      "text": "Une personne vous demande de l’aide. Merci de répondre rapidement."
+    },
+    "zugesagt": {
+      "titel": "Acceptation reçue",
+      "text": "Une personne sollicitée a accepté. Les coordonnées sont maintenant visibles."
+    },
+    "abgesagt": {
+      "titel": "Refus",
+      "text": "Une personne sollicitée ne peut pas aider. Sollicitez une autre personne."
+    },
+    "nicht-mehr-offen": {
+      "titel": "Demande attribuée",
+      "text": "Une autre personne a déjà accepté. La demande n’est plus ouverte."
+    },
+    "suche-erweitert": {
+      "titel": "Recherche étendue",
+      "text": "Toutes les personnes sollicitées ont refusé. La recherche se poursuit dans un rayon plus grand."
+    },
+    "erinnerung": {
+      "titel": "Pas encore d’acceptation",
+      "text": "Sollicitez d’autres personnes ou étendez la recherche."
+    },
+    "an-koordination": {
+      "titel": "La coordination prend le relais",
+      "text": "Votre demande est désormais aussi entre les mains de la coordination de la région."
+    },
+    "an-koordination-koordination": {
+      "titel": "Demande sans acceptation",
+      "text": "Une demande de la région attend la coordination."
+    }
   }
 }

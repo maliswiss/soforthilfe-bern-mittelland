@@ -13,7 +13,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Soforthilfe Bern/Mittelland',
         short_name: 'Soforthilfe',
@@ -25,13 +25,14 @@ export default defineConfig({
         theme_color: '#133B33',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
       workbox: {
         // Nur die Oberfläche wird zwischengespeichert, nie Antworten der Schnittstelle (Personendaten).
         navigateFallbackDenylist: [/^\/api\//, /^\/health\//],
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}']
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}']
       }
     })
   ],
@@ -39,9 +40,10 @@ export default defineConfig({
   preview: { headers: sicherheitskoepfe },
   server: {
     port: 5173,
-    // Gleicher Ursprung wie im Betrieb: Aufrufe an /api gehen an die Schnittstelle weiter.
+    // Gleicher Ursprung wie im Betrieb: Aufrufe an /api gehen an die Schnittstelle weiter, auch die
+    // WebSocket-Verbindung der Hinweise in Echtzeit (/api/echtzeit). Die Vorschau übernimmt diese Weiterleitung.
     proxy: {
-      '/api': schnittstelle,
+      '/api': { target: schnittstelle, ws: true },
       '/health': schnittstelle
     }
   }

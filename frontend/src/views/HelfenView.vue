@@ -1,0 +1,213 @@
+<script setup>
+/// Arbeitsplatz der helfenden Person: Anfragen, die auf ihre Antwort warten, und ihre Einsätze nach der Zusage.
+/// Vor der Zusage ohne Namen, Adresse und Kontaktdaten der anfragenden Person; neue Anfragen erscheinen in Echtzeit.
+import { onMounted, ref, watch } from 'vue';
+import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { holen, senden } from '../api/klient';
+import { kultur } from '../i18n';
+import { zahl } from '../api/betrag';
+import { useKonto } from '../stores/konto';
+import { useHinweise } from '../stores/hinweise';
+import { kategorieName } from '../api/datentexte';
+import { kategorieBild } from '../api/bilder';
+import HinweisFeld from '../components/HinweisFeld.vue';
+import PrioritaetsMarke from '../components/PrioritaetsMarke.vue';
+import StatusMarke from '../components/StatusMarke.vue';
+import Ikone from '../components/Ikone.vue';
+
+const { t } = useI18n();
+const konto = useKonto();
+const hinweise = useHinweise();
+
+const profil = ref(null);
+const ohneProfil = ref(false);
+const offene = ref([]);
+const einsaetze = ref([]);
+const geladen = ref(false);
+const fehler = ref('');
+const meldung = ref('');
+const laeuft = ref(null);
+
+async function laden() {
+  try {
+    [profil.value, offene.value, einsaetze.value] = await Promise.all([
+      holen('/helferprofil', konto.token),
+      holen('/vorschlaege/offen', konto.token),
+      holen('/einsaetze', konto.token)
+    ]);
+    ohneProfil.value = false;
+  } catch (problem) {
+    // Ohne Profil gibt es weder Anfragen noch Einsätze; die Seite führt zum Profil.
+    if (problem.status === 404) {
+      ohneProfil.value = true;
+    } else {
+      fehler.value = problem.message;
+    }
+  } finally {
+    geladen.value = true;
+  }
+}
+
+onMounted(laden);
+
+// Neue Anfrage oder anderweitig vergeben: Listen neu laden
+watch(
+  () => hinweise.letzter,
+  (hinweis) => {
+    if (hinweis && (hinweis.art === 'neue-anfrage' || hinweis.art === 'nicht-mehr-offen')) {
+      laden();
+    }
+  }
+);
+
+async function antworten(anfrage, annehmen) {
+  fehler.value = '';
+  meldung.value = '';
+  laeuft.value = anfrage.vorschlagId;
+  try {
+    await senden(`/vorschlaege/${anfrage.vorschlagId}/${annehmen ? 'annehmen' : 'ablehnen'}`, undefined, konto.token);
+    meldung.value = annehmen ? t('helfen.angenommenMeldung') : t('helfen.abgelehntMeldung');
+  } catch (problem) {
+    fehler.value = problem.message;
+  } finally {
+    laeuft.value = null;
+    await laden();
+  }
+}
+
+function abstand(meter) {
+  if (meter <= 0) {
+    return t('anfrage.gleichePlz');
+  }
+  return meter < 1000
+    ? t('anfrage.entfernungMeter', { meter: zahl(meter) })
+    : t('anfrage.entfernungKm', { km: zahl(Math.round(meter / 100) / 10) });
+}
+
+const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' }) : '');
+</script>
+
+<template>
+  <div class="mt-2 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="auf-foto text-[34px] leading-[1.05] sm:text-[52px]">
+        {{ t('helfen.titel1') }}<br /><span class="text-moos">{{ t('helfen.titel2') }}</span>
+      </h1>
+      <p class="auf-foto mt-2.5 text-lg sm:text-xl">{{ t('helfen.untertitel') }}</p>
+    </div>
+
+    <RouterLink v-if="profil" :to="{ name: 'helferprofil' }" class="glas flex items-center gap-3 rounded-[20px] px-5 py-3.5" data-test="profilstand">
+      <span
+        class="grid h-[34px] w-[34px] place-items-center rounded-full text-white"
+        :class="profil.jetztVerfuegbar ? 'bg-[#2e9d62]' : 'bg-grau'"
+      ><Ikone :name="profil.jetztVerfuegbar ? 'check' : 'clock'" :groesse="18" /></span>
+      <span>
+        <b class="block font-titel text-tanne">{{ profil.jetztVerfuegbar ? t('helfen.verfuegbar') : t('helfen.nichtVerfuegbar') }}</b>
+        <span class="text-sm text-grau">{{ t('helfen.profilStand', { km: profil.radiusKm, stand: t(`verifizierung.${profil.verifizierung}`) }) }}</span>
+      </span>
+    </RouterLink>
+  </div>
+
+  <HinweisFeld v-if="meldung" :meldung="meldung" class="mt-5 rounded-xl" />
+  <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" class="mt-5 rounded-xl" />
+
+  <div v-if="ohneProfil" class="karte mt-6 max-w-2xl">
+    <h2 class="text-xl">{{ t('helfen.ohneProfilTitel') }}</h2>
+    <p class="mt-2 text-grau">{{ t('helfen.ohneProfilText') }}</p>
+    <RouterLink :to="{ name: 'helferprofil' }" class="knopf mt-4">{{ t('helfen.profilAnlegen') }}</RouterLink>
+  </div>
+
+  <div v-else-if="geladen && profil" class="mt-6 grid items-start gap-6 lg:grid-cols-2">
+    <!-- Anfragen, die auf die Antwort warten -->
+    <section class="karte p-5" aria-labelledby="offene-titel">
+      <h2 id="offene-titel" class="flex items-center gap-2.5 text-[21px]">
+        {{ t('helfen.offeneTitel') }}
+        <span class="rounded-full bg-tanne px-2.5 py-0.5 text-[13px] text-white">{{ offene.length }}</span>
+      </h2>
+
+      <p v-if="offene.length === 0" class="mt-3 text-grau">{{ t('helfen.keineOffenen') }}</p>
+
+      <article
+        v-for="anfrage in offene"
+        :key="anfrage.vorschlagId"
+        class="border-b border-tanne/10 py-4 last:border-0 last:pb-0"
+        data-test="offene-anfrage"
+      >
+        <div class="flex items-center gap-3.5">
+          <img v-if="kategorieBild(anfrage.kategorieCode)" :src="kategorieBild(anfrage.kategorieCode)" alt="" width="56" height="56" class="h-14 w-14" />
+          <div class="min-w-0 flex-1">
+            <h3 class="text-lg">{{ kategorieName(anfrage.kategorieCode, anfrage.kategorie) ?? t('hinweis.anfrage') }}</h3>
+            <p class="text-sm text-grau">{{ anfrage.plz }} {{ anfrage.ort }} · {{ abstand(anfrage.distanzMeter) }}</p>
+          </div>
+        </div>
+        <p v-if="anfrage.freitext" class="mt-2.5 rounded-xl bg-white/70 px-3 py-2.5 text-[15px] text-[#33403b] italic">«{{ anfrage.freitext }}»</p>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          <PrioritaetsMarke :wert="anfrage.prioritaet" />
+          <span v-if="anfrage.zeitfenster" class="chip bg-tanne-blass text-xs text-tanne sm:text-sm"><Ikone name="clock" :groesse="14" />{{ anfrage.zeitfenster }}</span>
+          <span class="chip bg-tanne-blass text-xs text-tanne sm:text-sm">
+            <Ikone :name="anfrage.bezahlpflichtig ? 'banknote' : 'heart'" :groesse="14" />
+            {{ anfrage.bezahlpflichtig ? t('helfen.kostenpflichtig') : t('allgemein.kostenlos') }}
+          </span>
+        </div>
+        <p class="mt-2.5 flex items-center gap-1.5 text-[13.5px] text-grau">
+          <Ikone name="lock" :groesse="14" />{{ t('helfen.kontaktNachZusage') }}
+        </p>
+        <div class="mt-3.5 flex gap-2.5">
+          <button type="button" class="knopf flex-1" :disabled="laeuft !== null" @click="antworten(anfrage, true)">
+            <Ikone name="check" :groesse="18" />{{ t('helfen.annehmen') }}
+          </button>
+          <button type="button" class="knopf-leise flex-1" :disabled="laeuft !== null" @click="antworten(anfrage, false)">
+            <Ikone name="x" :groesse="18" />{{ t('helfen.ablehnen') }}
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Einsätze nach der Zusage, mit Kontaktdaten der anfragenden Person -->
+    <section class="karte p-5" aria-labelledby="einsaetze-titel">
+      <h2 id="einsaetze-titel" class="flex items-center gap-2.5 text-[21px]">
+        {{ t('helfen.einsaetzeTitel') }}
+        <span class="rounded-full bg-tanne px-2.5 py-0.5 text-[13px] text-white">{{ einsaetze.length }}</span>
+      </h2>
+
+      <p v-if="einsaetze.length === 0" class="mt-3 text-grau">{{ t('helfen.keineEinsaetze') }}</p>
+
+      <article
+        v-for="einsatz in einsaetze"
+        :key="einsatz.anfrageId"
+        class="border-b border-tanne/10 py-4 last:border-0 last:pb-0"
+        data-test="einsatz"
+      >
+        <div class="flex flex-wrap items-center gap-3.5">
+          <img v-if="kategorieBild(einsatz.kategorieCode)" :src="kategorieBild(einsatz.kategorieCode)" alt="" width="56" height="56" class="h-14 w-14" />
+          <div class="min-w-0 flex-1">
+            <h3 class="text-lg">{{ kategorieName(einsatz.kategorieCode, einsatz.kategorie) ?? t('hinweis.anfrage') }}</h3>
+            <p class="text-sm text-grau">{{ einsatz.plz }} {{ einsatz.ort }} · {{ t('helfen.angenommenAm', { zeit: zeit(einsatz.angenommenAm) }) }}</p>
+          </div>
+          <StatusMarke :wert="einsatz.status" />
+        </div>
+        <dl v-if="einsatz.kontakt" class="mt-3 grid gap-2 rounded-xl border border-[#cfe7da] bg-[#f3faf6] px-3.5 py-3 text-[14.5px] sm:grid-cols-2">
+          <div><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.name') }}</dt><dd>{{ einsatz.kontakt.name }}</dd></div>
+          <div v-if="einsatz.kontakt.telefon">
+            <dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.telefon') }}</dt>
+            <dd><a :href="`tel:${einsatz.kontakt.telefon}`" class="underline underline-offset-2">{{ einsatz.kontakt.telefon }}</a></dd>
+          </div>
+          <div>
+            <dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.eMail') }}</dt>
+            <dd><a :href="`mailto:${einsatz.kontakt.eMail}`" class="break-all underline underline-offset-2">{{ einsatz.kontakt.eMail }}</a></dd>
+          </div>
+          <div v-if="einsatz.kontakt.adresse"><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.adresse') }}</dt><dd>{{ einsatz.kontakt.adresse }}</dd></div>
+        </dl>
+        <p v-if="einsatz.freitext" class="mt-2.5 text-[15px] text-[#33403b] italic">«{{ einsatz.freitext }}»</p>
+        <a v-if="einsatz.kontakt?.telefon" :href="`tel:${einsatz.kontakt.telefon}`" class="knopf mt-3.5">
+          <Ikone name="phone" :groesse="18" />{{ t('vermittlung.anrufen') }}
+        </a>
+      </article>
+    </section>
+  </div>
+
+  <p v-if="profil" class="auf-foto mt-4 flex items-center gap-2 text-sm">
+    <Ikone name="bell-ring" :groesse="16" />{{ t('helfen.offenLassen') }}
+  </p>
+</template>

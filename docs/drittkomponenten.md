@@ -26,6 +26,18 @@ Verwendete oder geplante Fremdkomponenten mit Zweck, Lizenz und Quelle. Die gena
 | Fontsource Archivo, Source Sans 3 | Schriften, mit der Anwendung ausgeliefert | SIL Open Font License 1.1 | https://github.com/fontsource/font-files |
 | Tailwind CSS | Gestaltung | MIT | https://github.com/tailwindlabs/tailwindcss |
 | vite-plugin-pwa (mit Workbox) | Progressive Web App und Service Worker | MIT | https://github.com/vite-pwa/vite-plugin-pwa, https://github.com/GoogleChrome/workbox |
+| @microsoft/signalr | Hinweise in Echtzeit über WebSocket | MIT | https://github.com/dotnet/aspnetcore |
+
+## Bilder und Ikonen
+
+| Inhalt | Verwendung | Lizenz | Quelle |
+|---|---|---|---|
+| 3dicons | 3D-Ikonen der Kategorien und der Startseite | CC0 1.0 | https://3dicons.co |
+| Lucide (lucide-static) | Linienikonen, als Daten in `frontend/src/components/ikonen.js` mit dem Lizenztext | ISC | https://lucide.dev |
+| Foto der Stadt Bern, Stephen H | Startseite | Unsplash-Lizenz | https://unsplash.com/photos/ixka97X8rg8 |
+| Eigene Fotos, Logo und Ikone der Pannenhilfe, Mehmet Ali Gür | Hintergrund der Seiten, Abschnitt für Helfende, Logo und Symbole der App | eigene Werke, mit Nennung in der Fusszeile | – |
+
+Die Fusszeile nennt Fotos und Ikonen auf jeder Seite.
 
 ## Betrieb
 

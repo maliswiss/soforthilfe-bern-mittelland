@@ -36,7 +36,9 @@
     "fuerHelfende": "Für Helfende",
     "anmelden": "Anmelden",
     "sprache": "Sprache wählen",
-    "sprachen": "Sprachen"
+    "sprachen": "Sprachen",
+    "navigation": "Hauptnavigation",
+    "helfen": "Helfen"
   },
   "notfall": {
     "titel": "Bitte sofort 144 anrufen",
@@ -55,7 +57,13 @@
     "agb": "Allgemeine Geschäftsbedingungen",
     "region": "Region",
     "sprache": "Sprache: {sprache}",
-    "ortsdaten": "Ortsdaten: Amtliches Ortschaftenverzeichnis © swisstopo"
+    "ortsdaten": "Ortsdaten: Amtliches Ortschaftenverzeichnis © swisstopo",
+    "slogan": "Hyperlokale Vermittlung für zeitkritische Alltagshilfe.",
+    "bilder": "Fotos: Stephen H (Unsplash), Mehmet Ali Gür · Ikonen: 3dicons (CC0), Lucide (ISC)",
+    "notruf": "Medizinischer Notfall: 144",
+    "sicher": "Sicher und vertraulich",
+    "datenschutzKurz": "Datenschutz",
+    "servicezeitenKurz": "Servicezeiten Mo–Fr, 09–17 Uhr"
   },
   "sprache": {
     "de": "Deutsch",
@@ -114,7 +122,28 @@
     "vertrauen2": "Ihre genaue Adresse und Telefonnummer sehen Helfende erst nach der Zusage.",
     "vertrauen3": "Bei akuten gesundheitlichen Hinweisen stoppt die Vermittlung und verweist auf 144.",
     "vertrauen4": "Für die Verifizierung werden keine Ausweisdokumente gespeichert.",
-    "pruefen": "Wird geprüft …"
+    "pruefen": "Wird geprüft …",
+    "punktGeprueft": "Geprüfte Helfende",
+    "punktNaehe": "In Ihrer Nähe",
+    "punktBegruendet": "Jeder Vorschlag begründet",
+    "wieHelfen": "Wie können wir helfen?",
+    "wieText": "Wählen Sie, was zu Ihnen passt.",
+    "sucheHilfe": "Ich suche Hilfe",
+    "sucheHilfeText": "Anliegen schildern",
+    "bieteHilfe": "Ich biete Hilfe",
+    "bieteHilfeText": "Profil anlegen",
+    "frageText": "Wählen Sie eine Kategorie oder beschreiben Sie Ihr Anliegen in eigenen Worten, auf Deutsch oder Französisch.",
+    "vertrauenGeprueft": "Geprüft",
+    "vertrauenGeschuetzt": "Geschützt",
+    "vertrauenNotfall": "Notfall 144",
+    "vertrauenDatensparsam": "Datensparsam",
+    "ablaufTitel1": "In vier Schritten",
+    "ablaufTitel2": "zur passenden Hilfe.",
+    "bildAltstadt": "Altstadt von Bern",
+    "regionChip": "Region {region}",
+    "helfenPunkt1": "Anfragen aus Ihrem Einsatzgebiet",
+    "helfenPunkt2": "Verfügbarkeit jederzeit umschalten",
+    "helfenPunkt3": "Kostenlose Hilfe oder Preise vor der Zusage sichtbar"
   },
   "ablauf": {
     "titel": "So funktioniert es",
@@ -433,5 +462,100 @@
     "lieferdienst": "Lieferdienst Apotheke und Einkauf",
     "nachbarschaftshilfe": "Nachbarschaftshilfe",
     "begleitung": "Begleitung und Orientierung"
+  },
+  "vermittlung": {
+    "stand": {
+      "0": "noch nicht angefragt",
+      "1": "angefragt, Antwort ausstehend",
+      "2": "hat zugesagt",
+      "3": "hat abgesagt",
+      "4": "nicht mehr aktuell"
+    },
+    "name": "Name",
+    "telefon": "Telefon",
+    "eMail": "E-Mail",
+    "adresse": "Adresse",
+    "anrufen": "Jetzt anrufen",
+    "personAnfragen": "Diese Person anfragen",
+    "betriebAnfragen": "Diesen Betrieb anfragen",
+    "gesendet": "Anfrage gesendet. Die Kontaktdaten werden nach der Zusage sichtbar.",
+    "angefragtMeldung": "{name} ist angefragt. Sobald eine Antwort kommt, erscheint hier ein Hinweis.",
+    "alleMeldung": "Eine Person angefragt. Die erste Zusage gilt. | {anzahl} Personen angefragt. Die erste Zusage gilt.",
+    "erweitertMeldung": "Suche auf {km} km erweitert. Keine neuen Vorschläge. | Suche auf {km} km erweitert. Ein neuer Vorschlag. | Suche auf {km} km erweitert. {anzahl} neue Vorschläge.",
+    "suchradius": "Suchradius {km} km",
+    "zugesagtStand": "{name} hat zugesagt. Sie sehen jetzt die Kontaktdaten; {name} hat Ihre Kontaktdaten ebenfalls erhalten.",
+    "wartet": "Angefragt: {namen}. Sobald jemand zusagt, erscheint hier ein Hinweis. Lassen Sie diese Seite geöffnet.",
+    "erinnerung": "Noch keine Zusage. Fragen Sie weitere Personen an oder erweitern Sie die Suche.",
+    "beiKoordination": "Noch keine Zusage: Die Koordination der Region kümmert sich jetzt ebenfalls um Ihre Anfrage.",
+    "dringendTitel": "Dringend?",
+    "dringendText": "Fragen Sie alle Vorschläge gleichzeitig an. Die erste Zusage gilt, für alle übrigen ist die Anfrage danach nicht mehr aktuell.",
+    "alleAnfragen": "Dringend: alle gleichzeitig anfragen",
+    "erweiternTitel": "Suche erweitern",
+    "erweiternText": "Nicht die passende Person dabei oder keine Antwort? Suchen Sie im grösseren Umkreis (aktuell {km} km). Bisherige Vorschläge und laufende Anfragen bleiben bestehen.",
+    "erweiternGrenze": "Die Suche ist bereits auf 50 km erweitert.",
+    "erweitern": "Suche erweitern",
+    "weiterTitel": "Wie geht es weiter?",
+    "weiterText": "Die helfende Person meldet sich bei Ihnen. Sie können sie auch direkt anrufen.",
+    "angaben": "Ihre Angaben"
+  },
+  "helfen": {
+    "titel1": "Willkommen bei",
+    "titel2": "Soforthilfe",
+    "untertitel": "Gemeinsam helfen. Schnell und unkompliziert.",
+    "verfuegbar": "Jetzt verfügbar",
+    "nichtVerfuegbar": "Zurzeit nicht verfügbar",
+    "profilStand": "Radius {km} km · {stand}",
+    "ohneProfilTitel": "Noch kein Helferprofil",
+    "ohneProfilText": "Legen Sie zuerst Ihr Profil mit Fähigkeiten, Einsatzgebiet und Preisen an. Nach der Prüfung durch die Koordination erhalten Sie hier Anfragen.",
+    "profilAnlegen": "Profil anlegen",
+    "offeneTitel": "Offene Anfragen für Sie",
+    "keineOffenen": "Zurzeit wartet keine Anfrage auf Ihre Antwort.",
+    "kostenpflichtig": "kostenpflichtig",
+    "kontaktNachZusage": "Name, genaue Adresse und Telefonnummer werden nach Ihrer Zusage sichtbar.",
+    "annehmen": "Annehmen",
+    "ablehnen": "Ablehnen",
+    "einsaetzeTitel": "Meine Einsätze",
+    "keineEinsaetze": "Noch keine Einsätze.",
+    "angenommenAm": "angenommen {zeit}",
+    "angenommenMeldung": "Sie haben zugesagt. Die Kontaktdaten stehen bei Ihren Einsätzen.",
+    "abgelehntMeldung": "Sie haben abgesagt. Die anfragende Person wurde informiert.",
+    "offenLassen": "Lassen Sie diese Seite geöffnet: Neue Anfragen erscheinen sofort mit einem Hinweis."
+  },
+  "echtzeit": {
+    "ansehen": "Ansehen",
+    "schliessen": "Hinweis schliessen",
+    "unbekannt": "Neuer Hinweis",
+    "neue-anfrage": {
+      "titel": "Neue Anfrage",
+      "text": "Eine Person bittet Sie um Hilfe. Bitte antworten Sie bald."
+    },
+    "zugesagt": {
+      "titel": "Zusage erhalten",
+      "text": "Eine angefragte Person hat zugesagt. Die Kontaktdaten sind jetzt sichtbar."
+    },
+    "abgesagt": {
+      "titel": "Absage",
+      "text": "Eine angefragte Person kann nicht helfen. Fragen Sie eine weitere Person an."
+    },
+    "nicht-mehr-offen": {
+      "titel": "Anfrage vergeben",
+      "text": "Eine andere Person hat bereits zugesagt. Die Anfrage ist nicht mehr offen."
+    },
+    "suche-erweitert": {
+      "titel": "Suche erweitert",
+      "text": "Alle Angefragten haben abgesagt. Die Suche läuft jetzt im grösseren Umkreis."
+    },
+    "erinnerung": {
+      "titel": "Noch keine Zusage",
+      "text": "Fragen Sie weitere Personen an oder erweitern Sie die Suche."
+    },
+    "an-koordination": {
+      "titel": "Die Koordination hilft weiter",
+      "text": "Ihre Anfrage liegt jetzt auch bei der Koordination der Region."
+    },
+    "an-koordination-koordination": {
+      "titel": "Anfrage ohne Zusage",
+      "text": "Eine Anfrage der Region wartet auf die Koordination."
+    }
   }
 }

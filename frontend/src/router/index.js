@@ -23,7 +23,14 @@ const routen = [
     path: '/anfragen/:id',
     name: 'anfrage',
     component: () => import('../views/AnfrageView.vue'),
-    meta: { anmeldung: true }
+    // Eigene Gestaltung: Karten direkt auf dem Hintergrundbild
+    meta: { anmeldung: true, freieFlaeche: true }
+  },
+  {
+    path: '/helfen',
+    name: 'helfen',
+    component: () => import('../views/HelfenView.vue'),
+    meta: { anmeldung: true, rolle: 'Helfende', freieFlaeche: true }
   },
   {
     path: '/helfen/profil',
