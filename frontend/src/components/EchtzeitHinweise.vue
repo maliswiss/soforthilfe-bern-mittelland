@@ -25,11 +25,13 @@ const ikone = {
   erinnerung: 'clock',
   'an-koordination': 'users',
   unterwegs: 'car',
+  nachricht: 'message-circle',
   abgebrochen: 'x'
 };
 
 function ziel(hinweis) {
-  if (['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen'].includes(hinweis.art)) {
+  // Nachrichten: Helfende arbeiten in «Helfen», Anfragende auf der Seite der Anfrage
+  if (['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen'].includes(hinweis.art) || (hinweis.art === 'nachricht' && konto.istHelfende)) {
     return { name: 'helfen' };
   }
   if (hinweis.art === 'an-koordination' && konto.istKoordination) {

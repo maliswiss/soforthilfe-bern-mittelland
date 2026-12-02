@@ -110,8 +110,8 @@ Vue 3 mit Vite, Tailwind CSS und PWA, Zustand mit Pinia, Texte über vue-i18n. A
 |---|---|
 | `frontend/src/views` | Eine Ansicht je Seite, angebunden über `src/router/index.js` |
 | `frontend/src/components` | Wiederverwendbare Teile wie Postleitzahl und Ort, Hinweise, Status- und Dringlichkeitsmarke |
-| `frontend/src/stores` | Pinia: Konto und Sitzung (`konto.js`), Entwurf der Anfrage (`anfrage.js`), Hinweise in Echtzeit (`hinweise.js`) |
-| `frontend/src/api` | Aufruf der Schnittstelle (`klient.js`), Verbindung für Hinweise in Echtzeit (`echtzeit.js`), Prüfung der Mehrwertnummern, sichere Weiterleitung nach der Anmeldung |
+| `frontend/src/stores` | Pinia: Konto und Sitzung (`konto.js`), Entwurf der Anfrage (`anfrage.js`), Hinweise und Chat-Nachrichten in Echtzeit (`hinweise.js`) |
+| `frontend/src/api` | Aufruf der Schnittstelle (`klient.js`), Verbindung für Hinweise und Chat-Nachrichten in Echtzeit (`echtzeit.js`), Prüfung der Mehrwertnummern, sichere Weiterleitung nach der Anmeldung |
 | `frontend/src/assets` | Bilder der Kategorien, Fotos und Logo; Vite liefert sie mit Prüfsumme im Namen aus |
 | `frontend/src/sprachen` | Alle Oberflächentexte in `de.json`; Zugriff nur über `t('bereich.schluessel')` |
 | `frontend/public` | Symbole für Browser und installierte App |

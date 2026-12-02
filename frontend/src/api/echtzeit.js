@@ -1,8 +1,9 @@
 import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/signalr';
 
-/// Hinweise in Echtzeit über WebSocket (SignalR). Die Oberfläche hört nur zu; ein Hinweis enthält Art, Anfrage,
-/// Vorschlag und Zeitpunkt, die Daten lädt die Seite danach über die Schnittstelle. Bricht die Verbindung ab, baut
-/// der Client sie selbst wieder auf; ohne Verbindung bleibt alles über die Schnittstelle abrufbar.
+/// Hinweise und Chat-Nachrichten in Echtzeit über WebSocket (SignalR). Die Oberfläche hört nur zu; ein Hinweis
+/// enthält Art, Anfrage, Vorschlag und Zeitpunkt, die Daten lädt die Seite danach über die Schnittstelle. Gesendet
+/// wird über die Schnittstelle. Bricht die Verbindung ab, baut der Client sie selbst wieder auf; ohne Verbindung
+/// bleibt alles über die Schnittstelle abrufbar.
 
 const pfad = '/api/echtzeit';
 const anmeldung = '/api/echtzeit-anmeldung';
@@ -11,8 +12,9 @@ const neuerVersuchNachMs = 15_000;
 let verbindung = null;
 let wartet = null;
 
-/// Verbindet mit dem Token des Kontos und meldet jeden Hinweis an «beiHinweis». Eine bestehende Verbindung endet zuvor.
-export async function echtzeitStarten(token, beiHinweis) {
+/// Verbindet mit dem Token des Kontos und meldet Hinweise an «hinweis», Chat-Nachrichten an «nachricht».
+/// Eine bestehende Verbindung endet zuvor.
+export async function echtzeitStarten(token, { hinweis, nachricht }) {
   await echtzeitBeenden();
   if (!token) {
     return;
@@ -34,7 +36,8 @@ export async function echtzeitStarten(token, beiHinweis) {
     // Verbindungsfehler zeigt die Oberfläche nicht in der Konsole; der Stand bleibt über die Schnittstelle abrufbar.
     .configureLogging(LogLevel.None)
     .build();
-  neu.on('hinweis', (hinweis) => beiHinweis(hinweis));
+  neu.on('hinweis', (eintrag) => hinweis(eintrag));
+  neu.on('nachricht', (eintrag) => nachricht(eintrag));
   verbindung = neu;
 
   const versuchen = async () => {

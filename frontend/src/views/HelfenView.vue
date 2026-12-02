@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
 import { kultur } from '../i18n';
 import { zahl } from '../api/betrag';
+import { anzeigen as telefonAnzeigen } from '../api/telefon';
 import { useKonto } from '../stores/konto';
 import { useHinweise } from '../stores/hinweise';
 import { kategorieName } from '../api/datentexte';
@@ -15,6 +16,7 @@ import HinweisFeld from '../components/HinweisFeld.vue';
 import PrioritaetsMarke from '../components/PrioritaetsMarke.vue';
 import StatusMarke from '../components/StatusMarke.vue';
 import Ikone from '../components/Ikone.vue';
+import ChatFenster from '../components/ChatFenster.vue';
 
 const { t } = useI18n();
 const konto = useKonto();
@@ -28,6 +30,10 @@ const geladen = ref(false);
 const fehler = ref('');
 const meldung = ref('');
 const laeuft = ref(null);
+// Einsätze mit eingeblendetem Chat
+const chatOffen = ref({});
+// Chat nach der Zusage; nach einem Abbruch nicht mehr
+const mitChat = (einsatz) => [3, 4, 5].includes(einsatz.status);
 
 async function laden() {
   try {
@@ -207,7 +213,7 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
           <div><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.name') }}</dt><dd>{{ einsatz.kontakt.name }}</dd></div>
           <div v-if="einsatz.kontakt.telefon">
             <dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.telefon') }}</dt>
-            <dd><a :href="`tel:${einsatz.kontakt.telefon}`" class="underline underline-offset-2">{{ einsatz.kontakt.telefon }}</a></dd>
+            <dd><a :href="`tel:${einsatz.kontakt.telefon}`" class="underline underline-offset-2">{{ telefonAnzeigen(einsatz.kontakt.telefon) }}</a></dd>
           </div>
           <div>
             <dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.eMail') }}</dt>
@@ -217,13 +223,28 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
         </dl>
         <p v-if="einsatz.freitext" class="mt-2.5 text-[15px] text-[#33403b] italic">«{{ einsatz.freitext }}»</p>
         <div class="mt-3.5 flex flex-wrap gap-2.5">
-          <a v-if="einsatz.kontakt?.telefon" :href="`tel:${einsatz.kontakt.telefon}`" class="knopf flex-1">
+          <a v-if="einsatz.kontakt?.telefon" :href="`tel:${einsatz.kontakt.telefon}`" class="knopf flex-1 px-4 whitespace-nowrap">
             <Ikone name="phone" :groesse="18" />{{ t('vermittlung.anrufen') }}
           </a>
-          <button v-if="einsatz.status === 3" type="button" class="knopf-leise flex-1" :disabled="laeuft !== null" @click="unterwegs(einsatz)">
+          <button v-if="einsatz.status === 3" type="button" class="knopf-leise flex-1 px-4 whitespace-nowrap" :disabled="laeuft !== null" @click="unterwegs(einsatz)">
             <Ikone name="car" :groesse="18" />{{ t('helfen.unterwegs') }}
           </button>
+          <button
+            v-if="mitChat(einsatz)"
+            type="button"
+            class="knopf-leise flex-1 px-4 whitespace-nowrap"
+            :aria-expanded="Boolean(chatOffen[einsatz.anfrageId])"
+            @click="chatOffen[einsatz.anfrageId] = !chatOffen[einsatz.anfrageId]"
+          >
+            <Ikone name="message-circle" :groesse="18" />{{ chatOffen[einsatz.anfrageId] ? t('chat.ausblenden') : t('chat.titel') }}
+          </button>
         </div>
+        <ChatFenster
+          v-if="mitChat(einsatz) && chatOffen[einsatz.anfrageId]"
+          :anfrage-id="einsatz.anfrageId"
+          :schreibbar="einsatz.status === 3 || einsatz.status === 4"
+          class="mt-3.5"
+        />
       </article>
     </section>
   </div>

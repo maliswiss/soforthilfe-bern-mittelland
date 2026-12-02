@@ -56,7 +56,7 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 | 02 | Anmeldung | `/anmeldung` | offen | E-Mail-Adresse und Passwort, die Region kommt aus dem Konto; danach zurück zum gewünschten Ziel |
 | 03 | Registrierung | `/registrierung` | offen | «Hilfe suchen» oder «Hilfe anbieten», Name, E-Mail-Adresse, freiwillige Telefonnummer, Postleitzahl und Ort (bestimmen die Region), Passwort |
 | 04 | Wo und wann? | `/anfrage/erfassen` | angemeldet | beim Freitext die erkannte Kategorie mit Begründung, änderbar oder bei Unsicherheit aus den ähnlichsten zu wählen; Preishinweis vor der Zusage oder «kostenlos»; Postleitzahl mit ergänztem Ort, Adresse und Zeitfenster zur Anfrage |
-| 05 | Anfrage | `/anfragen/:id` | angemeldet | Kategorie, Status, Dringlichkeit, Ort, Suchradius, Beschreibung, kostenlos oder kostenpflichtig mit Preishinweis; Hinweis «erfasst und offen» oder «Passende Helfende sind gefunden»; Vorschläge mit Stand, Begründung, Entfernung, Punktzahl, Teilpunkten als Balken und aufklappbar, Preisangaben; «Diese Person anfragen», «Dringend: alle gleichzeitig anfragen», «Suche erweitern»; nach der Zusage die Kontaktdaten der zusagenden Person; Verlauf des Status und «Anfrage abbrechen» mit Rückfrage ([vermittlung.md](vermittlung.md)) |
+| 05 | Anfrage | `/anfragen/:id` | angemeldet | Kategorie, Status, Dringlichkeit, Ort, Suchradius, Beschreibung, kostenlos oder kostenpflichtig mit Preishinweis; Hinweis «erfasst und offen» oder «Passende Helfende sind gefunden»; Vorschläge mit Stand, Begründung, Entfernung, Punktzahl, Teilpunkten als Balken und aufklappbar, Preisangaben; «Diese Person anfragen», «Dringend: alle gleichzeitig anfragen», «Suche erweitern»; nach der Zusage die Kontaktdaten der zusagenden Person; Verlauf des Status und «Anfrage abbrechen» mit Rückfrage ([vermittlung.md](vermittlung.md)); Chat mit der zusagenden Person ([chat.md](chat.md)) |
 | 06 | Meine Anfragen | `/anfragen` | angemeldet | eigene Anfragen, neueste zuerst |
 | 07 | So funktioniert es | `/so-funktioniert-es` | offen | Ablauf in vier Schritten und Abgrenzung |
 | 08 | Notfall | `/notfall` | offen | Notfall-Stopp: «Bitte sofort 144 anrufen», Anrufknopf und Abgrenzung |
@@ -64,7 +64,7 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 | 10 | Koordination | `/koordination` | Koordination | offene Verifizierungen der Region mit Profilangaben, Bemerkung, «Freigeben» und «Ablehnen»; Protokoll der Region |
 | 11 | Sprachen | `/sprachen` | Plattformbetrieb | importierte Sprachen mit Anzahl Texte und Stand, «Einschalten», «Ausschalten», «Texte ersetzen» und «Löschen»; Sprachdatei importieren mit Prüfung im Browser und deutscher Vorlage ([mehrsprachigkeit.md](mehrsprachigkeit.md)) |
 | 12 | Vorschau | `/vorschau` | offen | «Wer könnte helfen?»: Postleitzahl und Ort, bis drei Helfende mit Begründung, Punktzahl und Preisangaben; ohne Anmeldung Name und Telefonnummer verdeckt, angemeldet mit Namen; «Konto erstellen und Angaben freischalten», «Anmelden» oder «Anfrage erfassen» ([matching.md](matching.md)) |
-| 13 | Helfen | `/helfen` | Helfende | Stand von Verfügbarkeit und Verifizierung; offene Anfragen ohne Namen, Adresse und Kontaktdaten der anfragenden Person mit «Annehmen» und «Ablehnen»; Einsätze nach der Zusage mit Kontaktdaten, Anrufknopf und «Ich bin unterwegs» |
+| 13 | Helfen | `/helfen` | Helfende | Stand von Verfügbarkeit und Verifizierung; offene Anfragen ohne Namen, Adresse und Kontaktdaten der anfragenden Person mit «Annehmen» und «Ablehnen»; Einsätze nach der Zusage mit Kontaktdaten, Anrufknopf, «Ich bin unterwegs» und Chat mit der anfragenden Person |
 
 ## Navigation
 
@@ -79,7 +79,7 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 
 Seiten einer bestimmten Rolle führen ohne diese Rolle zur Startseite; die Schnittstelle prüft die Rolle zusätzlich.
 
-Angemeldet verbindet sich die Oberfläche für Hinweise in Echtzeit mit der Schnittstelle. Ein Hinweis erscheint unten rechts für einige Sekunden mit Titel, kurzem Text und «Ansehen»; die offene Seite lädt ihre Daten danach neu, ohne dass die Person etwas tun muss. Texte nach der Art des Hinweises stehen im Bereich `echtzeit` der Sprachdateien.
+Angemeldet verbindet sich die Oberfläche für Hinweise in Echtzeit mit der Schnittstelle. Ein Hinweis erscheint unten rechts für einige Sekunden mit Titel, kurzem Text und «Ansehen»; die offene Seite lädt ihre Daten danach neu, ohne dass die Person etwas tun muss. Chat-Nachrichten erscheinen direkt im offenen Chat, sonst als Hinweis «Neue Nachricht». Texte nach der Art des Hinweises stehen im Bereich `echtzeit` der Sprachdateien.
 
 Am Ende jeder Kopfzeile steht der Sprachumschalter `DE` `FR` ([mehrsprachigkeit.md](mehrsprachigkeit.md)).
 

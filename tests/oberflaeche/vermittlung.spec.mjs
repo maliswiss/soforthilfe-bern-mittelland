@@ -5,44 +5,19 @@
 // sonst kein Oberflächentest verwendet.
 
 import { test, expect } from '@playwright/test';
-import { anmelden, konsoleBeobachten, erwarteKeineFehler, neueAdresse, OHNE_TESTPASSWORT, TESTPASSWORT } from './hilfen.mjs';
+import {
+  anmelden, konsoleBeobachten, erwarteKeineFehler, kontoUeberSchnittstelle, betriebUeberSchnittstelle, wegziehen, mitToken,
+  OHNE_TESTPASSWORT, TESTKENNWORT as passwort
+} from './hilfen.mjs';
 
 const ort = { plz: '3088', ort: 'Rüeggisberg' };
 const preise = { anfahrtChf: 35, stundenansatzChf: 80 };
-const passwort = 'oberflaeche-passwort-123';
-const mitToken = (token) => ({ headers: { Authorization: `Bearer ${token}` } });
-
-async function konto(request, kontoart, anzeigename, telefon) {
-  const eMail = neueAdresse();
-  const antwort = await request.post('/api/auth/registrierung', {
-    data: { eMail, passwort, anzeigename, kontoart, telefon, mandant: 'bern-mittelland' }
-  });
-  expect(antwort.status()).toBe(200);
-  return { eMail, token: (await antwort.json()).token };
-}
 
 // Verifizierter Betrieb mit der Fähigkeit «Kleine Reparatur» in Rüeggisberg
-async function betrieb(request, betriebsname) {
-  const helfer = await konto(request, 1, 'Oberfläche Inhaberin', '031 555 03 03');
-  const skills = await (await request.get('/api/skills')).json();
-  const skillIds = [skills.find((s) => s.code === 'kleine-reparatur').id];
-  const profil = await request.put('/api/helferprofil', {
-    ...mitToken(helfer.token),
-    data: { typ: 1, betriebsname, ...ort, radiusKm: 10, skillIds, adresse: 'Werkstattweg 1', ...preise }
-  });
-  expect(profil.status()).toBe(200);
-
-  const koordination = (await (await request.post('/api/auth/anmeldung', {
-    data: { eMail: 'dora.probe@beispiel.invalid', passwort: TESTPASSWORT }
-  })).json()).token;
-  const nachweis = await (await request.post('/api/verifizierungen', { ...mitToken(helfer.token), data: { art: 3, nachweiswert: null } })).json();
-  const entscheid = await request.post(`/api/verifizierungen/${nachweis.id}/entscheid`, {
-    ...mitToken(koordination),
-    data: { freigeben: true, bemerkung: null }
-  });
-  expect(entscheid.status()).toBe(200);
-  return { ...helfer, skillIds };
-}
+const betrieb = (request, betriebsname) => betriebUeberSchnittstelle(request, {
+  betriebsname, skill: 'kleine-reparatur', ort, preise, telefon: '031 555 03 03', adresse: 'Werkstattweg 1'
+});
+const konto = kontoUeberSchnittstelle;
 
 test('Anfragen, Zusage und Unterwegs in Echtzeit mit Kontaktdaten beider Seiten', { tag: '@testdaten' }, async ({ page, browser, request }) => {
   test.skip(OHNE_TESTPASSWORT, 'Die Freigabe des Betriebs braucht die Koordination aus den Testdaten');
@@ -69,8 +44,10 @@ test('Anfragen, Zusage und Unterwegs in Echtzeit mit Kontaktdaten beider Seiten'
     await helferSeite.getByRole('link', { name: 'Helfen', exact: true }).click();
     await expect(helferSeite.getByText('Zurzeit wartet keine Anfrage auf Ihre Antwort.')).toBeVisible();
 
-    // Anfragende Person fragt den Betrieb an
+    // Anfragende Person fragt den Betrieb an; ihre Echtzeit-Verbindungen werden mitgeschrieben
     const fehler = konsoleBeobachten(page);
+    const verbindungen = [];
+    page.on('websocket', (ws) => verbindungen.push(ws.url()));
     await anmelden(page, suchende.eMail, passwort);
     await expect(page.getByRole('link', { name: 'Meine Anfragen' })).toBeVisible();
     await page.goto(`/anfragen/${anfrageId}`);
@@ -93,14 +70,14 @@ test('Anfragen, Zusage und Unterwegs in Echtzeit mit Kontaktdaten beider Seiten'
     await offen.getByRole('button', { name: 'Annehmen' }).click();
     const einsatz = helferSeite.locator('[data-test=einsatz]');
     await expect(einsatz).toContainText('Oberfläche Anfragende');
-    await expect(einsatz).toContainText(/031 ?555 ?04 ?04/);
+    await expect(einsatz).toContainText('031 555 04 04');
     await expect(einsatz).toContainText('Testweg 9');
 
     // Ohne Neuladen: Zusage mit den Kontaktdaten des Betriebs bei der anfragenden Person
     await expect(page.locator('[data-test=echtzeit-hinweis]', { hasText: 'Zusage erhalten' })).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'hat zugesagt' })).toContainText(`${betriebsname} hat zugesagt.`);
     await expect(karte.locator('[data-test=stand]')).toHaveText('hat zugesagt');
-    await expect(karte.locator('[data-test=kontakt]')).toContainText(/031 ?555 ?03 ?03/);
+    await expect(karte.locator('[data-test=kontakt]')).toContainText('031 555 03 03');
     await expect(karte.locator('[data-test=kontakt]')).toContainText('Werkstattweg 1');
 
     // Unterwegs: Hinweis, neuer Stand und Eintrag im Verlauf bei der anfragenden Person, ohne Neuladen
@@ -113,14 +90,15 @@ test('Anfragen, Zusage und Unterwegs in Echtzeit mit Kontaktdaten beider Seiten'
     await expect(verlauf.last()).toContainText('unterwegs');
     await expect(verlauf.last()).toContainText('durch die helfende Person');
 
+    // Die Echtzeit läuft über WebSocket, ohne Token in der Adresse
+    expect(verbindungen.some((adresse) => adresse.includes('/api/echtzeit'))).toBe(true);
+    expect(verbindungen.filter((adresse) => /token/i.test(adresse))).toEqual([]);
+
     await erwarteKeineFehler(fehler);
     await erwarteKeineFehler(helferFehler);
     await helferKontext.close();
   } finally {
     // Der Betrieb zieht weg und ist danach wieder in Prüfung; andere Tests finden ihn nicht.
-    await request.put('/api/helferprofil', {
-      ...mitToken(helfer.token),
-      data: { typ: 1, betriebsname, plz: '3011', ort: 'Bern', radiusKm: 10, skillIds: helfer.skillIds, ...preise }
-    });
+    await wegziehen(request, helfer, { betriebsname, preise });
   }
 });

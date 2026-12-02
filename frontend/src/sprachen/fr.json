@@ -579,6 +579,25 @@
     "abgebrochen": {
       "titel": "Demande annulée",
       "text": "La personne demandeuse a annulé la demande. Les coordonnées ne sont plus visibles."
+    },
+    "nachricht": {
+      "titel": "Nouveau message",
+      "text": "Vous avez reçu un nouveau message concernant une demande."
     }
+  },
+  "chat": {
+    "titel": "Messages",
+    "ausblenden": "Masquer les messages",
+    "leer": "Pas encore de messages. Écrivez par exemple quand vous arrivez ou où se trouve la sonnette.",
+    "eingabe": "Message",
+    "platzhalter": "Écrire un message …",
+    "senden": "Envoyer le message",
+    "sie": "Vous",
+    "seite": {
+      "1": "Personne demandeuse",
+      "2": "Personne aidante"
+    },
+    "geschlossen": "Le chat est fermé. L’historique reste consultable.",
+    "zeichen": "{anzahl} sur {hoechstens} caractères"
   }
 }

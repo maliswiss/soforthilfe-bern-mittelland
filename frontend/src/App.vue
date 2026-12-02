@@ -55,13 +55,16 @@ onBeforeUnmount(() => {
   echtzeitBeenden();
 });
 
-// Hinweise in Echtzeit, solange eine Person angemeldet ist; ein neues Token verbindet neu.
+// Hinweise und Chat-Nachrichten in Echtzeit, solange eine Person angemeldet ist; ein neues Token verbindet neu.
 watch(
   () => konto.token,
   (token) => {
     hinweise.leeren();
     if (token) {
-      echtzeitStarten(token, (hinweis) => hinweise.empfangen(hinweis));
+      echtzeitStarten(token, {
+        hinweis: (hinweis) => hinweise.empfangen(hinweis),
+        nachricht: (nachricht) => hinweise.nachrichtEmpfangen(nachricht)
+      });
     } else {
       echtzeitBeenden();
     }

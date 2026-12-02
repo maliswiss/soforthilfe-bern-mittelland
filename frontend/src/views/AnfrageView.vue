@@ -13,6 +13,7 @@ import HinweisFeld from '../components/HinweisFeld.vue';
 import PrioritaetsMarke from '../components/PrioritaetsMarke.vue';
 import StatusMarke from '../components/StatusMarke.vue';
 import VorschlagListe from '../components/VorschlagListe.vue';
+import ChatFenster from '../components/ChatFenster.vue';
 import Ikone from '../components/Ikone.vue';
 
 const route = useRoute();
@@ -37,6 +38,8 @@ const zugesagt = computed(() => (vorschlaege.value ?? []).find((v) => v.status =
 const nameVon = (v) => v.betriebsname ?? v.anzeigename;
 // Abbrechen ist bis zum Abschluss möglich
 const abbrechbar = computed(() => offen.value || vermittelt.value);
+// Chat nach der Zusage; schreiben bis zum Abschluss, danach nur lesen
+const mitChat = computed(() => Boolean(anfrage.value?.angenommenAm) && [3, 4, 5, 6].includes(anfrage.value.status));
 const zeit = (wert) => new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' });
 
 async function laden() {
@@ -165,16 +168,19 @@ const sucheErweitern = () =>
     <p v-if="anfrage.freitext" class="glas mt-4 rounded-2xl px-5 py-3 text-tinte italic">«{{ anfrage.freitext }}»</p>
 
     <div class="mt-6 grid items-start gap-5 lg:grid-cols-[1fr_330px]">
-      <VorschlagListe
-        v-if="vorschlaege"
-        :vorschlaege="vorschlaege"
-        :offen="offen"
-        :laeuft="laeuft"
-        class="order-2 lg:order-1"
-        @anfragen="anfragen"
-      />
+      <div class="order-2 space-y-5 lg:order-1">
+        <ChatFenster v-if="mitChat" :anfrage-id="anfrage.id" :schreibbar="vermittelt" />
+        <VorschlagListe
+          v-if="vorschlaege"
+          :vorschlaege="vorschlaege"
+          :offen="offen"
+          :laeuft="laeuft"
+          @anfragen="anfragen"
+        />
+      </div>
 
-      <aside class="order-1 space-y-3.5 lg:order-2 lg:mt-[46px]">
+      <!-- Ohne Chat beginnt die Seitenspalte auf der Höhe der ersten Vorschlagskarte -->
+      <aside class="order-1 space-y-3.5 lg:order-2" :class="{ 'lg:mt-[46px]': !mitChat && vorschlaege }">
         <div v-if="offen && neueVorschlaege > 0" class="karte">
           <h2 class="mb-2 text-lg">{{ t('vermittlung.dringendTitel') }}</h2>
           <p class="mb-3 text-[14.5px] text-grau">{{ t('vermittlung.dringendText') }}</p>

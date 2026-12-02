@@ -579,6 +579,25 @@
     "abgebrochen": {
       "titel": "Anfrage abgebrochen",
       "text": "Die anfragende Person hat die Anfrage abgebrochen. Die Kontaktdaten sind nicht mehr sichtbar."
+    },
+    "nachricht": {
+      "titel": "Neue Nachricht",
+      "text": "Sie haben eine neue Nachricht zu einer Anfrage erhalten."
     }
+  },
+  "chat": {
+    "titel": "Nachrichten",
+    "ausblenden": "Nachrichten ausblenden",
+    "leer": "Noch keine Nachrichten. Schreiben Sie zum Beispiel, wann Sie da sind oder wo die Klingel ist.",
+    "eingabe": "Nachricht",
+    "platzhalter": "Nachricht schreiben …",
+    "senden": "Nachricht senden",
+    "sie": "Sie",
+    "seite": {
+      "1": "Anfragende Person",
+      "2": "Helfende Person"
+    },
+    "geschlossen": "Der Chat ist geschlossen. Der Verlauf bleibt lesbar.",
+    "zeichen": "{anzahl} von {hoechstens} Zeichen"
   }
 }

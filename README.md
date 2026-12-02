@@ -40,7 +40,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Mehrsprachigkeit Deutsch und Französisch, Sprachimport ohne Deployment | R2 | umgesetzt ([docs/mehrsprachigkeit.md](docs/mehrsprachigkeit.md)) |
 | Smart-Matching mit nachvollziehbarer Begründung | R2 | umgesetzt ([docs/matching.md](docs/matching.md), [docs/messung-matching.md](docs/messung-matching.md)) |
 | Auswahl, Zusage, Eskalation, Status der Anfrage und Echtzeit-Hinweise | R3 | umgesetzt ([docs/vermittlung.md](docs/vermittlung.md)) |
-| Chat je Anfrage | R3 | in Arbeit ([docs/chat.md](docs/chat.md)) |
+| Chat je Anfrage | R3 | umgesetzt ([docs/chat.md](docs/chat.md)) |
 | Abschluss, Vermittlungsgebühr, Bewertung und Auswertung | R3 | geplant |
 | Datenschutz: gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | geplant |
 | Redundanz mit zwei API-Instanzen, Sicherung, Überwachung, Alarmierung per Telegram | R3 | geplant |

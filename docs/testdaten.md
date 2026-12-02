@@ -82,3 +82,5 @@ Für die [Messung des Matchings](messung-matching.md) kommen 14 weitere fiktive 
 | CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 2 Anfragen, 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
 | Schnittstellentests [`tests/api`](../tests/api) | melden sich mit den Testkonten an; ohne `TESTDATEN_PASSWORT` überspringen sich die Tests, die eine Anmeldung brauchen |
 | Oberflächentests [`tests/oberflaeche`](../tests/oberflaeche) | Anmeldung, Vorschau mit Namen und Freigabe durch die Koordination mit den Testkonten |
+
+Die Schnittstellen- und Oberflächentests legen zusätzlich eigene fiktive Helfende an. Damit sie spätere Läufe nicht stören, merkt sich jede Testdatei diese Konten mit ihrem zufälligen Testpasswort im temporären Ordner des Betriebssystems (`soforthilfe-testreste`), nicht im Projekt. Der nächste Lauf derselben Datei zieht sie zuerst nach 3011 Bern weg, auch nach einem abgebrochenen Lauf; dort sind die Profile wieder in Prüfung und erscheinen in keinem Vorschlag.

@@ -54,9 +54,14 @@ sequenceDiagram
 | `400` | Bitte schreiben Sie eine Nachricht mit höchstens 1000 Zeichen. | leerer oder zu langer Text, Feld `text` |
 | `429` | Zu viele Nachrichten in kurzer Zeit. Bitte warten Sie einen Moment. | mehr als 20 Nachrichten in einer Minute |
 
+## Oberfläche
+
+Die anfragende Person findet den Chat auf der Seite ihrer Anfrage, sobald jemand zugesagt hat; die helfende Person blendet ihn in «Helfen» beim Einsatz mit «Nachrichten» ein. Eigene Nachrichten stehen rechts, die der anderen Seite links, mit Zeitpunkt. Enter sendet, Umschalt+Enter beginnt eine neue Zeile; ein Zähler zeigt die Länge. Nach dem Abschluss oder einem Abbruch bleibt der Verlauf lesbar, das Eingabefeld entfällt. Ist der Chat gerade nicht sichtbar, erscheint eine neue Nachricht als Hinweis «Neue Nachricht» ohne ihren Text ([`ChatFenster.vue`](../frontend/src/components/ChatFenster.vue)).
+
 ## Tests
 
 | Art | Datei | Inhalt |
 |---|---|---|
 | Einheitentests | [`ChatregelnTests.cs`](../backend/tests/Soforthilfe.Tests/ChatregelnTests.cs) | Schreiben und Lesen je Status und Seite, Bereinigung, Höchstlänge, Begrenzung |
+| Oberflächentests | [`chat.spec.mjs`](../tests/oberflaeche/chat.spec.mjs) | beide Seiten schreiben ohne Neuladen; Hinweis ohne Text, solange der Chat zu ist; Nachricht als Text, nicht als HTML; nach dem Abbruch nur noch lesen |
 | Schnittstellentests | [`chat.test.mjs`](../tests/api/chat.test.mjs) | Zugriff; kein Chat vor der Zusage; beide Seiten schreiben, Zustellung in Echtzeit nur an die Beteiligten, kein Text im Protokoll; leere, zu lange und zu viele Nachrichten; Abbruch |

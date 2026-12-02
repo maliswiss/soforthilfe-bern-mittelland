@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 import PreisAngaben from './PreisAngaben.vue';
 import Ikone from './Ikone.vue';
 import { zahl, zahl2 } from '../api/betrag';
+import { anzeigen as telefonAnzeigen } from '../api/telefon';
 
 defineProps({
   vorschlaege: { type: Array, required: true },
@@ -87,7 +88,7 @@ function abstand(meter) {
             <div><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.name') }}</dt><dd>{{ vorschlag.kontakt.name }}</dd></div>
             <div v-if="vorschlag.kontakt.telefon">
               <dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.telefon') }}</dt>
-              <dd><a :href="`tel:${vorschlag.kontakt.telefon}`" class="underline underline-offset-2">{{ vorschlag.kontakt.telefon }}</a></dd>
+              <dd><a :href="`tel:${vorschlag.kontakt.telefon}`" class="underline underline-offset-2">{{ telefonAnzeigen(vorschlag.kontakt.telefon) }}</a></dd>
             </div>
             <div>
               <dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.eMail') }}</dt>

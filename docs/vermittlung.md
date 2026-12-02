@@ -167,7 +167,7 @@ Antwort von «Suche erweitern»:
 { "suchradiusKm": 20, "neueVorschlaege": 1, "hinweis": "Suche auf 20 km erweitert." }
 ```
 
-Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Person um `kontakt` mit `name`, `telefon`, `eMail` und `adresse`; vorher und für alle anderen ist `kontakt` leer. Die Anfrage selbst meldet den Zeitpunkt der Zusage in `angenommenAm`.
+Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Person um `kontakt` mit `name`, `telefon`, `eMail` und `adresse`; vorher und für alle anderen ist `kontakt` leer. Die Oberfläche zeigt die Telefonnummer gegliedert, zum Beispiel «031 555 02 02», und verlinkt sie zum Anrufen auf dem Telefon (`tel:`). Die Anfrage selbst meldet den Zeitpunkt der Zusage in `angenommenAm`.
 
 ## Fehler
 
@@ -213,4 +213,4 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |
 | Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Cookie und nur über WebSocket, Merkmale des Cookies, kein Token in der Adresse; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs und Abbruch |
 | Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage |
-| Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten bei der anfragenden Person ohne Neuladen; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |
+| Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten mit gegliederter Telefonnummer bei der anfragenden Person ohne Neuladen; Echtzeit ohne Token in der Adresse; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |
