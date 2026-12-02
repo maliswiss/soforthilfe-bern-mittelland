@@ -33,7 +33,10 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf mit Zeitpunkt und auslösender Seite ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene) | Anfrage abbrechen, vor oder nach der Zusage, nicht nach dem Abschluss |
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden |
-| WebSocket | `/api/echtzeit` | angemeldet | Hinweise in Echtzeit (SignalR); Token im Parameter `access_token` ([vermittlung.md](vermittlung.md#hinweise-in-echtzeit)) |
+| GET | `/api/anfragen/{id}/nachrichten` | Hilfesuchende, Helfende (Beteiligte) | Chat je Anfrage: Verlauf ([chat.md](chat.md)) |
+| POST | `/api/anfragen/{id}/nachrichten` | Hilfesuchende, Helfende (Beteiligte) | Chat je Anfrage: Nachricht senden |
+| POST | `/api/echtzeit-anmeldung` | angemeldet | kurzlebiges Cookie für die Echtzeit; Antwort `204` |
+| WebSocket | `/api/echtzeit` | angemeldet (Cookie) | Hinweise und Chat in Echtzeit (SignalR), ohne Token in der Adresse ([vermittlung.md](vermittlung.md#hinweise-in-echtzeit)) |
 | GET | `/api/anfragen/{id}/kandidaten` | Koordination, Mandantenadministration, Plattformbetrieb | Kandidaten der Kandidatensuche nach Postleitzahl, Fähigkeit und Suchradius, nächste zuerst ([matching.md](matching.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
 | PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos ändern |
@@ -216,7 +219,8 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | 7 | Kostenlos und kostenpflichtig getrennt (Anforderung A12) | jede Kategorie ist entweder kostenlos oder kostenpflichtig; die Anfrage meldet `bezahlpflichtig` |
 | 8 | Genaue Adresse getrennt | `adresse` getrennt von `plz` und `ort` gespeichert |
 | 9 | Kontaktdaten erst nach der Zusage | Name, Telefon, E-Mail-Adresse und Adresse nur für die beiden Beteiligten, nach einem Abbruch nicht mehr ([vermittlung.md](vermittlung.md)) |
-| 10 | Echtzeit nur für das eigene Konto | Token im Parameter nur für `/api/echtzeit`, Verbindung endet mit dem Token; Hinweise ohne Personendaten |
+| 10 | Echtzeit nur für das eigene Konto, ohne Token in der Adresse | Anmeldung über ein Cookie, das nur für `/api/echtzeit` gilt (HttpOnly, Secure, SameSite=Strict, eine Minute); ein Token in der Adresse gilt nirgends; Verbindung endet mit dem Token; Hinweise ohne Personendaten |
+| 11 | Chat nur für die Beteiligten | nur zwischen Zusage und Abschluss, höchstens 20 Nachrichten je Minute, Text nie im Protokoll ([chat.md](chat.md)) |
 
 ## Prüfung
 

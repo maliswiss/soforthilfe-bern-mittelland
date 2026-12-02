@@ -20,6 +20,8 @@ erDiagram
   HELFERPROFIL ||--o{ VORSCHLAG : "wird vorgeschlagen"
   HELFERPROFIL |o--o{ ANFRAGE : "sagt zu"
   ANFRAGE ||--o{ STATUSEINTRAG : "hat Verlauf"
+  ANFRAGE ||--o{ NACHRICHT : "hat Chat"
+  KONTO |o--o{ NACHRICHT : "sendet"
 
   REGION {
     uuid Id PK
@@ -161,6 +163,15 @@ erDiagram
     timestamptz Zeitpunkt
     text Ausloeser
   }
+  NACHRICHT {
+    uuid Id PK
+    uuid RegionId FK
+    uuid AnfrageId FK
+    text Seite
+    uuid AbsenderKontoId FK
+    varchar Text
+    timestamptz GesendetAm
+  }
   SPRACHE {
     varchar Code PK
     varchar Name
@@ -185,6 +196,7 @@ erDiagram
 | `HelferprofilSkills` | Zuordnung Profil zu Fähigkeit | über das Profil |
 | `Anfragen` | Anliegen mit Kategorie und/oder Freitext, Ort, Zeitfenster, Dringlichkeit, Status und erweitertem Suchradius | genau eine |
 | `Vorschlaege` | Vorschläge des Smart-Matchings je Anfrage mit Rang, Punktzahl, Teilpunkten, Gewichten und Begründung ([matching.md](matching.md)), dazu Stand der Vermittlung mit Zeitpunkt von Anfrage und Antwort ([vermittlung.md](vermittlung.md)) | genau eine |
+| `Nachrichten` | Chat je Anfrage zwischen der anfragenden und der zusagenden Person ([chat.md](chat.md)) | genau eine |
 | `Statusverlauf` | Jeder Statuswechsel einer Anfrage mit Zeitpunkt und auslösender Seite, ohne Personen ([vermittlung.md](vermittlung.md#status-der-anfrage)) | genau eine |
 | `Protokoll` | Sicherheitsrelevante Vorgänge wie der Notfall-Stopp, ohne Personendaten | eine oder keine (ohne Anmeldung) |
 | `Sprachen` | Importierte Sprachen der Oberfläche mit ihren Texten ([mehrsprachigkeit.md](mehrsprachigkeit.md)) | für alle Regionen gleich |
@@ -228,6 +240,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 19 | `Anfragen.SuchradiusKm` bleibt leer, solange der Radius der Dringlichkeit gilt; gesetzt erst mit «Suche erweitern» | der Radius folgt ohne Erweiterung weiterhin der Dringlichkeit; die Erweiterung ist an der Anfrage sichtbar ([vermittlung.md](vermittlung.md)) |
 | 20 | `Anfragen.ErinnertAm` und `AnKoordinationAm` halten die Eskalation ohne Zusage fest | jede Stufe gilt einmal und bleibt sichtbar; die Prüfung setzt sie bedingt, auch bei mehreren Instanzen ([vermittlung.md](vermittlung.md)) |
 | 21 | `Statusverlauf` als eigene Tabelle; `Ausloeser` nennt nur die Seite (Plattform, anfragende Person, helfende Person, Koordination), nie eine Person | der Verlauf bleibt nachvollziehbar, ohne zusätzliche Personendaten; der Eintrag entsteht in derselben Speicherung wie der Wechsel |
+| 22 | `Nachrichten` mit `Seite` und `AbsenderKontoId` (bei gelöschtem Konto leer, die Seite bleibt); Löschen der Anfrage löscht ihren Chat | der Verlauf bleibt lesbar, ohne die Nachricht an ein gelöschtes Konto zu binden ([chat.md](chat.md)) |
 
 ## Testdaten
 

@@ -387,6 +387,45 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.ToTable("Konten", (string)null);
                 });
 
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Nachricht", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AbsenderKontoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AnfrageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("GesendetAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RegionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Seite")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegionId");
+
+                    b.HasIndex("AbsenderKontoId", "GesendetAm");
+
+                    b.HasIndex("AnfrageId", "GesendetAm");
+
+                    b.ToTable("Nachrichten", (string)null);
+                });
+
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Ortschaft", b =>
                 {
                     b.Property<int>("Id")
@@ -905,6 +944,28 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Nachricht", b =>
+                {
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Konto", null)
+                        .WithMany()
+                        .HasForeignKey("AbsenderKontoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Anfrage", "Anfrage")
+                        .WithMany()
+                        .HasForeignKey("AnfrageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Region", null)
+                        .WithMany()
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Anfrage");
                 });
 
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Protokolleintrag", b =>

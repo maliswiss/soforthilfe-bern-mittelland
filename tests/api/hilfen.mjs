@@ -3,6 +3,9 @@
 // Testkonten aus den Testdaten brauchen TESTDATEN_PASSWORT; ohne diesen Wert werden die betroffenen Tests übersprungen.
 
 import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
 
 export const BASIS = process.env.API_URL ?? 'http://localhost:5000';
 export const TESTPASSWORT = process.env.TESTDATEN_PASSWORT;
@@ -116,5 +119,135 @@ export async function helferprofil({ plz, ort, radiusKm = 10, skills, preise = {
     }
   }
 
+  resteMerken({ eMail: konto.adresse, passwort: konto.passwort });
   return { token: konto.token, profil: gespeichert.inhalt, eMail: konto.adresse };
+}
+
+/**
+ * Zieht ein Helferprofil nach Bern; mit der neuen Postleitzahl ist es wieder in Prüfung und erscheint in keinem
+ * Vorschlag. Preise und Fähigkeiten bleiben.
+ */
+export async function wegziehen(token) {
+  const profil = (await aufruf('GET', '/api/helferprofil', { token })).inhalt;
+  if (!profil?.skills) {
+    return;
+  }
+
+  const { anfahrtChf, stundenansatzChf, nachtzuschlagProzent, wochenendzuschlagProzent, mwstPflichtig } = profil.preise ?? {};
+  await aufruf('PUT', '/api/helferprofil', {
+    token,
+    daten: {
+      typ: profil.typ, betriebsname: profil.betriebsname, plz: '3011', ort: 'Bern', radiusKm: 10,
+      skillIds: profil.skills.map((s) => s.id),
+      anfahrtChf, stundenansatzChf, nachtzuschlagProzent, wochenendzuschlagProzent, mwstPflichtig: mwstPflichtig ?? false,
+    },
+  });
+}
+
+// Reste früherer Läufe: Jede Testdatei merkt sich ihre fiktiven Helferkonten im temporären Ordner des Betriebssystems,
+// nicht im Projekt. Der nächste Lauf derselben Datei zieht sie zuerst weg, auch nach einem abgebrochenen Lauf; sonst
+// könnten alte, verifizierte Profile am selben Ort die neuen aus den drei besten Vorschlägen verdrängen.
+const resteOrdner = join(tmpdir(), 'soforthilfe-testreste');
+const resteDatei = join(resteOrdner, `${basename(process.argv[1] ?? 'lauf')}.json`);
+
+function resteLesen() {
+  try {
+    return JSON.parse(readFileSync(resteDatei, 'utf8'));
+  } catch {
+    return [];
+  }
+}
+
+function resteSchreiben(liste) {
+  mkdirSync(resteOrdner, { recursive: true });
+  writeFileSync(resteDatei, JSON.stringify(liste));
+}
+
+function resteMerken(eintrag) {
+  resteSchreiben([...resteLesen(), eintrag]);
+}
+
+const alteReste = resteLesen();
+for (const { eMail, passwort } of alteReste) {
+  try {
+    await wegziehen(await anmelden(eMail, passwort));
+  } catch {
+    // Schnittstelle nicht erreichbar oder Konto nicht mehr vorhanden: Die Tests selbst melden einen Fehler.
+  }
+}
+if (alteReste.length > 0) {
+  resteSchreiben([]);
+}
+
+// Echtzeit über WebSocket (SignalR, JSON-Protokoll): ein kleiner Empfänger ohne zusätzliche Pakete, Node bringt
+// WebSocket mit. Gesammelt werden Hinweise («hinweis») und Chat-Nachrichten («nachricht»).
+const TRENNER = '\x1e';
+
+async function bisGefunden(liste, bedingung, ms) {
+  const ende = Date.now() + ms;
+  while (Date.now() < ende) {
+    const gefunden = liste.find(bedingung);
+    if (gefunden) return gefunden;
+    await new Promise((weiter) => setTimeout(weiter, 50));
+  }
+  return null;
+}
+
+/**
+ * Cookie für die Echtzeit, wie es der Browser erhält: Aufruf mit dem Token im Kopf Authorization.
+ * @returns {Promise<{ status: number, setzen: string, cookie: string }>}
+ */
+export async function echtzeitAnmelden(token) {
+  const antwort = await fetch(`${BASIS}/api/echtzeit-anmeldung`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  const setzen = antwort.headers.get('set-cookie') ?? '';
+  return { status: antwort.status, setzen, cookie: setzen.split(';')[0] };
+}
+
+/**
+ * Verbindet sich wie der Browser: zuerst das Cookie holen, dann die WebSocket-Verbindung ohne Token in der Adresse.
+ * Mit «adresse» oder «cookie» lassen sich andere Wege prüfen. Lehnt ab, wenn die Schnittstelle die Verbindung abweist.
+ * @returns {Promise<{ hinweise: any[], nachrichten: any[], erwarte: Function, erwarteNachricht: Function, schliessen: () => void }>}
+ */
+export async function verbinden(token, { adresse = '/api/echtzeit', cookie } = {}) {
+  const kopf = cookie ?? (token ? (await echtzeitAnmelden(token)).cookie : undefined);
+  const ws = new WebSocket(`${BASIS.replace(/^http/, 'ws')}${adresse}`, kopf ? { headers: { Cookie: kopf } } : undefined);
+  const hinweise = [];
+  const nachrichten = [];
+
+  return new Promise((bereit, abgewiesen) => {
+    const verbindung = {
+      hinweise,
+      nachrichten,
+      erwarte: (bedingung, ms = 10_000) => bisGefunden(hinweise, bedingung, ms),
+      erwarteNachricht: (bedingung, ms = 10_000) => bisGefunden(nachrichten, bedingung, ms),
+      schliessen: () => ws.close(),
+    };
+
+    ws.addEventListener('error', () => abgewiesen(new Error('Verbindung abgewiesen')));
+    ws.addEventListener('open', () => ws.send(JSON.stringify({ protocol: 'json', version: 1 }) + TRENNER));
+    ws.addEventListener('message', (ereignis) => {
+      for (const teil of String(ereignis.data).split(TRENNER).filter(Boolean)) {
+        const nachricht = JSON.parse(teil);
+        if (nachricht.type === undefined) {
+          // Antwort auf den Handschlag: leer, wenn alles in Ordnung ist.
+          if (nachricht.error) abgewiesen(new Error(nachricht.error));
+          else bereit(verbindung);
+        } else if (nachricht.type === 1 && nachricht.target === 'hinweis') {
+          hinweise.push(nachricht.arguments[0]);
+        } else if (nachricht.type === 1 && nachricht.target === 'nachricht') {
+          nachrichten.push(nachricht.arguments[0]);
+        }
+      }
+    });
+  });
+}
+
+/** Wie verbinden; die Verbindung schliesst am Ende des Tests. */
+export async function verbunden(t, token) {
+  const verbindung = await verbinden(token);
+  t.after(() => verbindung.schliessen());
+  return verbindung;
 }

@@ -6,7 +6,7 @@ namespace Soforthilfe.Datenzugriff;
 
 /// <summary>
 /// Datenbankkontext der Plattform (PostgreSQL mit PostGIS).
-/// Konten, Helferprofile, Verifizierungen, Anfragen, Vorschläge, Statusverlauf und Protokolleinträge sind strikt nach Region (Mandant)
+/// Konten, Helferprofile, Verifizierungen, Anfragen, Vorschläge, Statusverlauf, Nachrichten und Protokolleinträge sind strikt nach Region (Mandant)
 /// getrennt.
 /// </summary>
 public sealed class SoforthilfeDbContext : DbContext
@@ -36,6 +36,8 @@ public sealed class SoforthilfeDbContext : DbContext
     public DbSet<Vorschlag> Vorschlaege => Set<Vorschlag>();
 
     public DbSet<Statuseintrag> Statusverlauf => Set<Statuseintrag>();
+
+    public DbSet<Nachricht> Nachrichten => Set<Nachricht>();
 
     public DbSet<Protokolleintrag> Protokoll => Set<Protokolleintrag>();
 
@@ -207,6 +209,25 @@ public sealed class SoforthilfeDbContext : DbContext
             eintrag.HasQueryFilter(e => _mandant.Uebergreifend || e.RegionId == _mandant.RegionId);
         });
 
+        // Chat je Anfrage: nur zwischen den beiden Beteiligten, in der Region der Anfrage.
+        modell.Entity<Nachricht>(nachricht =>
+        {
+            nachricht.ToTable("Nachrichten");
+            nachricht.Property(n => n.Seite).HasConversion<string>().HasMaxLength(20);
+            nachricht.Property(n => n.Text).HasMaxLength(1000);
+
+            // Gelesen wird je Anfrage in zeitlicher Reihenfolge; die Begrenzung zählt die letzte Minute je Absender.
+            nachricht.HasIndex(n => new { n.AnfrageId, n.GesendetAm });
+            nachricht.HasIndex(n => new { n.AbsenderKontoId, n.GesendetAm });
+            nachricht.HasIndex(n => n.RegionId);
+
+            nachricht.HasOne(n => n.Anfrage).WithMany().HasForeignKey(n => n.AnfrageId).OnDelete(DeleteBehavior.Cascade);
+            nachricht.HasOne<Konto>().WithMany().HasForeignKey(n => n.AbsenderKontoId).OnDelete(DeleteBehavior.SetNull);
+            nachricht.HasOne<Region>().WithMany().HasForeignKey(n => n.RegionId).OnDelete(DeleteBehavior.Restrict);
+
+            nachricht.HasQueryFilter(n => _mandant.Uebergreifend || n.RegionId == _mandant.RegionId);
+        });
+
         // Sprachen gelten für die ganze Plattform, ohne Regionsfilter.
         modell.Entity<Sprache>(sprache =>
         {
@@ -301,6 +322,9 @@ public sealed class SoforthilfeDbContext : DbContext
                     break;
                 case Statuseintrag statuseintrag:
                     region = statuseintrag.RegionId;
+                    break;
+                case Nachricht nachricht:
+                    region = nachricht.RegionId;
                     break;
                 case Protokolleintrag protokoll:
                     // Ein Notfall-Stopp ohne Anmeldung und Referenzdaten werden ohne Region protokolliert.

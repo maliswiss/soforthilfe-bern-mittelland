@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Dienste.Anfragen;
 using Soforthilfe.Dienste.Anfragestatus;
+using Soforthilfe.Dienste.Chat;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Info;
 using Soforthilfe.Dienste.Kategorien;
@@ -79,6 +80,9 @@ public static class DiensteErweiterungen
 
         // Status nach der Zusage («unterwegs», Abbruch) und Verlauf der Anfrage.
         dienste.AddScoped<IStatusDienst, StatusDienst>();
+
+        // Chat je Anfrage zwischen den beiden Beteiligten.
+        dienste.AddScoped<IChatDienst, ChatDienst>();
 
         // Antwortfristen aus «Vermittlung:AntwortfristSekunden» und Takt der Prüfung; ungültige Werte verhindern den Start.
         var fristen = VermittlungEinstellungen.Standard;

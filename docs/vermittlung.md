@@ -100,11 +100,11 @@ Die Oberfläche übersetzt die Art in die Sprache der Person und lädt die Daten
 |---|---|---|
 | 1 | Nur mit Anmeldung | Verbindung nur mit gültigem Token; ohne Token `401`. Läuft das Token ab, schliesst die Schnittstelle die Verbindung |
 | 2 | Nur die eigenen Hinweise | Jede Verbindung gehört zum Konto aus dem Token; die Koordination erhält zusätzlich die Hinweise an die Koordination ihrer Region |
-| 3 | Token im Parameter nur hier | Beim Aufbau einer WebSocket-Verbindung kann der Browser keinen Kopf setzen; das Token im Parameter `access_token` gilt darum nur für `/api/echtzeit` |
+| 3 | Kein Token in der Adresse | Beim Aufbau einer WebSocket-Verbindung kann der Browser keinen Kopf setzen. Die Oberfläche holt darum vorher mit dem Token im Kopf ein Cookie (`POST /api/echtzeit-anmeldung`): nur für `/api/echtzeit`, für JavaScript unlesbar, nur über HTTPS, nicht für fremde Seiten, eine Minute gültig. Adressen erscheinen so ohne Geheimnis in den Protokollen; ein Token in der Adresse gilt nirgends |
 | 4 | Nur WebSocket | Jede Verbindung bleibt bei einer Instanz, ohne Zuordnung im Lastverteiler |
 | 5 | Ergänzung, kein Ersatz | Gesendet wird erst nach dem Speichern. Ohne offene Verbindung geht der Hinweis verloren, der Stand bleibt über die Schnittstelle abrufbar; ein Fehler beim Senden bricht den Vorgang nicht ab |
 
-Ablauf einer Verbindung im JSON-Protokoll von SignalR: Verbindung zu `wss://…/api/echtzeit?access_token=…`, Handschlag `{"protocol":"json","version":1}`, danach Nachrichten mit `"target": "hinweis"`. Die Oberfläche verwendet dafür den Client von SignalR.
+Ablauf einer Verbindung im JSON-Protokoll von SignalR: Cookie über `POST /api/echtzeit-anmeldung`, Verbindung zu `wss://…/api/echtzeit`, Handschlag `{"protocol":"json","version":1}`, danach Nachrichten mit `"target": "hinweis"`. Die Oberfläche verwendet dafür den Client von SignalR.
 
 ## Status der Anfrage
 
@@ -211,6 +211,6 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
 | Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |
 | Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |
-| Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Token und nur über WebSocket, Token im Parameter nur für die Echtzeit; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs und Abbruch |
+| Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Cookie und nur über WebSocket, Merkmale des Cookies, kein Token in der Adresse; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs und Abbruch |
 | Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage |
 | Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten bei der anfragenden Person ohne Neuladen; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |

@@ -1,69 +1,22 @@
-// Schnittstellentests: Hinweise in Echtzeit über WebSocket (SignalR, JSON-Protokoll). Ein kleiner Empfänger ohne
-// zusätzliche Pakete genügt, Node bringt WebSocket mit. Die Anfragen liegen in 3088 Rüeggisberg, Kategorie Transport-
-// und Umzugshilfe, die sonst kein Test verwendet; die Profile ziehen am Ende weg und sind dann wieder in Prüfung.
+// Schnittstellentests: Hinweise in Echtzeit über WebSocket (SignalR, JSON-Protokoll); den Empfänger stellt
+// hilfen.mjs. Die Anfragen liegen in 3088 Rüeggisberg, Kategorie Transport- und Umzugshilfe, die sonst kein Test
+// verwendet; die Profile ziehen am Ende weg und sind dann wieder in Prüfung.
 // Der Test zur Antwortfrist braucht ANTWORTFRIST_SEKUNDEN wie die Tests zur Eskalation.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as warten } from 'node:timers/promises';
-import { aufruf, neuesKonto, testkonto, helferprofil, BASIS, OHNE_TESTPASSWORT } from './hilfen.mjs';
+import {
+  aufruf, neuesKonto, testkonto, helferprofil, verbinden, verbunden, echtzeitAnmelden, BASIS, OHNE_TESTPASSWORT,
+} from './hilfen.mjs';
 
 const FRIST = Number(process.env.ANTWORTFRIST_SEKUNDEN ?? 0) * 1000;
 const OHNE_KURZE_FRIST = FRIST > 0 ? false : 'ANTWORTFRIST_SEKUNDEN ist nicht gesetzt';
 
 const PFAD = '/api/echtzeit';
-const TRENNER = '\x1e';
 const ort = { plz: '3088', ort: 'Rüeggisberg' };
 const preise = { anfahrtChf: 30, stundenansatzChf: 90 };
 const koordination = () => testkonto('dora.probe@beispiel.invalid');
-
-/**
- * Verbindet sich mit dem Token und sammelt die Hinweise. Lehnt ab, wenn die Schnittstelle die Verbindung abweist.
- * @returns {Promise<{ hinweise: any[], erwarte: (bedingung: (h: any) => boolean, ms?: number) => Promise<any>, schliessen: () => void }>}
- */
-function verbinden(token) {
-  const parameter = token === undefined ? '' : `?access_token=${encodeURIComponent(token)}`;
-  const ws = new WebSocket(`${BASIS.replace(/^http/, 'ws')}${PFAD}${parameter}`);
-  const hinweise = [];
-
-  return new Promise((bereit, abgewiesen) => {
-    const verbindung = {
-      hinweise,
-      async erwarte(bedingung, ms = 10_000) {
-        const ende = Date.now() + ms;
-        while (Date.now() < ende) {
-          const gefunden = hinweise.find(bedingung);
-          if (gefunden) return gefunden;
-          await warten(50);
-        }
-        return null;
-      },
-      schliessen: () => ws.close(),
-    };
-
-    ws.addEventListener('error', () => abgewiesen(new Error('Verbindung abgewiesen')));
-    ws.addEventListener('open', () => ws.send(JSON.stringify({ protocol: 'json', version: 1 }) + TRENNER));
-    ws.addEventListener('message', (ereignis) => {
-      for (const teil of String(ereignis.data).split(TRENNER).filter(Boolean)) {
-        const nachricht = JSON.parse(teil);
-        if (nachricht.type === undefined) {
-          // Antwort auf den Handschlag: leer, wenn alles in Ordnung ist.
-          if (nachricht.error) abgewiesen(new Error(nachricht.error));
-          else bereit(verbindung);
-        } else if (nachricht.type === 1 && nachricht.target === 'hinweis') {
-          hinweise.push(nachricht.arguments[0]);
-        }
-      }
-    });
-  });
-}
-
-// Verbindungen schliessen am Ende des Tests.
-async function verbunden(t, token) {
-  const verbindung = await verbinden(token);
-  t.after(() => verbindung.schliessen());
-  return verbindung;
-}
 
 async function helfende(t, anzahl) {
   const dora = await koordination();
@@ -95,20 +48,30 @@ const hinweis = (art, anfrageId, vorschlagId) => (h) =>
   h.art === art && h.anfrageId === anfrageId && (vorschlagId === undefined || h.vorschlagId === vorschlagId);
 const arten = (verbindung, anfrageId) => verbindung.hinweise.filter((h) => h.anfrageId === anfrageId).map((h) => h.art);
 
-test('Echtzeit nur mit gültiger Anmeldung und nur über WebSocket', async () => {
+test('Echtzeit nur mit gültiger Anmeldung, nur über WebSocket und nie mit Token in der Adresse', async () => {
   assert.equal((await aufruf('POST', `${PFAD}/negotiate?negotiateVersion=1`)).status, 401);
-  await assert.rejects(verbinden(), 'ohne Token');
-  await assert.rejects(verbinden('kein.gueltiges.token'), 'mit ungültigem Token');
+  await assert.rejects(verbinden(), 'ohne Cookie');
+  await assert.rejects(verbinden(undefined, { cookie: 'soforthilfe_echtzeit=kein.gueltiges.token' }), 'mit ungültigem Token');
+  assert.equal((await echtzeitAnmelden()).status, 401, 'Cookie nur mit Anmeldung');
 
   const { token } = await neuesKonto();
   const verhandelt = await aufruf('POST', `${PFAD}/negotiate?negotiateVersion=1`, { token });
   assert.equal(verhandelt.status, 200);
   assert.deepEqual(verhandelt.inhalt.availableTransports.map((t) => t.transport), ['WebSockets']);
 
-  const verbindung = await verbinden(token);
+  // Das Cookie gilt nur für die Echtzeit, eine Minute lang, unlesbar für JavaScript und nicht für fremde Seiten.
+  const anmeldung = await echtzeitAnmelden(token);
+  assert.equal(anmeldung.status, 204);
+  const merkmale = anmeldung.setzen.toLowerCase();
+  for (const merkmal of ['path=/api/echtzeit', 'max-age=60', 'httponly', 'secure', 'samesite=strict']) {
+    assert.ok(merkmale.includes(merkmal), merkmal);
+  }
+  const verbindung = await verbinden(undefined, { cookie: anmeldung.cookie });
   verbindung.schliessen();
 
-  // Das Token im Parameter gilt nur für die Echtzeit, nicht für die übrige Schnittstelle.
+  // Ein Token in der Adresse nimmt die Schnittstelle nirgends an, auch nicht für die Echtzeit.
+  const adresse = `${PFAD}?access_token=${encodeURIComponent(token)}`;
+  await assert.rejects(verbinden(undefined, { adresse }), 'Token in der Adresse');
   const antwort = await fetch(`${BASIS}/api/auth/ich?access_token=${encodeURIComponent(token)}`);
   assert.equal(antwort.status, 401);
 });

@@ -9,6 +9,7 @@ using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Api.Konfiguration;
 using Soforthilfe.Api.Mandanten;
 using Soforthilfe.Dienste;
+using Soforthilfe.Dienste.Chat;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Orte;
@@ -59,14 +60,16 @@ builder.Services
             RoleClaimType = "role",
         };
 
-        // Echtzeit: Beim Aufbau einer WebSocket-Verbindung kann der Browser keinen Kopf setzen. Nur für diesen Pfad
-        // kommt das Token darum aus dem Parameter «access_token»; überall sonst gilt nur der Kopf Authorization.
+        // Echtzeit: Beim Aufbau einer WebSocket-Verbindung kann der Browser keinen Kopf setzen. Das Token kommt darum
+        // nie in die Adresse (dort stünde es in Protokollen), sondern aus einem kurzlebigen Cookie, das nur für diesen
+        // Pfad gilt (siehe EchtzeitAnmeldung). Überall sonst gilt nur der Kopf Authorization.
         optionen.Events = new JwtBearerEvents
         {
             OnMessageReceived = kontext =>
             {
-                var token = kontext.Request.Query["access_token"].ToString();
-                if (token.Length > 0 && kontext.Request.Path.StartsWithSegments(EchtzeitHub.Pfad))
+                if (kontext.Request.Path.StartsWithSegments(EchtzeitHub.Pfad)
+                    && kontext.Request.Cookies.TryGetValue(EchtzeitAnmeldung.Cookie, out var token)
+                    && !string.IsNullOrEmpty(token))
                 {
                     kontext.Token = token;
                 }
@@ -88,10 +91,12 @@ builder.Services.AddHealthChecks();
 // Fachdienste inklusive Datenzugriff. Die Schnittstelle kennt nur die Dienstschicht.
 builder.Services.AddDienste(builder.Configuration);
 
-// Hinweise in Echtzeit (SignalR): Verbindungen gehören zum Konto aus dem Token; die Dienste senden über IHinweisDienst.
+// Hinweise und Chat in Echtzeit (SignalR): Verbindungen gehören zum Konto aus dem Token; die Dienste senden über
+// IHinweisDienst und INachrichtenVersand.
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, KontoKennung>();
 builder.Services.AddSingleton<IHinweisDienst, EchtzeitHinweise>();
+builder.Services.AddSingleton<INachrichtenVersand, EchtzeitNachrichten>();
 
 var app = builder.Build();
 
@@ -107,6 +112,9 @@ app.MapControllers();
 
 // Nur WebSocket: Jede Verbindung bleibt bei einer Instanz, ohne Zuordnung im Lastverteiler. Läuft das Token ab,
 // wird die Verbindung geschlossen; die Oberfläche meldet sich neu an und verbindet sich wieder.
+// Kurzlebiges Cookie für den Aufbau der Verbindung; der Aufruf braucht das Token im Kopf Authorization.
+app.MapPost(EchtzeitAnmeldung.Pfad, EchtzeitAnmeldung.Setzen).RequireAuthorization();
+
 app.MapHub<EchtzeitHub>(EchtzeitHub.Pfad, optionen =>
 {
     optionen.Transports = HttpTransportType.WebSockets;

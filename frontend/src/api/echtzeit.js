@@ -5,6 +5,7 @@ import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/si
 /// der Client sie selbst wieder auf; ohne Verbindung bleibt alles über die Schnittstelle abrufbar.
 
 const pfad = '/api/echtzeit';
+const anmeldung = '/api/echtzeit-anmeldung';
 const neuerVersuchNachMs = 15_000;
 
 let verbindung = null;
@@ -20,7 +21,12 @@ export async function echtzeitStarten(token, beiHinweis) {
   const neu = new HubConnectionBuilder()
     // Nur WebSocket, ohne vorherige Aushandlung: Die Verbindung bleibt bei einer Instanz der Schnittstelle.
     .withUrl(pfad, {
-      accessTokenFactory: () => token,
+      // Vor jedem Verbindungsaufbau ein kurzlebiges Cookie für die Echtzeit holen. Das Token steht so nie in der
+      // Adresse; die leere Rückgabe verhindert, dass der Client es als Parameter anhängt.
+      accessTokenFactory: async () => {
+        await fetch(anmeldung, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+        return '';
+      },
       transport: HttpTransportType.WebSockets,
       skipNegotiation: true
     })
