@@ -134,7 +134,7 @@ test('Hinweise bei abgelaufener Antwortfrist an die anfragende Person und die Ko
     assert.deepEqual(arten(anHelfende, id), ['neue-anfrage'], 'die helfende Person erhält keine Eskalation');
   });
 
-test('Hinweise zu Unterwegs und Abbruch', { skip: OHNE_TESTPASSWORT }, async (t) => {
+test('Hinweise zu Unterwegs, Erledigt und Abbruch', { skip: OHNE_TESTPASSWORT }, async (t) => {
   const [erste, zweite] = await helfende(t, 2);
   const suchende = await neuesKonto();
   const [anErste, anZweite, anSuchende] = await Promise.all([erste, zweite, suchende].map((konto) => verbunden(t, konto.token)));
@@ -148,6 +148,14 @@ test('Hinweise zu Unterwegs und Abbruch', { skip: OHNE_TESTPASSWORT }, async (t)
   assert.ok(await anSuchende.erwarte(hinweis('unterwegs', angenommen.id)), 'unterwegs');
   assert.equal((await aufruf('POST', `/api/anfragen/${angenommen.id}/abbrechen`, { token: suchende.token })).status, 204);
   assert.ok(await anErste.erwarte(hinweis('abgebrochen', angenommen.id)), 'abgebrochen');
+
+  // Erledigt: Hinweis an die anfragende Person
+  const abgeschlossen = await anfrage(suchende.token, 1);
+  const v3 = vorschlagVon(abgeschlossen.vorschlaege, erste);
+  assert.equal((await anfragen(suchende.token, abgeschlossen.id, v3.id)).status, 200);
+  assert.equal((await aufruf('POST', `/api/vorschlaege/${v3.id}/annehmen`, { token: erste.token })).status, 200);
+  assert.equal((await aufruf('POST', `/api/einsaetze/${abgeschlossen.id}/erledigt`, { token: erste.token, daten: { auftragswert: 120 } })).status, 204);
+  assert.ok(await anSuchende.erwarte(hinweis('erledigt', abgeschlossen.id)), 'erledigt');
 
   // Abbruch vor der Zusage: Wer angefragt ist, erfährt, dass die Anfrage nicht mehr offen ist
   const offen = await anfrage(suchende.token, 1);

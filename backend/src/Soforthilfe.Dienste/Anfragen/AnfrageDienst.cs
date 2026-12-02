@@ -169,5 +169,7 @@ public sealed partial class AnfrageDienst(
         anfrage.AngenommenAm,
         Suchradius.FuerAnfrage(anfrage),
         anfrage.ErinnertAm,
-        anfrage.AnKoordinationAm);
+        anfrage.AnKoordinationAm,
+        anfrage.ErledigtAm,
+        anfrage.Auftragswert);
 }

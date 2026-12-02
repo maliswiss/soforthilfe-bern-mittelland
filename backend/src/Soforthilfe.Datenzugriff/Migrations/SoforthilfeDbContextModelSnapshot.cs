@@ -58,6 +58,10 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<Guid?>("AngenommenVonHelferprofilId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("Auftragswert")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
                     b.Property<double?>("EinordnungKonfidenz")
                         .HasColumnType("double precision");
 
@@ -66,6 +70,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasColumnType("character varying(30)");
 
                     b.Property<DateTimeOffset?>("ErinnertAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ErledigtAm")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("ErstelltAm")

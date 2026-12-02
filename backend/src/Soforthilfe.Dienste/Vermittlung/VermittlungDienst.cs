@@ -356,6 +356,8 @@ public sealed class VermittlungDienst(
             anfrage.Zeitfenster,
             anfrage.Kategorie?.Kostenpflichtig ?? false,
             anfrage.AngenommenAm,
-            kontakt);
+            kontakt,
+            anfrage.ErledigtAm,
+            anfrage.Auftragswert);
     }
 }

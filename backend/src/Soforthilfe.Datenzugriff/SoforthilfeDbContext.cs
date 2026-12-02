@@ -156,6 +156,9 @@ public sealed class SoforthilfeDbContext : DbContext
             anfrage.Property(a => a.Prioritaet).HasConversion<string>().HasMaxLength(10);
             anfrage.Property(a => a.Erfassungsweg).HasConversion<string>().HasMaxLength(30);
 
+            // Auftragswert in Franken mit Rappen, höchstens 100 000
+            anfrage.Property(a => a.Auftragswert).HasPrecision(10, 2);
+
             // Abfragen laufen immer je Region; der Index unterstützt die Mandantentrennung.
             anfrage.HasIndex(a => a.RegionId);
 

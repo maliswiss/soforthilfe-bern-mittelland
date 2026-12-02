@@ -7,7 +7,8 @@ using Soforthilfe.Dienste.Protokoll;
 namespace Soforthilfe.Dienste.Anfragestatus;
 
 /// <summary>
-/// Statuswechsel nach der Zusage und Abbruch, je in der Region der laufenden Anfrage. Jeder Wechsel ist bedingt: Melden
+/// Statuswechsel nach der Zusage («unterwegs», «erledigt» mit Auftragswert) und Abbruch, je in der Region der
+/// laufenden Anfrage. Jeder Wechsel ist bedingt: Melden
 /// sich zwei Seiten gleichzeitig, gilt nur der erste Wechsel. Der Verlauf und das Protokoll enthalten keine Personen.
 /// </summary>
 public sealed class StatusDienst(
@@ -35,17 +36,7 @@ public sealed class StatusDienst(
 
     public async Task<StatusFehler?> UnterwegsAsync(Guid anfrageId, Guid kontoId, CancellationToken abbruch)
     {
-        var profilId = await datenbank.Helferprofile
-            .AsNoTracking()
-            .Where(p => p.KontoId == kontoId)
-            .Select(p => (Guid?)p.Id)
-            .FirstOrDefaultAsync(abbruch);
-
-        // Nur die Person, die zugesagt hat; fremde Einsätze gelten als nicht vorhanden.
-        var anfrage = profilId is null
-            ? null
-            : await datenbank.Anfragen.AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == anfrageId && a.AngenommenVonHelferprofilId == profilId, abbruch);
+        var anfrage = await EinsatzAsync(anfrageId, kontoId, abbruch);
         if (anfrage is null)
         {
             return StatusFehler.NichtGefunden;
@@ -64,6 +55,51 @@ public sealed class StatusDienst(
         await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageUnterwegs, ProtokollAktionen.ObjektAnfrage,
             anfrageId.ToString(), null, abbruch);
         await hinweise.AnKontenAsync([anfrage.KontoId], new Hinweis(Hinweisarten.Unterwegs, anfrageId), abbruch);
+        return null;
+    }
+
+    public async Task<StatusFehler?> ErledigenAsync(Guid anfrageId, Guid kontoId, decimal? auftragswert, CancellationToken abbruch)
+    {
+        var anfrage = await EinsatzAsync(anfrageId, kontoId, abbruch);
+        if (anfrage is null)
+        {
+            return StatusFehler.NichtGefunden;
+        }
+
+        if (!Abschlussregeln.KannErledigen(anfrage.Status))
+        {
+            return StatusFehler.NichtMoeglich;
+        }
+
+        var kostenpflichtig = anfrage.Kategorie?.Kostenpflichtig ?? false;
+        var (wert, fehler) = Abschlussregeln.AuftragswertPruefen(kostenpflichtig, auftragswert);
+        if (fehler is not null)
+        {
+            return fehler;
+        }
+
+        // Zeitpunkt, Auftragswert und Zahl der Einsätze im selben Schritt wie der Wechsel
+        var jetzt = DateTimeOffset.UtcNow;
+        var profilId = anfrage.AngenommenVonHelferprofilId;
+        var gewechselt = await WechselnAsync(anfrage, AnfrageStatus.Erledigt, Statusausloeser.Helfende, abbruch, async () =>
+        {
+            await datenbank.Anfragen
+                .Where(a => a.Id == anfrageId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(a => a.ErledigtAm, jetzt)
+                    .SetProperty(a => a.Auftragswert, wert), abbruch);
+            await datenbank.Helferprofile
+                .Where(p => p.Id == profilId)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.AnzahlEinsaetze, p => p.AnzahlEinsaetze + 1), abbruch);
+        });
+        if (!gewechselt)
+        {
+            return StatusFehler.NichtMoeglich;
+        }
+
+        await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageErledigt, ProtokollAktionen.ObjektAnfrage,
+            anfrageId.ToString(), kostenpflichtig ? $"Auftragswert CHF {wert:0.00}" : "kostenlose Kategorie", abbruch);
+        await hinweise.AnKontenAsync([anfrage.KontoId], new Hinweis(Hinweisarten.Erledigt, anfrageId), abbruch);
         return null;
     }
 
@@ -129,6 +165,22 @@ public sealed class StatusDienst(
         }
 
         return null;
+    }
+
+    // Einsatz der Person: nur, wenn sie zugesagt hat; fremde Einsätze gelten als nicht vorhanden.
+    private async Task<Anfrage?> EinsatzAsync(Guid anfrageId, Guid kontoId, CancellationToken abbruch)
+    {
+        var profilId = await datenbank.Helferprofile
+            .AsNoTracking()
+            .Where(p => p.KontoId == kontoId)
+            .Select(p => (Guid?)p.Id)
+            .FirstOrDefaultAsync(abbruch);
+        return profilId is null
+            ? null
+            : await datenbank.Anfragen
+                .AsNoTracking()
+                .Include(a => a.Kategorie)
+                .FirstOrDefaultAsync(a => a.Id == anfrageId && a.AngenommenVonHelferprofilId == profilId, abbruch);
     }
 
     // Bedingter Wechsel in einem Schritt, nur aus dem gelesenen Status; dazu der Eintrag im Verlauf und weitere

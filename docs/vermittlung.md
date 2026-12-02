@@ -86,6 +86,7 @@ Jeder Schritt meldet sich bei der anderen Seite sofort, ohne dass die Oberfläch
 | `erinnerung` | anfragende Person | Antwortfrist ohne Zusage abgelaufen |
 | `an-koordination` | anfragende Person und Koordination der Region | doppelte Antwortfrist ohne Zusage abgelaufen |
 | `unterwegs` | anfragende Person | die zusagende Person ist unterwegs |
+| `erledigt` | anfragende Person | die zusagende Person hat den Einsatz abgeschlossen |
 | `abgebrochen` | zusagende Person | die anfragende Person hat abgebrochen; angefragte Personen ohne Antwort erhalten `nicht-mehr-offen` |
 
 Ein Hinweis enthält nur Art, Anfrage, Vorschlag und Zeitpunkt, keine Namen, Texte oder Kontaktdaten:
@@ -108,7 +109,7 @@ Ablauf einer Verbindung im JSON-Protokoll von SignalR: Cookie über `POST /api/e
 
 ## Status der Anfrage
 
-Nach der Zusage meldet die zusagende Person «unterwegs»; die anfragende Person kann ihre Anfrage bis zum Abschluss abbrechen. Den Abschluss «erledigt» setzt ein späterer Schritt mit dem Auftragswert.
+Nach der Zusage meldet die zusagende Person «unterwegs» und schliesst den Einsatz mit «erledigt» ab; mit «erledigt» gilt der Auftrag als abgeschlossen, ohne weitere Bestätigung. Den Auftragswert meldet dabei die helfende Seite. Die anfragende Person kann ihre Anfrage bis zum Abschluss abbrechen.
 
 ```mermaid
 stateDiagram-v2
@@ -116,7 +117,8 @@ stateDiagram-v2
   Offen --> Vorgeschlagen: Vorschläge
   Vorgeschlagen --> Angenommen: erste Zusage
   Angenommen --> Unterwegs: helfende Person
-  Unterwegs --> Erledigt: Abschluss
+  Angenommen --> Erledigt: helfende Person
+  Unterwegs --> Erledigt: helfende Person
   Offen --> Abgebrochen: anfragende Person
   Vorgeschlagen --> Abgebrochen: anfragende Person
   Angenommen --> Abgebrochen: anfragende Person
@@ -127,9 +129,10 @@ stateDiagram-v2
 |---|---|---|
 | 1 | Jeder Wechsel im Verlauf | Tabelle `Statusverlauf` mit Status, Zeitpunkt und auslösender Seite (`0` Plattform, `1` anfragende Person, `2` helfende Person, `3` Koordination), in derselben Speicherung wie der Wechsel; weitere Vorschläge nach «Suche erweitern» ergeben keinen neuen Eintrag |
 | 2 | «Unterwegs» nur durch die zusagende Person | nur nach ihrer Zusage; für alle anderen gilt der Einsatz als nicht vorhanden (`404`) |
-| 3 | Abbruch bis zum Abschluss | Vorschläge ohne Antwort werden «nicht mehr aktuell», niemand kann mehr zusagen; nach dem Abbruch keine Kontaktdaten mehr |
-| 4 | Gleichzeitige Wechsel | jeder Wechsel ist bedingt auf den gelesenen Status; der zweite erhält `409` |
-| 5 | Verlauf ohne Personen | nur Status, Zeitpunkt und Seite; lesen dürfen die anfragende Person und die Koordination der Region |
+| 3 | «Erledigt» mit Auftragswert | nur durch die zusagende Person, nach der Zusage und vor dem Abschluss; bei kostenpflichtigen Kategorien Auftragswert in Franken als Pflicht, 0 bis 100 000, auf Rappen gerundet, 0 ohne Verrechnung; bei kostenlosen Kategorien kein Auftragswert (gespeichert als 0); zählt als Einsatz im Helferprofil; danach kein weiterer Wechsel, der Chat ist nur noch lesbar |
+| 4 | Abbruch bis zum Abschluss | Vorschläge ohne Antwort werden «nicht mehr aktuell», niemand kann mehr zusagen; nach dem Abbruch keine Kontaktdaten mehr |
+| 5 | Gleichzeitige Wechsel | jeder Wechsel ist bedingt auf den gelesenen Status; der zweite erhält `409` |
+| 6 | Verlauf ohne Personen | nur Status, Zeitpunkt und Seite; lesen dürfen die anfragende Person und die Koordination der Region |
 
 Verlauf einer Anfrage:
 
@@ -150,6 +153,7 @@ Verlauf einer Anfrage:
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen; Antwort `204` |
 | GET | `/api/einsaetze` | Helfende | Anfragen, denen die Person zugesagt hat, mit den Kontaktdaten der anfragenden Person |
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden; Antwort `204` |
+| POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | abschliessen mit `{ "auftragswert": 180.00 }`, bei kostenlosen Kategorien ohne Wert; Antwort `204` |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene Anfrage) | Anfrage abbrechen; Antwort `204` |
 | GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene Anfrage), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf, älteste Einträge zuerst |
 
@@ -183,6 +187,10 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `409` | Die Suche ist bereits auf 50 km erweitert. | «Suche erweitern» an der Grenze |
 | `404` | Einsatz nicht gefunden. | «unterwegs» ohne eigene Zusage |
 | `409` | Unterwegs ist nur nach der Zusage und vor dem Abschluss möglich. | «unterwegs» zum zweiten Mal oder nach einem Abbruch |
+| `409` | Erledigt ist nur nach der Zusage und vor dem Abschluss möglich. | «erledigt» zum zweiten Mal oder nach einem Abbruch |
+| `400` | Bitte erfassen Sie den Auftragswert in Franken. Wurde nichts verrechnet, tragen Sie 0 ein. | kostenpflichtige Kategorie ohne Auftragswert, Feld `auftragswert` |
+| `400` | Der Auftragswert muss zwischen 0 und 100 000 Franken liegen. | Auftragswert ausserhalb des Bereichs |
+| `400` | Für eine kostenlose Kategorie wird kein Auftragswert erfasst. | Auftragswert in einer kostenlosen Kategorie |
 | `409` | Diese Anfrage kann nicht mehr abgebrochen werden. | Abbruch nach dem Abschluss oder zum zweiten Mal |
 
 ## Protokoll
@@ -197,6 +205,7 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `Anfrage.Erinnerung` | «Antwortfrist ohne Zusage abgelaufen» |
 | `Anfrage.AnKoordination` | «Doppelte Antwortfrist ohne Zusage abgelaufen» |
 | `Anfrage.Unterwegs` | ohne Detail |
+| `Anfrage.Erledigt` | «Auftragswert CHF 180.00» oder «kostenlose Kategorie» |
 | `Anfrage.Abgebrochen` | «vor der Zusage» oder «nach der Zusage» |
 
 ## Tests
@@ -206,11 +215,12 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Einheitentests | [`VermittlungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/VermittlungsregelnTests.cs) | offene Anfrage, wer angefragt werden und wer antworten kann, Freigabe der Kontaktdaten |
 | Einheitentests | [`SucheErweiternTests.cs`](../backend/tests/Soforthilfe.Tests/SucheErweiternTests.cs) | doppelter Radius bis 50 km, Radius einer Anfrage, automatische Erweiterung nach Absage aller Angefragten |
 | Einheitentests | [`EskalationTests.cs`](../backend/tests/Soforthilfe.Tests/EskalationTests.cs) | Antwortfrist nach Dringlichkeit, Erinnerung, Koordination, jede Stufe einmal, ungültige Fristen |
+| Einheitentests | [`AbschlussregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AbschlussregelnTests.cs) | «erledigt» nach der Zusage, Auftragswert gerundet, Pflicht, Bereich, kostenlose Kategorien |
 | Einheitentests | [`StatusregelnTests.cs`](../backend/tests/Soforthilfe.Tests/StatusregelnTests.cs) | «unterwegs» nur nach der Zusage, Abbruch bis zum Abschluss, Verlauf ohne doppelte Einträge |
 | Einheitentests | [`HinweisTests.cs`](../backend/tests/Soforthilfe.Tests/HinweisTests.cs) | feste, eindeutige Arten der Hinweise, keine Personendaten im Hinweis |
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
 | Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |
 | Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |
-| Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Cookie und nur über WebSocket, Merkmale des Cookies, kein Token in der Adresse; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs und Abbruch |
-| Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage |
+| Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Cookie und nur über WebSocket, Merkmale des Cookies, kein Token in der Adresse; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs, Erledigt und Abbruch |
+| Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage; «erledigt» mit Auftragswert, danach kein weiterer Wechsel; kostenlose Kategorie ohne Auftragswert |
 | Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten mit gegliederter Telefonnummer bei der anfragenden Person ohne Neuladen; Echtzeit ohne Token in der Adresse; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |

@@ -583,6 +583,10 @@
     "nachricht": {
       "titel": "Neue Nachricht",
       "text": "Sie haben eine neue Nachricht zu einer Anfrage erhalten."
+    },
+    "erledigt": {
+      "titel": "Einsatz erledigt",
+      "text": "Die helfende Person hat den Einsatz als erledigt gemeldet."
     }
   },
   "chat": {

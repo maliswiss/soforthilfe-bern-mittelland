@@ -60,4 +60,10 @@ public sealed class Anfrage
     public DateTimeOffset? ErinnertAm { get; set; }
 
     public DateTimeOffset? AnKoordinationAm { get; set; }
+
+    // Abschluss durch die zusagende Person: wann und mit welchem Auftragswert in Franken (0 bei kostenlosen
+    // Kategorien oder ohne Verrechnung). Mit «Erledigt» gilt der Auftrag als abgeschlossen.
+    public DateTimeOffset? ErledigtAm { get; set; }
+
+    public decimal? Auftragswert { get; set; }
 }

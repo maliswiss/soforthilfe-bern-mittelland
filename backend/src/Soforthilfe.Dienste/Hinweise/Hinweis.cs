@@ -39,7 +39,10 @@ public static class Hinweisarten
     // An die zusagende Person: Die anfragende Person hat die Anfrage abgebrochen.
     public const string Abgebrochen = "abgebrochen";
 
+    // An die anfragende Person: Die zusagende Person hat den Einsatz als erledigt gemeldet.
+    public const string Erledigt = "erledigt";
+
     /// <summary>Alle Arten, zum Beispiel für die Prüfung der Übersetzungen.</summary>
     public static IReadOnlyList<string> Alle { get; } =
-        [NeueAnfrage, Zugesagt, Abgesagt, SucheErweitert, Erinnerung, AnKoordination, NichtMehrOffen, Unterwegs, Abgebrochen];
+        [NeueAnfrage, Zugesagt, Abgesagt, SucheErweitert, Erinnerung, AnKoordination, NichtMehrOffen, Unterwegs, Abgebrochen, Erledigt];
 }

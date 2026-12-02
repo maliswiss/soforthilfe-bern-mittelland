@@ -26,7 +26,8 @@ const ikone = {
   'an-koordination': 'users',
   unterwegs: 'car',
   nachricht: 'message-circle',
-  abgebrochen: 'x'
+  abgebrochen: 'x',
+  erledigt: 'circle-check'
 };
 
 function ziel(hinweis) {

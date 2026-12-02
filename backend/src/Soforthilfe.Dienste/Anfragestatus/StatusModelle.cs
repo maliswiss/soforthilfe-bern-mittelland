@@ -15,4 +15,13 @@ public enum StatusFehler
 
     // Der Wechsel ist im aktuellen Status nicht erlaubt.
     NichtMoeglich,
+
+    // «Erledigt» in einer kostenpflichtigen Kategorie ohne Auftragswert.
+    AuftragswertFehlt,
+
+    // Auftragswert unter 0 oder über 100 000 Franken.
+    AuftragswertBereich,
+
+    // Auftragswert in einer kostenlosen Kategorie.
+    KeinAuftragswertBeiKostenlos,
 }

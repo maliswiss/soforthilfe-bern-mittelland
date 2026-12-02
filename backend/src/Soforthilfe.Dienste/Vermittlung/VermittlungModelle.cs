@@ -25,7 +25,8 @@ public sealed record OffeneAnfrageInfo(
     DateTimeOffset ErstelltAm);
 
 /// <summary>
-/// Einsatz einer helfenden Person nach ihrer Zusage, mit den Kontaktdaten der anfragenden Person.
+/// Einsatz einer helfenden Person nach ihrer Zusage, mit den Kontaktdaten der anfragenden Person; nach dem
+/// Abschluss mit Zeitpunkt und gemeldetem Auftragswert.
 /// </summary>
 public sealed record EinsatzInfo(
     Guid AnfrageId,
@@ -39,7 +40,9 @@ public sealed record EinsatzInfo(
     string? Zeitfenster,
     bool Bezahlpflichtig,
     DateTimeOffset? AngenommenAm,
-    KontaktInfo? Kontakt);
+    KontaktInfo? Kontakt,
+    DateTimeOffset? ErledigtAm,
+    decimal? Auftragswert);
 
 /// <summary>
 /// Ergebnis von «Suche erweitern»: Radius vorher und nachher und die Anzahl neuer Vorschläge.

@@ -96,6 +96,8 @@ erDiagram
     uuid AngenommenVonHelferprofilId FK
     timestamptz ErinnertAm
     timestamptz AnKoordinationAm
+    timestamptz ErledigtAm
+    numeric Auftragswert
   }
   ORTSCHAFT {
     int Id PK
@@ -241,6 +243,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 20 | `Anfragen.ErinnertAm` und `AnKoordinationAm` halten die Eskalation ohne Zusage fest | jede Stufe gilt einmal und bleibt sichtbar; die Prüfung setzt sie bedingt, auch bei mehreren Instanzen ([vermittlung.md](vermittlung.md)) |
 | 21 | `Statusverlauf` als eigene Tabelle; `Ausloeser` nennt nur die Seite (Plattform, anfragende Person, helfende Person, Koordination), nie eine Person | der Verlauf bleibt nachvollziehbar, ohne zusätzliche Personendaten; der Eintrag entsteht in derselben Speicherung wie der Wechsel |
 | 22 | `Nachrichten` mit `Seite` und `AbsenderKontoId` (bei gelöschtem Konto leer, die Seite bleibt); Löschen der Anfrage löscht ihren Chat | der Verlauf bleibt lesbar, ohne die Nachricht an ein gelöschtes Konto zu binden ([chat.md](chat.md)) |
+| 23 | `Anfragen.ErledigtAm` und `Auftragswert` (`numeric(10,2)`, Franken) | den Auftragswert meldet die helfende Seite beim Abschluss; Grundlage für Vermittlungsgebühr und Auswertung ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
 
 ## Testdaten
 
