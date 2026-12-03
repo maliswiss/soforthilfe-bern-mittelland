@@ -6,8 +6,8 @@ namespace Soforthilfe.Datenzugriff;
 
 /// <summary>
 /// Datenbankkontext der Plattform (PostgreSQL mit PostGIS).
-/// Konten, Helferprofile, Verifizierungen, Anfragen, Vorschläge, Statusverlauf, Nachrichten und Protokolleinträge sind strikt nach Region (Mandant)
-/// getrennt.
+/// Konten, Helferprofile, Verifizierungen, Anfragen, Vorschläge, Statusverlauf, Nachrichten, Bewertungen und
+/// Protokolleinträge sind strikt nach Region (Mandant) getrennt.
 /// </summary>
 public sealed class SoforthilfeDbContext : DbContext
 {
@@ -38,6 +38,8 @@ public sealed class SoforthilfeDbContext : DbContext
     public DbSet<Statuseintrag> Statusverlauf => Set<Statuseintrag>();
 
     public DbSet<Nachricht> Nachrichten => Set<Nachricht>();
+
+    public DbSet<Bewertung> Bewertungen => Set<Bewertung>();
 
     public DbSet<Protokolleintrag> Protokoll => Set<Protokolleintrag>();
 
@@ -162,6 +164,7 @@ public sealed class SoforthilfeDbContext : DbContext
             // Vermittlungsgebühr in Franken mit Rappen und Satz in Prozent mit zwei Nachkommastellen
             anfrage.Property(a => a.Vermittlungsgebuehr).HasPrecision(10, 2);
             anfrage.Property(a => a.Gebuehrensatz).HasPrecision(5, 2);
+            anfrage.Property(a => a.Beanstandungsgrund).HasMaxLength(500);
 
             // Abfragen laufen immer je Region; der Index unterstützt die Mandantentrennung.
             anfrage.HasIndex(a => a.RegionId);
@@ -233,6 +236,26 @@ public sealed class SoforthilfeDbContext : DbContext
             nachricht.HasOne<Region>().WithMany().HasForeignKey(n => n.RegionId).OnDelete(DeleteBehavior.Restrict);
 
             nachricht.HasQueryFilter(n => _mandant.Uebergreifend || n.RegionId == _mandant.RegionId);
+        });
+
+        // Bewertung je Anfrage durch die anfragende Person, in der Region der Anfrage.
+        modell.Entity<Bewertung>(bewertung =>
+        {
+            bewertung.ToTable("Bewertungen", tabelle =>
+                tabelle.HasCheckConstraint("CK_Bewertungen_Sterne", "\"Sterne\" BETWEEN 1 AND 5"));
+            bewertung.Property(b => b.Text).HasMaxLength(500);
+
+            // Höchstens eine Bewertung je Anfrage; gelesen wird auch je Helferprofil.
+            bewertung.HasIndex(b => b.AnfrageId).IsUnique();
+            bewertung.HasIndex(b => b.HelferprofilId);
+            bewertung.HasIndex(b => b.RegionId);
+
+            bewertung.HasOne(b => b.Anfrage).WithOne(a => a.Bewertung).HasForeignKey<Bewertung>(b => b.AnfrageId)
+                .OnDelete(DeleteBehavior.Cascade);
+            bewertung.HasOne(b => b.Helferprofil).WithMany().HasForeignKey(b => b.HelferprofilId).OnDelete(DeleteBehavior.Cascade);
+            bewertung.HasOne<Region>().WithMany().HasForeignKey(b => b.RegionId).OnDelete(DeleteBehavior.Restrict);
+
+            bewertung.HasQueryFilter(b => _mandant.Uebergreifend || b.RegionId == _mandant.RegionId);
         });
 
         // Sprachen gelten für die ganze Plattform, ohne Regionsfilter.
@@ -332,6 +355,9 @@ public sealed class SoforthilfeDbContext : DbContext
                     break;
                 case Nachricht nachricht:
                     region = nachricht.RegionId;
+                    break;
+                case Bewertung bewertung:
+                    region = bewertung.RegionId;
                     break;
                 case Protokolleintrag protokoll:
                     // Ein Notfall-Stopp ohne Anmeldung und Referenzdaten werden ohne Region protokolliert.

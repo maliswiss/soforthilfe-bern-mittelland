@@ -72,4 +72,13 @@ public sealed class Anfrage
     public decimal? Vermittlungsgebuehr { get; set; }
 
     public decimal? Gebuehrensatz { get; set; }
+
+    // Beanstandung des gemeldeten Auftragswerts durch die anfragende Person, höchstens einmal; der Einsatz bleibt
+    // abgeschlossen, die Koordination klärt den Fall.
+    public DateTimeOffset? BeanstandetAm { get; set; }
+
+    public string? Beanstandungsgrund { get; set; }
+
+    // Bewertung der anfragenden Person nach dem Abschluss, höchstens eine.
+    public Bewertung? Bewertung { get; set; }
 }

@@ -37,7 +37,7 @@ Jeder Kandidat erhält je Kriterium Teilpunkte zwischen 0 und 1. Die Punktzahl i
 |---|---|---|
 | Distanz | 1 − Distanz / Suchradius, also 1 bei gleicher Postleitzahl und 0 am Rand des Suchradius | 0.35 |
 | Fähigkeit | 1; die Fähigkeit ist Voraussetzung der Kandidatensuche | 0.25 |
-| Bewertung | Durchschnitt / 5; ohne Bewertungen 0.6, damit neue Helfende eine Chance haben | 0.20 |
+| Bewertung | Durchschnitt / 5 aus den Bewertungen nach dem Abschluss ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)); ohne Bewertungen 0.6, damit neue Helfende eine Chance haben | 0.20 |
 | Verfügbarkeit | 1, wenn jetzt verfügbar, sonst 0.4 | 0.10 |
 | Erfahrung | Anzahl Einsätze / 10, höchstens 1 | 0.10 |
 

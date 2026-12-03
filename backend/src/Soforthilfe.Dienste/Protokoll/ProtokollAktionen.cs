@@ -33,6 +33,11 @@ public static class ProtokollAktionen
     // Abschluss durch die zusagende Person, mit dem gemeldeten Auftragswert und der Vermittlungsgebühr.
     public const string AnfrageErledigt = "Anfrage.Erledigt";
 
+    // Rückmeldungen der anfragenden Person nach dem Abschluss: Beanstandung mit dem gemeldeten Betrag, Bewertung mit
+    // den Sternen; Grund und Anmerkung stehen nie im Protokoll.
+    public const string AnfrageBeanstandet = "Anfrage.Beanstandet";
+    public const string AnfrageBewertet = "Anfrage.Bewertet";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
 }

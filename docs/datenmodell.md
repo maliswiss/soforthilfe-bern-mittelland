@@ -22,6 +22,8 @@ erDiagram
   ANFRAGE ||--o{ STATUSEINTRAG : "hat Verlauf"
   ANFRAGE ||--o{ NACHRICHT : "hat Chat"
   KONTO |o--o{ NACHRICHT : "sendet"
+  ANFRAGE ||--o| BEWERTUNG : "wird bewertet"
+  HELFERPROFIL ||--o{ BEWERTUNG : erhält
 
   REGION {
     uuid Id PK
@@ -100,6 +102,8 @@ erDiagram
     numeric Auftragswert
     numeric Vermittlungsgebuehr
     numeric Gebuehrensatz
+    timestamptz BeanstandetAm
+    varchar Beanstandungsgrund
   }
   ORTSCHAFT {
     int Id PK
@@ -176,6 +180,15 @@ erDiagram
     varchar Text
     timestamptz GesendetAm
   }
+  BEWERTUNG {
+    uuid Id PK
+    uuid RegionId FK
+    uuid AnfrageId FK, UK
+    uuid HelferprofilId FK
+    int Sterne
+    varchar Text
+    timestamptz ErstelltAm
+  }
   SPRACHE {
     varchar Code PK
     varchar Name
@@ -201,6 +214,7 @@ erDiagram
 | `Anfragen` | Anliegen mit Kategorie und/oder Freitext, Ort, Zeitfenster, Dringlichkeit, Status und erweitertem Suchradius | genau eine |
 | `Vorschlaege` | Vorschläge des Smart-Matchings je Anfrage mit Rang, Punktzahl, Teilpunkten, Gewichten und Begründung ([matching.md](matching.md)), dazu Stand der Vermittlung mit Zeitpunkt von Anfrage und Antwort ([vermittlung.md](vermittlung.md)) | genau eine |
 | `Nachrichten` | Chat je Anfrage zwischen der anfragenden und der zusagenden Person ([chat.md](chat.md)) | genau eine |
+| `Bewertungen` | Bewertung eines abgeschlossenen Einsatzes durch die anfragende Person: 1 bis 5 Sterne und freiwillige Anmerkung, höchstens eine je Anfrage ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)) | genau eine |
 | `Statusverlauf` | Jeder Statuswechsel einer Anfrage mit Zeitpunkt und auslösender Seite, ohne Personen ([vermittlung.md](vermittlung.md#status-der-anfrage)) | genau eine |
 | `Protokoll` | Sicherheitsrelevante Vorgänge wie der Notfall-Stopp, ohne Personendaten | eine oder keine (ohne Anmeldung) |
 | `Sprachen` | Importierte Sprachen der Oberfläche mit ihren Texten ([mehrsprachigkeit.md](mehrsprachigkeit.md)) | für alle Regionen gleich |
@@ -247,6 +261,8 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 22 | `Nachrichten` mit `Seite` und `AbsenderKontoId` (bei gelöschtem Konto leer, die Seite bleibt); Löschen der Anfrage löscht ihren Chat | der Verlauf bleibt lesbar, ohne die Nachricht an ein gelöschtes Konto zu binden ([chat.md](chat.md)) |
 | 23 | `Anfragen.ErledigtAm` und `Auftragswert` (`numeric(10,2)`, Franken) | den Auftragswert meldet die helfende Seite beim Abschluss; Grundlage für Vermittlungsgebühr und Auswertung ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
 | 24 | `Anfragen.Vermittlungsgebuehr` (`numeric(10,2)`) und `Gebuehrensatz` (`numeric(5,2)`, Prozent), beim Abschluss gespeichert, leer bei kostenlosen Kategorien | ein später geänderter Satz verändert keine abgeschlossenen Einsätze; die Auswertung summiert gespeicherte Beträge ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
+| 25 | `Bewertungen` als eigene Tabelle mit eindeutiger `AnfrageId` und Prüfregel für 1 bis 5 Sterne; `Helferprofile.Bewertungsschnitt` und `AnzahlBewertungen` werden beim Speichern nachgeführt | das Matching liest den Durchschnitt direkt am Profil, ohne bei jedem Vorschlag alle Bewertungen zu zählen; die einzelnen Bewertungen bleiben nachvollziehbar |
+| 26 | `Anfragen.BeanstandetAm` und `Beanstandungsgrund` (höchstens 500 Zeichen) an der Anfrage | höchstens eine Beanstandung je Anfrage, bedingt gesetzt; die Koordination sieht Grund und Betrag an derselben Stelle |
 
 ## Testdaten
 

@@ -88,6 +88,8 @@ Jeder Schritt meldet sich bei der anderen Seite sofort, ohne dass die Oberfläch
 | `unterwegs` | anfragende Person | die zusagende Person ist unterwegs |
 | `erledigt` | anfragende Person | die zusagende Person hat den Einsatz abgeschlossen |
 | `abgebrochen` | zusagende Person | die anfragende Person hat abgebrochen; angefragte Personen ohne Antwort erhalten `nicht-mehr-offen` |
+| `beanstandet` | zusagende Person | die anfragende Person hat den gemeldeten Auftragswert beanstandet |
+| `bewertet` | zusagende Person | die anfragende Person hat den Einsatz bewertet |
 
 Ein Hinweis enthält nur Art, Anfrage, Vorschlag und Zeitpunkt, keine Namen, Texte oder Kontaktdaten:
 
@@ -160,6 +162,27 @@ Einsatz nach dem Abschluss (Auszug aus `GET /api/einsaetze`):
   "vermittlungsgebuehr": 18.06, "gebuehrensatz": 10 }
 ```
 
+## Beanstandung und Bewertung
+
+Nach dem Abschluss meldet sich die anfragende Person zurück: Sie kann den gemeldeten Auftragswert beanstanden und den Einsatz bewerten. Der Einsatz bleibt dabei abgeschlossen; eine Beanstandung klärt die Koordination mit beiden Seiten. Die Bewertung fliesst über den Durchschnitt im Helferprofil in das [Smart-Matching](matching.md) ein.
+
+| Nr. | Regel | Umsetzung |
+|---|---|---|
+| 1 | Nur die anfragende Person, nur nach dem Abschluss | eigene Anfrage im Status «erledigt»; fremde Anfragen gelten als nicht vorhanden (`404`) |
+| 2 | Beanstandung des gemeldeten Auftragswerts | nur bei kostenpflichtigen Kategorien, höchstens einmal; Grund in eigenen Worten, 5 bis 500 Zeichen; gesetzt in einem bedingten Schritt, bei zwei gleichzeitigen gilt die erste |
+| 3 | Gebühr bleibt bis zur Klärung | Auftragswert und Vermittlungsgebühr bleiben gespeichert; die Beanstandung ist mit Zeitpunkt und Grund an der Anfrage sichtbar, für die anfragende und die zusagende Person und die Koordination der Region |
+| 4 | Bewertung mit 1 bis 5 Sternen | höchstens eine je Anfrage, auch bei kostenlosen Kategorien; Anmerkung freiwillig, höchstens 500 Zeichen; der eindeutige Index auf der Anfrage verhindert eine zweite |
+| 5 | Durchschnitt im Helferprofil | Bewertung und neuer Durchschnitt in derselben Transaktion; der Durchschnitt wird in einem Schritt aus den Werten der Zeile berechnet, so zählen auch gleichzeitige Bewertungen anderer Anfragen |
+| 6 | Hinweis an die zusagende Person | `beanstandet` oder `bewertet` in Echtzeit, erst nach dem Speichern |
+| 7 | Protokoll ohne Grund und Anmerkung | nur der gemeldete Betrag oder die Sterne |
+
+Anfrage nach Beanstandung und Bewertung (Auszug aus `GET /api/anfragen/{id}`):
+
+```
+{ "status": 5, "auftragswert": 215.50, "beanstandetAm": "…", "beanstandungsgrund": "Vereinbart waren CHF 150.",
+  "bewertungSterne": 4, "bewertungText": "Pünktlich und freundlich." }
+```
+
 ## Endpunkte
 
 | Methode | Pfad | Zugriff | Zweck |
@@ -174,6 +197,8 @@ Einsatz nach dem Abschluss (Auszug aus `GET /api/einsaetze`):
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden; Antwort `204` |
 | POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | abschliessen mit `{ "auftragswert": 180.00 }`, bei kostenlosen Kategorien ohne Wert; berechnet die Vermittlungsgebühr; Antwort `204` |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene Anfrage) | Anfrage abbrechen; Antwort `204` |
+| POST | `/api/anfragen/{id}/beanstandung` | Hilfesuchende (eigene Anfrage) | gemeldeten Auftragswert beanstanden mit `{ "grund": "Vereinbart waren CHF 150." }`; Antwort `204` |
+| POST | `/api/anfragen/{id}/bewertung` | Hilfesuchende (eigene Anfrage) | Einsatz bewerten mit `{ "sterne": 4, "text": "Pünktlich und freundlich." }`; Antwort `204` |
 | GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene Anfrage), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf, älteste Einträge zuerst |
 
 Offene Anfrage einer helfenden Person:
@@ -211,6 +236,13 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `400` | Der Auftragswert muss zwischen 0 und 100 000 Franken liegen. | Auftragswert ausserhalb des Bereichs |
 | `400` | Für eine kostenlose Kategorie wird kein Auftragswert erfasst. | Auftragswert in einer kostenlosen Kategorie |
 | `409` | Diese Anfrage kann nicht mehr abgebrochen werden. | Abbruch nach dem Abschluss oder zum zweiten Mal |
+| `409` | Beanstanden lässt sich nur ein gemeldeter Auftragswert. | Beanstandung vor dem Abschluss oder in einer kostenlosen Kategorie |
+| `409` | Dieser Auftragswert wurde bereits beanstandet. | zweite Beanstandung |
+| `400` | Bitte beschreiben Sie in 5 bis 500 Zeichen, was am Betrag nicht stimmt. | Grund fehlt, zu kurz oder zu lang, Feld `grund` |
+| `409` | Eine Bewertung ist erst nach dem Abschluss möglich. | Bewertung vor dem Abschluss |
+| `409` | Diese Anfrage wurde bereits bewertet. | zweite Bewertung |
+| `400` | Bitte vergeben Sie 1 bis 5 Sterne. | Sterne fehlen oder ausserhalb von 1 bis 5, Feld `sterne` |
+| `400` | Die Anmerkung darf höchstens 500 Zeichen lang sein. | Anmerkung zu lang, Feld `text` |
 
 ## Protokoll
 
@@ -225,6 +257,8 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `Anfrage.AnKoordination` | «Doppelte Antwortfrist ohne Zusage abgelaufen» |
 | `Anfrage.Unterwegs` | ohne Detail |
 | `Anfrage.Erledigt` | «Auftragswert CHF 180.56, Vermittlungsgebühr CHF 18.06 (10 %)» oder «kostenlose Kategorie»; Beträge immer mit Punkt, unabhängig von der Sprache des Servers |
+| `Anfrage.Beanstandet` | «Auftragswert CHF 215.50», ohne Grund |
+| `Anfrage.Bewertet` | «4 Sterne», ohne Anmerkung |
 | `Anfrage.Abgebrochen` | «vor der Zusage» oder «nach der Zusage» |
 
 ## Tests
@@ -235,11 +269,13 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Einheitentests | [`SucheErweiternTests.cs`](../backend/tests/Soforthilfe.Tests/SucheErweiternTests.cs) | doppelter Radius bis 50 km, Radius einer Anfrage, automatische Erweiterung nach Absage aller Angefragten |
 | Einheitentests | [`EskalationTests.cs`](../backend/tests/Soforthilfe.Tests/EskalationTests.cs) | Antwortfrist nach Dringlichkeit, Erinnerung, Koordination, jede Stufe einmal, ungültige Fristen |
 | Einheitentests | [`AbschlussregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AbschlussregelnTests.cs) | «erledigt» nach der Zusage, Auftragswert gerundet, Pflicht, Bereich, kostenlose Kategorien; Vermittlungsgebühr gerundet, Satz von 10 Prozent ohne Eintrag, ungültiger Satz |
+| Einheitentests | [`RueckmeldungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/RueckmeldungsregelnTests.cs) | Beanstandung und Bewertung nur nach dem Abschluss, Beanstandung nur kostenpflichtig, Grund, Sterne, Anmerkung, neuer Durchschnitt |
 | Einheitentests | [`StatusregelnTests.cs`](../backend/tests/Soforthilfe.Tests/StatusregelnTests.cs) | «unterwegs» nur nach der Zusage, Abbruch bis zum Abschluss, Verlauf ohne doppelte Einträge |
 | Einheitentests | [`HinweisTests.cs`](../backend/tests/Soforthilfe.Tests/HinweisTests.cs) | feste, eindeutige Arten der Hinweise, keine Personendaten im Hinweis |
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
 | Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |
 | Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |
 | Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Cookie und nur über WebSocket, Merkmale des Cookies, kein Token in der Adresse; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs, Erledigt und Abbruch |
+| Schnittstellentests | [`bewertung.test.mjs`](../tests/api/bewertung.test.mjs) | Zugriff; nichts vor dem Abschluss; Beanstandung einmal mit Grund, sichtbar für beide Seiten, mit Hinweis und Protokoll ohne Grund; Bewertung einmal mit 1 bis 5 Sternen, Durchschnitt im Profil und in neuen Vorschlägen; kostenlose Kategorie nur mit Bewertung |
 | Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage; «erledigt» mit Auftragswert und Vermittlungsgebühr, Satz für die Vorschau, Gebühr nur für die helfende Seite, danach kein weiterer Wechsel; kostenlose Kategorie ohne Auftragswert und ohne Gebühr |
 | Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten mit gegliederter Telefonnummer bei der anfragenden Person ohne Neuladen; Echtzeit ohne Token in der Adresse; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |

@@ -145,7 +145,7 @@ public sealed partial class AnfrageDienst(
 
     private IQueryable<Anfrage> Abfrage(Guid? nurVon)
     {
-        var abfrage = datenbank.Anfragen.Include(a => a.Kategorie).AsNoTracking();
+        var abfrage = datenbank.Anfragen.Include(a => a.Kategorie).Include(a => a.Bewertung).AsNoTracking();
         return nurVon is Guid konto ? abfrage.Where(a => a.KontoId == konto) : abfrage;
     }
 
@@ -171,5 +171,9 @@ public sealed partial class AnfrageDienst(
         anfrage.ErinnertAm,
         anfrage.AnKoordinationAm,
         anfrage.ErledigtAm,
-        anfrage.Auftragswert);
+        anfrage.Auftragswert,
+        anfrage.BeanstandetAm,
+        anfrage.Beanstandungsgrund,
+        anfrage.Bewertung?.Sterne,
+        anfrage.Bewertung?.Text);
 }

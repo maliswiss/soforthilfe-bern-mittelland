@@ -10,6 +10,7 @@ using Soforthilfe.Dienste.Konten;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Orte;
 using Soforthilfe.Dienste.Regionen;
+using Soforthilfe.Dienste.Rueckmeldungen;
 using Soforthilfe.Dienste.Vermittlung;
 using Soforthilfe.Dienste.Verstaendnis;
 
@@ -28,7 +29,8 @@ public sealed class AnfragenController(
     IOrtDienst orte,
     IRegionDienst regionen,
     IVermittlungDienst vermittlung,
-    IStatusDienst status) : ControllerBase
+    IStatusDienst status,
+    IRueckmeldungDienst rueckmeldungen) : ControllerBase
 {
     private const string Lesende = Rollen.Hilfesuchende + "," + Rollen.KontenEinsehen;
 
@@ -243,6 +245,39 @@ public sealed class AnfragenController(
         };
     }
 
+    // Nach dem Abschluss: den gemeldeten Auftragswert beanstanden. Der Einsatz bleibt abgeschlossen, die Koordination
+    // klärt den Fall; höchstens einmal je Anfrage.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/beanstandung")]
+    public async Task<IActionResult> Beanstanden(Guid id, BeanstandungEingabe eingabe, CancellationToken abbruch) =>
+        RueckmeldungsAntwort(await rueckmeldungen.BeanstandenAsync(id, KontoId() ?? Guid.Empty, eingabe.Grund, abbruch));
+
+    // Nach dem Abschluss: den Einsatz mit 1 bis 5 Sternen bewerten, höchstens einmal je Anfrage.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/bewertung")]
+    public async Task<IActionResult> Bewerten(Guid id, BewertungEingabe eingabe, CancellationToken abbruch) =>
+        RueckmeldungsAntwort(await rueckmeldungen.BewertenAsync(id, KontoId() ?? Guid.Empty, eingabe.Sterne ?? 0, eingabe.Text, abbruch));
+
+    private IActionResult RueckmeldungsAntwort(RueckmeldungFehler? fehler) => fehler switch
+    {
+        null => NoContent(),
+        RueckmeldungFehler.NichtAbgeschlossen => this.Fehler(StatusCodes.Status409Conflict, "Nicht abgeschlossen",
+            "Eine Bewertung ist erst nach dem Abschluss möglich."),
+        RueckmeldungFehler.BereitsBewertet => this.Fehler(StatusCodes.Status409Conflict, "Bereits bewertet",
+            "Diese Anfrage wurde bereits bewertet."),
+        RueckmeldungFehler.SterneUngueltig => this.Fehler(StatusCodes.Status400BadRequest, "Ungültige Bewertung",
+            "Bitte vergeben Sie 1 bis 5 Sterne.", "sterne"),
+        RueckmeldungFehler.AnmerkungZuLang => this.Fehler(StatusCodes.Status400BadRequest, "Anmerkung zu lang",
+            "Die Anmerkung darf höchstens 500 Zeichen lang sein.", "text"),
+        RueckmeldungFehler.BeanstandungNichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Nicht möglich",
+            "Beanstanden lässt sich nur ein gemeldeter Auftragswert."),
+        RueckmeldungFehler.BereitsBeanstandet => this.Fehler(StatusCodes.Status409Conflict, "Bereits beanstandet",
+            "Dieser Auftragswert wurde bereits beanstandet."),
+        RueckmeldungFehler.GrundUngueltig => this.Fehler(StatusCodes.Status400BadRequest, "Grund fehlt",
+            "Bitte beschreiben Sie in 5 bis 500 Zeichen, was am Betrag nicht stimmt.", "grund"),
+        _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage nicht gefunden."),
+    };
+
     private ObjectResult VermittlungsFehler(VermittlungFehler fehler) => fehler switch
     {
         VermittlungFehler.AnfrageNichtOffen => this.Fehler(StatusCodes.Status409Conflict, "Anfrage nicht mehr offen",
@@ -275,3 +310,9 @@ public sealed class AnfragenController(
     private ObjectResult Ungueltig(string titel, string text, string? feld) =>
         this.Fehler(StatusCodes.Status400BadRequest, titel, text, feld);
 }
+
+/// <summary>Beanstandung des gemeldeten Auftragswerts: Grund in eigenen Worten, 5 bis 500 Zeichen.</summary>
+public sealed record BeanstandungEingabe(string? Grund);
+
+/// <summary>Bewertung des Einsatzes: 1 bis 5 Sterne und eine freiwillige Anmerkung mit höchstens 500 Zeichen.</summary>
+public sealed record BewertungEingabe(int? Sterne, string? Text);

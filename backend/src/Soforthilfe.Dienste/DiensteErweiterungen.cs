@@ -16,6 +16,7 @@ using Soforthilfe.Dienste.Orte;
 using Soforthilfe.Dienste.Preise;
 using Soforthilfe.Dienste.Protokoll;
 using Soforthilfe.Dienste.Regionen;
+using Soforthilfe.Dienste.Rueckmeldungen;
 using Soforthilfe.Dienste.Sprachen;
 using Soforthilfe.Dienste.Vermittlung;
 using Soforthilfe.Dienste.Verstaendnis;
@@ -83,6 +84,9 @@ public static class DiensteErweiterungen
         dienste.AddSingleton(new AbrechnungEinstellungen(
             konfiguration.GetValue("Abrechnung:GebuehrensatzProzent", AbrechnungEinstellungen.Standard.GebuehrensatzProzent)).Geprueft());
         dienste.AddScoped<IStatusDienst, StatusDienst>();
+
+        // Beanstandung und Bewertung der anfragenden Person nach dem Abschluss.
+        dienste.AddScoped<IRueckmeldungDienst, RueckmeldungDienst>();
 
         // Chat je Anfrage zwischen den beiden Beteiligten.
         dienste.AddScoped<IChatDienst, ChatDienst>();

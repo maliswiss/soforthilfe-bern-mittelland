@@ -7,7 +7,7 @@ namespace Soforthilfe.Dienste.Anfragen;
 /// Über den Code der Kategorie zeigt die Oberfläche den Namen in der gewählten Sprache. AngenommenAm ist der
 /// Zeitpunkt der ersten Zusage, SuchradiusKm der aktuelle Suchradius (nach Dringlichkeit oder erweitert).
 /// ErinnertAm und AnKoordinationAm melden die Eskalation ohne Zusage. ErledigtAm und Auftragswert (Franken) meldet die
-/// zusagende Person beim Abschluss.
+/// zusagende Person beim Abschluss; danach folgen Beanstandung und Bewertung der anfragenden Person.
 /// </summary>
 public sealed record AnfrageInfo(
     Guid Id,
@@ -29,7 +29,11 @@ public sealed record AnfrageInfo(
     DateTimeOffset? ErinnertAm,
     DateTimeOffset? AnKoordinationAm,
     DateTimeOffset? ErledigtAm,
-    decimal? Auftragswert);
+    decimal? Auftragswert,
+    DateTimeOffset? BeanstandetAm,
+    string? Beanstandungsgrund,
+    int? BewertungSterne,
+    string? BewertungText);
 
 /// <summary>
 /// Daten einer neuen Anfrage: Kategorie, Freitext oder beides, dazu der Einsatzort. Ohne Prioritaet wird die

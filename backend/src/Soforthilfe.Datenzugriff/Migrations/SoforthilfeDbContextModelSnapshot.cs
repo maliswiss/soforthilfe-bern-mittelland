@@ -62,6 +62,13 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<DateTimeOffset?>("BeanstandetAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Beanstandungsgrund")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<double?>("EinordnungKonfidenz")
                         .HasColumnType("double precision");
 
@@ -137,6 +144,46 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("Anfragen", (string)null);
+                });
+
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Bewertung", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AnfrageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ErstelltAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HelferprofilId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RegionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Sterne")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnfrageId")
+                        .IsUnique();
+
+                    b.HasIndex("HelferprofilId");
+
+                    b.HasIndex("RegionId");
+
+                    b.ToTable("Bewertungen", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Bewertungen_Sterne", "\"Sterne\" BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Helferprofil", b =>
@@ -932,6 +979,31 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Navigation("Region");
                 });
 
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Bewertung", b =>
+                {
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Anfrage", "Anfrage")
+                        .WithOne("Bewertung")
+                        .HasForeignKey("Soforthilfe.Datenzugriff.Modell.Bewertung", "AnfrageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Helferprofil", "Helferprofil")
+                        .WithMany()
+                        .HasForeignKey("HelferprofilId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Soforthilfe.Datenzugriff.Modell.Region", null)
+                        .WithMany()
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Anfrage");
+
+                    b.Navigation("Helferprofil");
+                });
+
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Helferprofil", b =>
                 {
                     b.HasOne("Soforthilfe.Datenzugriff.Modell.Konto", "Konto")
@@ -1061,6 +1133,11 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Navigation("Anfrage");
 
                     b.Navigation("Helferprofil");
+                });
+
+            modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Anfrage", b =>
+                {
+                    b.Navigation("Bewertung");
                 });
 
             modelBuilder.Entity("Soforthilfe.Datenzugriff.Modell.Helferprofil", b =>

@@ -42,7 +42,16 @@ public static class Hinweisarten
     // An die anfragende Person: Die zusagende Person hat den Einsatz als erledigt gemeldet.
     public const string Erledigt = "erledigt";
 
+    // An die zusagende Person: Die anfragende Person hat den gemeldeten Auftragswert beanstandet.
+    public const string Beanstandet = "beanstandet";
+
+    // An die zusagende Person: Die anfragende Person hat den Einsatz bewertet.
+    public const string Bewertet = "bewertet";
+
     /// <summary>Alle Arten, zum Beispiel für die Prüfung der Übersetzungen.</summary>
     public static IReadOnlyList<string> Alle { get; } =
-        [NeueAnfrage, Zugesagt, Abgesagt, SucheErweitert, Erinnerung, AnKoordination, NichtMehrOffen, Unterwegs, Abgebrochen, Erledigt];
+        [
+            NeueAnfrage, Zugesagt, Abgesagt, SucheErweitert, Erinnerung, AnKoordination, NichtMehrOffen, Unterwegs, Abgebrochen,
+            Erledigt, Beanstandet, Bewertet,
+        ];
 }

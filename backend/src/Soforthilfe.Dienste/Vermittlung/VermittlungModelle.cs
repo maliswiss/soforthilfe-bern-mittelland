@@ -28,6 +28,7 @@ public sealed record OffeneAnfrageInfo(
 /// Einsatz einer helfenden Person nach ihrer Zusage, mit den Kontaktdaten der anfragenden Person; nach dem
 /// Abschluss mit Zeitpunkt, gemeldetem Auftragswert und Vermittlungsgebühr. Gebuehrensatz ist bei kostenpflichtigen
 /// Kategorien vor dem Abschluss der heute gültige Satz (für die Vorschau), danach der beim Abschluss verwendete.
+/// Beanstandung und Bewertung der anfragenden Person sieht die zusagende Person ebenfalls.
 /// </summary>
 public sealed record EinsatzInfo(
     Guid AnfrageId,
@@ -45,7 +46,11 @@ public sealed record EinsatzInfo(
     DateTimeOffset? ErledigtAm,
     decimal? Auftragswert,
     decimal? Vermittlungsgebuehr,
-    decimal? Gebuehrensatz);
+    decimal? Gebuehrensatz,
+    DateTimeOffset? BeanstandetAm,
+    string? Beanstandungsgrund,
+    int? BewertungSterne,
+    string? BewertungText);
 
 /// <summary>
 /// Ergebnis von «Suche erweitern»: Radius vorher und nachher und die Anzahl neuer Vorschläge.

@@ -330,12 +330,13 @@ public sealed class VermittlungDienst(
             .Select(p => (Guid?)p.Id)
             .FirstOrDefaultAsync(abbruch);
 
-    // Anfragen, denen das Profil zugesagt hat, mit Kategorie und Konto der anfragenden Person.
+    // Anfragen, denen das Profil zugesagt hat, mit Kategorie, Konto der anfragenden Person und Bewertung.
     private IQueryable<Anfrage> EinsaetzeAbfrage(Guid profilId) =>
         datenbank.Anfragen
             .AsNoTracking()
             .Include(a => a.Kategorie)
             .Include(a => a.Konto)
+            .Include(a => a.Bewertung)
             .Where(a => a.AngenommenVonHelferprofilId == profilId);
 
     private EinsatzInfo Einsatz(Anfrage anfrage)
@@ -361,7 +362,11 @@ public sealed class VermittlungDienst(
             anfrage.ErledigtAm,
             anfrage.Auftragswert,
             anfrage.Vermittlungsgebuehr,
-            Gebuehrensatz(anfrage));
+            Gebuehrensatz(anfrage),
+            anfrage.BeanstandetAm,
+            anfrage.Beanstandungsgrund,
+            anfrage.Bewertung?.Sterne,
+            anfrage.Bewertung?.Text);
     }
 
     // Nach dem Abschluss der gespeicherte Satz; solange «Erledigt» möglich ist, der heute gültige für die Vorschau.
