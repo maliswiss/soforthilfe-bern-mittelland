@@ -1,11 +1,13 @@
 <script setup>
-/// Linienikone aus Lucide (ISC), dekorativ: Bildschirmleser lesen den Text daneben.
+/// Linienikone aus Lucide (ISC), dekorativ: Bildschirmleser lesen den Text daneben. Mit «gefuellt» ist die Fläche
+/// ausgefüllt, zum Beispiel für vergebene Sterne.
 import { computed } from 'vue';
 import { ikonen } from './ikonen';
 
 const props = defineProps({
   name: { type: String, required: true },
-  groesse: { type: Number, default: 20 }
+  groesse: { type: Number, default: 20 },
+  gefuellt: { type: Boolean, default: false }
 });
 
 const elemente = computed(() => ikonen[props.name] ?? []);
@@ -17,7 +19,7 @@ const elemente = computed(() => ikonen[props.name] ?? []);
     :width="groesse"
     :height="groesse"
     viewBox="0 0 24 24"
-    fill="none"
+    :fill="gefuellt ? 'currentColor' : 'none'"
     stroke="currentColor"
     stroke-width="2"
     stroke-linecap="round"

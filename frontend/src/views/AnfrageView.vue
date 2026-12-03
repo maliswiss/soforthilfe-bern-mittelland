@@ -1,9 +1,12 @@
 <script setup>
+/// Seite einer Anfrage für die anfragende Person: Stand, Vorschläge und Vermittlung, Chat und Verlauf; nach dem
+/// Abschluss der gemeldete Auftragswert mit Beanstandung und die Bewertung des Einsatzes.
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
 import { kultur } from '../i18n';
+import { franken } from '../api/betrag';
 import { useKonto } from '../stores/konto';
 import { useHinweise } from '../stores/hinweise';
 import { kategorieName } from '../api/datentexte';
@@ -15,6 +18,7 @@ import StatusMarke from '../components/StatusMarke.vue';
 import VorschlagListe from '../components/VorschlagListe.vue';
 import ChatFenster from '../components/ChatFenster.vue';
 import Ikone from '../components/Ikone.vue';
+import SternBewertung from '../components/SternBewertung.vue';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -29,9 +33,10 @@ const laeuft = ref(null);
 const verlauf = ref([]);
 const abbruchFragen = ref(false);
 
-// Status der Anfrage: 1 offen, 2 Vorschläge vorhanden, 3 angenommen, 4 unterwegs
+// Status der Anfrage: 1 offen, 2 Vorschläge vorhanden, 3 angenommen, 4 unterwegs, 5 erledigt
 const offen = computed(() => anfrage.value?.status === 1 || anfrage.value?.status === 2);
 const vermittelt = computed(() => anfrage.value?.status === 3 || anfrage.value?.status === 4);
+const erledigt = computed(() => anfrage.value?.status === 5);
 const neueVorschlaege = computed(() => (vorschlaege.value ?? []).filter((v) => v.status === 0).length);
 const angefragt = computed(() => (vorschlaege.value ?? []).filter((v) => v.status === 1));
 const zugesagt = computed(() => (vorschlaege.value ?? []).find((v) => v.status === 2) ?? null);
@@ -48,8 +53,8 @@ async function laden() {
       holen(`/anfragen/${route.params.id}`, konto.token),
       holen(`/anfragen/${route.params.id}/verlauf`, konto.token)
     ]);
-    // Vorschläge gibt es bei Anfragen mit Kategorie, offen oder vermittelt
-    if (anfrage.value.kategorieId && anfrage.value.status >= 1 && anfrage.value.status <= 4) {
+    // Vorschläge gibt es bei Anfragen mit Kategorie, offen, vermittelt oder erledigt
+    if (anfrage.value.kategorieId && anfrage.value.status >= 1 && anfrage.value.status <= 5) {
       vorschlaege.value = await holen(`/anfragen/${route.params.id}/vorschlaege`, konto.token);
     }
   } catch (problem) {
@@ -104,6 +109,39 @@ const abbrechen = () =>
     return t('vermittlung.abgebrochenMeldung');
   });
 
+// Nach dem Abschluss: gemeldeten Auftragswert beanstanden; der Einsatz bleibt abgeschlossen
+const beanstandungOffen = ref(false);
+const beanstandungsgrund = ref('');
+const beanstanden = () => {
+  if (beanstandungsgrund.value.trim().length < 5) {
+    fehler.value = t('abschluss.beanstandungZuKurz');
+    meldung.value = '';
+    return;
+  }
+  return ausfuehren('beanstanden', async () => {
+    await senden(`/anfragen/${route.params.id}/beanstandung`, { grund: beanstandungsgrund.value.trim() }, konto.token);
+    beanstandungOffen.value = false;
+    beanstandungsgrund.value = '';
+    return t('abschluss.beanstandungErfasst');
+  });
+};
+
+// Nach dem Abschluss: Einsatz mit 1 bis 5 Sternen bewerten, Anmerkung freiwillig
+const sterne = ref(null);
+const anmerkung = ref('');
+const bewerten = () => {
+  if (!sterne.value) {
+    fehler.value = t('abschluss.sterneWaehlen');
+    meldung.value = '';
+    return;
+  }
+  return ausfuehren('bewerten', async () => {
+    await senden(`/anfragen/${route.params.id}/bewertung`, { sterne: sterne.value, text: anmerkung.value.trim() || null }, konto.token);
+    anmerkung.value = '';
+    return t('abschluss.bewertungGespeichert');
+  });
+};
+
 const sucheErweitern = () =>
   ausfuehren('erweitern', async () => {
     const ergebnis = await senden(`/anfragen/${route.params.id}/suche-erweitern`, undefined, konto.token);
@@ -141,11 +179,17 @@ const sucheErweitern = () =>
 
     <!-- Stand der Anfrage in einem Satz -->
     <p
-      v-if="offen || vermittelt"
+      v-if="offen || vermittelt || erledigt"
       class="mt-4 flex gap-3 rounded-2xl border border-[#cfe0d6] bg-[#eef5f1]/95 px-5 py-4 text-[#244a40]"
       role="status"
     >
-      <template v-if="anfrage.status === 4 && zugesagt">{{ t('vermittlung.unterwegsStand', { name: nameVon(zugesagt) }) }}</template>
+      <template v-if="erledigt && anfrage.beanstandetAm">{{ t('abschluss.zustandBeanstandet') }}</template>
+      <template v-else-if="erledigt && anfrage.bewertungSterne">{{ t('abschluss.zustandBewertet') }}</template>
+      <template v-else-if="erledigt && anfrage.bezahlpflichtig">
+        {{ t('abschluss.zustandBetrag', { name: zugesagt ? nameVon(zugesagt) : t('abschluss.helfendePerson'), betrag: franken(anfrage.auftragswert) }) }}
+      </template>
+      <template v-else-if="erledigt">{{ t('abschluss.zustandErledigt') }}</template>
+      <template v-else-if="anfrage.status === 4 && zugesagt">{{ t('vermittlung.unterwegsStand', { name: nameVon(zugesagt) }) }}</template>
       <template v-else-if="vermittelt && zugesagt">{{ t('vermittlung.zugesagtStand', { name: nameVon(zugesagt) }) }}</template>
       <template v-else-if="vermittelt">{{ t(`status.${anfrage.status}`) }}</template>
       <template v-else>{{ anfrage.status === 2 ? t('anfrage.vorschlaegeGefunden') : t('anfrage.erfasst') }}</template>
@@ -168,7 +212,87 @@ const sucheErweitern = () =>
     <p v-if="anfrage.freitext" class="glas mt-4 rounded-2xl px-5 py-3 text-tinte italic">«{{ anfrage.freitext }}»</p>
 
     <div class="mt-6 grid items-start gap-5 lg:grid-cols-[1fr_330px]">
-      <div class="order-2 space-y-5 lg:order-1">
+      <!-- Auf dem Mobiltelefon nach dem Abschluss zuerst Abschluss und Bewertung, sonst zuerst die Seitenspalte -->
+      <div class="space-y-5 lg:order-1" :class="erledigt ? 'order-1' : 'order-2'">
+        <!-- Abschluss: gemeldeter Auftragswert, auf Wunsch beanstanden -->
+        <section v-if="erledigt" class="karte" aria-labelledby="abschluss-titel" data-test="abschluss">
+          <h2 id="abschluss-titel" class="flex items-center gap-2 text-xl"><Ikone name="circle-check" :groesse="20" />{{ t('abschluss.titel') }}</h2>
+          <dl class="mt-3 divide-y divide-tanne/10 border-y border-tanne/10 text-[15px]">
+            <div class="flex flex-wrap gap-x-4 py-2">
+              <dt class="w-full shrink-0 text-grau sm:w-40">{{ t('abschluss.erledigtAm') }}</dt>
+              <dd>{{ zeit(anfrage.erledigtAm) }}</dd>
+            </div>
+            <div v-if="anfrage.bezahlpflichtig" class="flex flex-wrap gap-x-4 py-2">
+              <dt class="w-full shrink-0 text-grau sm:w-40">{{ t('abschluss.auftragswert') }}</dt>
+              <dd data-test="auftragswert">{{ t('abschluss.auftragswertGemeldet', { betrag: franken(anfrage.auftragswert) }) }}</dd>
+            </div>
+            <div v-else class="py-2 text-grau">{{ t('abschluss.kostenlos') }}</div>
+            <div v-if="anfrage.beanstandetAm" class="flex flex-wrap gap-x-4 py-2" data-test="beanstandung">
+              <dt class="w-full shrink-0 text-grau sm:w-40">{{ t('abschluss.beanstandung') }}</dt>
+              <dd class="min-w-0 flex-1">
+                «{{ anfrage.beanstandungsgrund }}»
+                <span class="block text-sm text-grau">{{ t('abschluss.beanstandetAm', { zeit: zeit(anfrage.beanstandetAm) }) }} · {{ t('abschluss.koordinationPrueft') }}</span>
+              </dd>
+            </div>
+          </dl>
+
+          <template v-if="anfrage.bezahlpflichtig && !anfrage.beanstandetAm">
+            <p class="mt-3 text-sm text-grau">{{ t('abschluss.beanstandenHinweis') }}</p>
+            <button v-if="!beanstandungOffen" type="button" class="knopf-leise mt-3" @click="beanstandungOffen = true">
+              <Ikone name="flag" :groesse="17" />{{ t('abschluss.beanstanden') }}
+            </button>
+            <form v-else class="mt-3 space-y-3" @submit.prevent="beanstanden">
+              <div>
+                <label for="beanstandung" class="etikett">{{ t('abschluss.wasStimmtNicht') }}</label>
+                <textarea
+                  id="beanstandung"
+                  v-model="beanstandungsgrund"
+                  rows="3"
+                  maxlength="500"
+                  class="feld"
+                  :placeholder="t('abschluss.beanstandungBeispiel')"
+                  @input="fehler = ''"
+                ></textarea>
+                <p class="mt-1 text-right text-xs text-grau">{{ t('chat.zeichen', { anzahl: beanstandungsgrund.length, hoechstens: 500 }) }}</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="submit" class="knopf" :disabled="laeuft !== null">{{ t('abschluss.beanstandungSenden') }}</button>
+                <button type="button" class="knopf-leise" @click="beanstandungOffen = false">{{ t('abschluss.abbrechen') }}</button>
+              </div>
+            </form>
+          </template>
+        </section>
+
+        <!-- Bewertung: einmal je Anfrage, danach als Anzeige -->
+        <section v-if="erledigt && anfrage.bewertungSterne" class="karte" aria-labelledby="bewertung-titel" data-test="ihre-bewertung">
+          <h2 id="bewertung-titel" class="text-xl">{{ t('abschluss.ihreBewertung') }}</h2>
+          <p class="mt-2 flex flex-wrap items-center gap-2.5">
+            <SternBewertung :model-value="anfrage.bewertungSterne" />
+            <span class="text-grau">{{ t('abschluss.sterneVon5', { sterne: anfrage.bewertungSterne }, anfrage.bewertungSterne) }}</span>
+          </p>
+          <p v-if="anfrage.bewertungText" class="mt-2 text-grau italic">«{{ anfrage.bewertungText }}»</p>
+        </section>
+        <section v-else-if="erledigt" class="karte" aria-labelledby="bewerten-titel" data-test="bewerten">
+          <h2 id="bewerten-titel" class="text-xl">{{ t('abschluss.bewerten') }}</h2>
+          <p class="mt-1 text-[15px] text-grau">
+            {{ zugesagt ? t('abschluss.bewertenText', { name: nameVon(zugesagt) }) : t('abschluss.bewertenTextOhneName') }}
+          </p>
+          <form class="mt-3 space-y-4" @submit.prevent="bewerten">
+            <fieldset>
+              <legend class="etikett">{{ t('abschluss.sterne') }}</legend>
+              <SternBewertung v-model="sterne" waehlbar name="bewertung-sterne" :groesse="30" @update:model-value="fehler = ''" />
+            </fieldset>
+            <div>
+              <label for="anmerkung" class="etikett">{{ t('abschluss.anmerkung') }}</label>
+              <textarea id="anmerkung" v-model="anmerkung" rows="3" maxlength="500" class="feld"></textarea>
+              <p class="mt-1 text-right text-xs text-grau">{{ t('chat.zeichen', { anzahl: anmerkung.length, hoechstens: 500 }) }}</p>
+            </div>
+            <button type="submit" class="knopf" :disabled="laeuft !== null">
+              <Ikone name="star" :groesse="18" />{{ t('abschluss.bewertungSpeichern') }}
+            </button>
+          </form>
+        </section>
+
         <ChatFenster v-if="mitChat" :anfrage-id="anfrage.id" :schreibbar="vermittelt" />
         <VorschlagListe
           v-if="vorschlaege"
@@ -180,7 +304,7 @@ const sucheErweitern = () =>
       </div>
 
       <!-- Ohne Chat beginnt die Seitenspalte auf der Höhe der ersten Vorschlagskarte -->
-      <aside class="order-1 space-y-3.5 lg:order-2" :class="{ 'lg:mt-[46px]': !mitChat && vorschlaege }">
+      <aside class="space-y-3.5 lg:order-2" :class="[erledigt ? 'order-2' : 'order-1', { 'lg:mt-[46px]': !mitChat && vorschlaege }]">
         <div v-if="offen && neueVorschlaege > 0" class="karte">
           <h2 class="mb-2 text-lg">{{ t('vermittlung.dringendTitel') }}</h2>
           <p class="mb-3 text-[14.5px] text-grau">{{ t('vermittlung.dringendText') }}</p>

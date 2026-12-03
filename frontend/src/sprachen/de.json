@@ -587,6 +587,14 @@
     "erledigt": {
       "titel": "Einsatz erledigt",
       "text": "Die helfende Person hat den Einsatz als erledigt gemeldet."
+    },
+    "beanstandet": {
+      "titel": "Betrag beanstandet",
+      "text": "Die anfragende Person hat den gemeldeten Auftragswert beanstandet. Die Koordination meldet sich."
+    },
+    "bewertet": {
+      "titel": "Neue Bewertung",
+      "text": "Die anfragende Person hat Ihren Einsatz bewertet."
     }
   },
   "chat": {
@@ -603,5 +611,51 @@
     },
     "geschlossen": "Der Chat ist geschlossen. Der Verlauf bleibt lesbar.",
     "zeichen": "{anzahl} von {hoechstens} Zeichen"
+  },
+  "abschluss": {
+    "titel": "Abschluss",
+    "erledigt": "Erledigt",
+    "erledigtAm": "Erledigt am",
+    "erledigtOhneBetrag": "Erledigt am {zeit}; kostenlose Kategorie ohne Auftragswert.",
+    "abschlussMelden": "Abschluss melden",
+    "abbrechen": "Abbrechen",
+    "auftragswertFeld": "Auftragswert in Franken",
+    "auftragswertFehlt": "Bitte geben Sie den Auftragswert in Franken ein, zum Beispiel 180.00. Ohne Verrechnung tragen Sie 0 ein.",
+    "gebuehrVorschau": "Vermittlungsgebühr {satz} %:",
+    "betragHinweis": "Der Betrag wird der anfragenden Person angezeigt. Sie kann ihn beanstanden; der Auftrag bleibt abgeschlossen.",
+    "kostenlosMelden": "Kostenlose Kategorie: Sie melden den Abschluss ohne Auftragswert.",
+    "abgeschlossenMeldung": "Der Einsatz ist abgeschlossen. Die anfragende Person wurde informiert.",
+    "abrechnung": "Abrechnung",
+    "abrechnungText": "Auftragswert {wert} · Vermittlungsgebühr {gebuehr} ({satz} %)",
+    "koordinationMeldetSich": "Die Koordination klärt den Betrag und meldet sich bei Ihnen.",
+    "auftragswert": "Auftragswert",
+    "auftragswertGemeldet": "{betrag}, gemeldet von der helfenden Person",
+    "kostenlos": "Kostenlose Kategorie: Es wurde kein Auftragswert erfasst.",
+    "beanstandung": "Beanstandung",
+    "beanstandetAm": "beanstandet am {zeit}",
+    "koordinationPrueft": "Die Koordination prüft den Betrag und meldet sich bei beiden Seiten.",
+    "beanstandenHinweis": "Stimmt der Betrag nicht mit der Vereinbarung oder der Rechnung überein, können Sie ihn beanstanden. Die Koordination klärt den Fall.",
+    "beanstanden": "Betrag beanstanden",
+    "wasStimmtNicht": "Was stimmt am Betrag nicht?",
+    "beanstandungBeispiel": "Zum Beispiel: Vereinbart waren CHF 150.",
+    "beanstandungSenden": "Beanstandung senden",
+    "beanstandungZuKurz": "Bitte beschreiben Sie kurz, was am Betrag nicht stimmt (mindestens 5 Zeichen).",
+    "beanstandungErfasst": "Ihre Beanstandung ist erfasst. Die Koordination prüft den Betrag.",
+    "bewerten": "Einsatz bewerten",
+    "bewertenText": "Wie zufrieden waren Sie mit {name}? Ihre Bewertung hilft anderen bei der Auswahl.",
+    "bewertenTextOhneName": "Wie zufrieden waren Sie? Ihre Bewertung hilft anderen bei der Auswahl.",
+    "sterne": "Sterne",
+    "sterneVon5": "{sterne} von 5 Sternen",
+    "sterneWaehlen": "Bitte wählen Sie 1 bis 5 Sterne.",
+    "anmerkung": "Anmerkung (freiwillig)",
+    "bewertungSpeichern": "Bewertung speichern",
+    "bewertungGespeichert": "Vielen Dank, die Bewertung ist gespeichert.",
+    "ihreBewertung": "Ihre Bewertung",
+    "bewertung": "Bewertung",
+    "helfendePerson": "Die helfende Person",
+    "zustandErledigt": "Der Einsatz ist abgeschlossen. Bitte bewerten Sie ihn.",
+    "zustandBetrag": "Der Einsatz ist abgeschlossen. {name} meldet einen Auftragswert von {betrag}. Bitte prüfen Sie den Betrag und bewerten Sie den Einsatz.",
+    "zustandBeanstandet": "Sie haben den gemeldeten Betrag beanstandet. Die Koordination prüft den Fall und meldet sich.",
+    "zustandBewertet": "Der Einsatz ist abgeschlossen. Vielen Dank für Ihre Bewertung."
   }
 }

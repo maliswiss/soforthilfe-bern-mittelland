@@ -1,12 +1,14 @@
 <script setup>
 /// Arbeitsplatz der helfenden Person: Anfragen, die auf ihre Antwort warten, und ihre Einsätze nach der Zusage.
 /// Vor der Zusage ohne Namen, Adresse und Kontaktdaten der anfragenden Person; neue Anfragen erscheinen in Echtzeit.
+/// Den Abschluss meldet die helfende Person hier, bei kostenpflichtigen Kategorien mit Auftragswert und Vorschau der
+/// Vermittlungsgebühr; danach sieht sie Abrechnung, Beanstandung und Bewertung.
 import { onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
 import { kultur } from '../i18n';
-import { zahl } from '../api/betrag';
+import { betragLesen, franken, gebuehrBerechnen, zahl } from '../api/betrag';
 import { anzeigen as telefonAnzeigen } from '../api/telefon';
 import { useKonto } from '../stores/konto';
 import { useHinweise } from '../stores/hinweise';
@@ -17,6 +19,7 @@ import PrioritaetsMarke from '../components/PrioritaetsMarke.vue';
 import StatusMarke from '../components/StatusMarke.vue';
 import Ikone from '../components/Ikone.vue';
 import ChatFenster from '../components/ChatFenster.vue';
+import SternBewertung from '../components/SternBewertung.vue';
 
 const { t } = useI18n();
 const konto = useKonto();
@@ -61,7 +64,7 @@ onMounted(laden);
 watch(
   () => hinweise.letzter,
   (hinweis) => {
-    if (hinweis && ['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen'].includes(hinweis.art)) {
+    if (hinweis && ['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen', 'beanstandet', 'bewertet'].includes(hinweis.art)) {
       laden();
     }
   }
@@ -104,6 +107,48 @@ async function unterwegs(einsatz) {
   } finally {
     laeuft.value = null;
     await laden();
+  }
+}
+
+// Abschluss: bei kostenpflichtigen Kategorien mit Auftragswert, daraus die Vorschau der Vermittlungsgebühr
+const abschlussFuer = ref(null);
+const auftragswertEingabe = ref('');
+const abschlussFehler = ref('');
+
+function abschlussOeffnen(einsatz) {
+  abschlussFuer.value = einsatz.anfrageId;
+  auftragswertEingabe.value = '';
+  abschlussFehler.value = '';
+}
+
+function gebuehrVorschau(einsatz) {
+  const wert = betragLesen(auftragswertEingabe.value);
+  return wert === null ? null : gebuehrBerechnen(wert, einsatz.gebuehrensatz);
+}
+
+async function abschliessen(einsatz) {
+  fehler.value = '';
+  meldung.value = '';
+  abschlussFehler.value = '';
+  let auftragswert = null;
+  if (einsatz.bezahlpflichtig) {
+    auftragswert = betragLesen(auftragswertEingabe.value);
+    if (auftragswert === null) {
+      abschlussFehler.value = t('abschluss.auftragswertFehlt');
+      return;
+    }
+  }
+
+  laeuft.value = einsatz.anfrageId;
+  try {
+    await senden(`/einsaetze/${einsatz.anfrageId}/erledigt`, { auftragswert }, konto.token);
+    abschlussFuer.value = null;
+    meldung.value = t('abschluss.abgeschlossenMeldung');
+    await laden();
+  } catch (problem) {
+    abschlussFehler.value = problem.message;
+  } finally {
+    laeuft.value = null;
   }
 }
 
@@ -222,12 +267,83 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
           <div v-if="einsatz.kontakt.adresse"><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.adresse') }}</dt><dd>{{ einsatz.kontakt.adresse }}</dd></div>
         </dl>
         <p v-if="einsatz.freitext" class="mt-2.5 text-[15px] text-[#33403b] italic">«{{ einsatz.freitext }}»</p>
+
+        <!-- Nach dem Abschluss: Abrechnung, Beanstandung und Bewertung der anfragenden Person -->
+        <dl v-if="einsatz.status === 5" class="mt-3 space-y-2.5 rounded-xl border border-tanne/10 bg-white/70 px-3.5 py-3 text-[14.5px]" data-test="abschluss">
+          <div v-if="einsatz.bezahlpflichtig">
+            <dt class="flex items-center gap-1.5 font-titel font-semibold text-tanne"><Ikone name="receipt" :groesse="16" />{{ t('abschluss.abrechnung') }}</dt>
+            <dd>{{ t('abschluss.abrechnungText', { wert: franken(einsatz.auftragswert), gebuehr: franken(einsatz.vermittlungsgebuehr), satz: zahl(einsatz.gebuehrensatz) }) }}</dd>
+          </div>
+          <div v-else>
+            <dt class="font-titel font-semibold text-tanne">{{ t('abschluss.titel') }}</dt>
+            <dd>{{ t('abschluss.erledigtOhneBetrag', { zeit: zeit(einsatz.erledigtAm) }) }}</dd>
+          </div>
+          <div v-if="einsatz.beanstandetAm" class="rounded-lg border border-[#f0d9c4] bg-[#fbf1e7] px-3 py-2" data-test="beanstandung">
+            <dt class="flex items-center gap-1.5 font-titel font-semibold text-[#8a4a14]"><Ikone name="flag" :groesse="16" />{{ t('abschluss.beanstandung') }}</dt>
+            <dd>«{{ einsatz.beanstandungsgrund }}»</dd>
+            <dd class="mt-1 text-sm text-grau">{{ t('abschluss.koordinationMeldetSich') }}</dd>
+          </div>
+          <div v-if="einsatz.bewertungSterne" data-test="bewertung">
+            <dt class="font-titel font-semibold text-tanne">{{ t('abschluss.bewertung') }}</dt>
+            <dd class="flex flex-wrap items-center gap-2">
+              <SternBewertung :model-value="einsatz.bewertungSterne" :groesse="18" />
+              <span>{{ t('abschluss.sterneVon5', { sterne: einsatz.bewertungSterne }, einsatz.bewertungSterne) }}</span>
+            </dd>
+            <dd v-if="einsatz.bewertungText" class="mt-1 text-grau italic">«{{ einsatz.bewertungText }}»</dd>
+          </div>
+        </dl>
+
+        <!-- Abschluss melden: bei kostenpflichtigen Kategorien mit Auftragswert und Vorschau der Gebühr -->
+        <form
+          v-if="abschlussFuer === einsatz.anfrageId"
+          class="mt-3.5 rounded-xl border-l-4 border-tanne bg-tanne-blass px-4 py-4"
+          data-test="abschluss-melden"
+          @submit.prevent="abschliessen(einsatz)"
+        >
+          <template v-if="einsatz.bezahlpflichtig">
+            <label :for="`wert-${einsatz.anfrageId}`" class="etikett">{{ t('abschluss.auftragswertFeld') }}</label>
+            <input
+              :id="`wert-${einsatz.anfrageId}`"
+              v-model="auftragswertEingabe"
+              class="feld max-w-[200px]"
+              inputmode="decimal"
+              placeholder="180.00"
+              autocomplete="off"
+              @input="abschlussFehler = ''"
+            />
+            <p class="mt-2 text-sm" aria-live="polite" data-test="gebuehr-vorschau">
+              {{ t('abschluss.gebuehrVorschau', { satz: zahl(einsatz.gebuehrensatz) }) }}
+              <strong>{{ gebuehrVorschau(einsatz) === null ? '–' : franken(gebuehrVorschau(einsatz)) }}</strong>
+            </p>
+            <p class="mt-1 text-sm text-grau">{{ t('abschluss.betragHinweis') }}</p>
+          </template>
+          <p v-else class="text-sm">{{ t('abschluss.kostenlosMelden') }}</p>
+
+          <HinweisFeld v-if="abschlussFehler" art="fehler" :meldung="abschlussFehler" class="mt-3 rounded-xl" />
+
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button type="submit" class="knopf" :disabled="laeuft !== null">
+              <Ikone name="circle-check" :groesse="18" />{{ t('abschluss.abschlussMelden') }}
+            </button>
+            <button type="button" class="knopf-leise" @click="abschlussFuer = null">{{ t('abschluss.abbrechen') }}</button>
+          </div>
+        </form>
+
         <div class="mt-3.5 flex flex-wrap gap-2.5">
           <a v-if="einsatz.kontakt?.telefon" :href="`tel:${einsatz.kontakt.telefon}`" class="knopf flex-1 px-4 whitespace-nowrap">
             <Ikone name="phone" :groesse="18" />{{ t('vermittlung.anrufen') }}
           </a>
           <button v-if="einsatz.status === 3" type="button" class="knopf-leise flex-1 px-4 whitespace-nowrap" :disabled="laeuft !== null" @click="unterwegs(einsatz)">
             <Ikone name="car" :groesse="18" />{{ t('helfen.unterwegs') }}
+          </button>
+          <button
+            v-if="(einsatz.status === 3 || einsatz.status === 4) && abschlussFuer !== einsatz.anfrageId"
+            type="button"
+            class="knopf-leise flex-1 px-4 whitespace-nowrap"
+            :disabled="laeuft !== null"
+            @click="abschlussOeffnen(einsatz)"
+          >
+            <Ikone name="circle-check" :groesse="18" />{{ t('abschluss.erledigt') }}
           </button>
           <button
             v-if="mitChat(einsatz)"

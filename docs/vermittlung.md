@@ -176,6 +176,8 @@ Nach dem Abschluss meldet sich die anfragende Person zurück: Sie kann den gemel
 | 6 | Hinweis an die zusagende Person | `beanstandet` oder `bewertet` in Echtzeit, erst nach dem Speichern |
 | 7 | Protokoll ohne Grund und Anmerkung | nur der gemeldete Betrag oder die Sterne |
 
+In der Oberfläche meldet die helfende Person den Abschluss in «Helfen» mit «Erledigt»: bei kostenpflichtigen Kategorien mit Auftragswert (auch mit Komma, zum Beispiel «180,50») und Vorschau der Vermittlungsgebühr, bei kostenlosen ohne Betrag. Die anfragende Person sieht auf der Seite ihrer Anfrage den gemeldeten Betrag, ohne die Gebühr, und kann ihn mit Grund beanstanden; darunter bewertet sie den Einsatz mit 1 bis 5 Sternen (Optionsfelder, mit der Tastatur bedienbar) und einer freiwilligen Anmerkung. Hinweise, Beanstandung und Bewertung erscheinen auf beiden Seiten ohne Neuladen.
+
 Anfrage nach Beanstandung und Bewertung (Auszug aus `GET /api/anfragen/{id}`):
 
 ```
@@ -279,3 +281,4 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Schnittstellentests | [`bewertung.test.mjs`](../tests/api/bewertung.test.mjs) | Zugriff; nichts vor dem Abschluss; Beanstandung einmal mit Grund, sichtbar für beide Seiten, mit Hinweis und Protokoll ohne Grund; Bewertung einmal mit 1 bis 5 Sternen, Durchschnitt im Profil und in neuen Vorschlägen; kostenlose Kategorie nur mit Bewertung |
 | Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage; «erledigt» mit Auftragswert und Vermittlungsgebühr, Satz für die Vorschau, Gebühr nur für die helfende Seite, danach kein weiterer Wechsel; kostenlose Kategorie ohne Auftragswert und ohne Gebühr |
 | Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten mit gegliederter Telefonnummer bei der anfragenden Person ohne Neuladen; Echtzeit ohne Token in der Adresse; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |
+| Oberflächentests | [`abschluss.spec.mjs`](../tests/oberflaeche/abschluss.spec.mjs) | «Erledigt» mit Auftragswert und Vorschau der Gebühr, Pflicht des Betrags; Betrag ohne Gebühr bei der anfragenden Person ohne Neuladen; Beanstandung mit zu kurzem und gültigem Grund; Bewertung mit Pflicht der Sterne, vier Sternen und Anmerkung; Hinweise, Beanstandung und Bewertung beim Betrieb ohne Neuladen |

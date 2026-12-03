@@ -587,6 +587,14 @@
     "erledigt": {
       "titel": "Intervention terminée",
       "text": "La personne aidante a signalé l’intervention comme terminée."
+    },
+    "beanstandet": {
+      "titel": "Montant contesté",
+      "text": "La personne demandeuse a contesté le montant annoncé. La coordination vous contactera."
+    },
+    "bewertet": {
+      "titel": "Nouvelle évaluation",
+      "text": "La personne demandeuse a évalué votre intervention."
     }
   },
   "chat": {
@@ -603,5 +611,51 @@
     },
     "geschlossen": "Le chat est fermé. L’historique reste consultable.",
     "zeichen": "{anzahl} sur {hoechstens} caractères"
+  },
+  "abschluss": {
+    "titel": "Clôture",
+    "erledigt": "Terminé",
+    "erledigtAm": "Terminé le",
+    "erledigtOhneBetrag": "Terminé le {zeit} ; catégorie gratuite sans montant.",
+    "abschlussMelden": "Annoncer la clôture",
+    "abbrechen": "Annuler",
+    "auftragswertFeld": "Montant en francs",
+    "auftragswertFehlt": "Veuillez saisir le montant en francs, par exemple 180.00. Sans facturation, saisissez 0.",
+    "gebuehrVorschau": "Frais de mise en relation {satz} % :",
+    "betragHinweis": "Le montant est affiché à la personne demandeuse. Elle peut le contester ; l’intervention reste close.",
+    "kostenlosMelden": "Catégorie gratuite : vous annoncez la clôture sans montant.",
+    "abgeschlossenMeldung": "L’intervention est terminée. La personne demandeuse a été informée.",
+    "abrechnung": "Décompte",
+    "abrechnungText": "Montant {wert} · Frais de mise en relation {gebuehr} ({satz} %)",
+    "koordinationMeldetSich": "La coordination clarifie le montant et vous contactera.",
+    "auftragswert": "Montant",
+    "auftragswertGemeldet": "{betrag}, annoncé par la personne aidante",
+    "kostenlos": "Catégorie gratuite : aucun montant n’a été saisi.",
+    "beanstandung": "Contestation",
+    "beanstandetAm": "contesté le {zeit}",
+    "koordinationPrueft": "La coordination examine le montant et contacte les deux parties.",
+    "beanstandenHinweis": "Si le montant ne correspond pas à l’accord ou à la facture, vous pouvez le contester. La coordination clarifie la situation.",
+    "beanstanden": "Contester le montant",
+    "wasStimmtNicht": "Qu’est-ce qui ne va pas avec le montant ?",
+    "beanstandungBeispiel": "Par exemple : nous avions convenu de CHF 150.",
+    "beanstandungSenden": "Envoyer la contestation",
+    "beanstandungZuKurz": "Veuillez décrire brièvement ce qui ne va pas avec le montant (au moins 5 caractères).",
+    "beanstandungErfasst": "Votre contestation est enregistrée. La coordination examine le montant.",
+    "bewerten": "Évaluer l’intervention",
+    "bewertenText": "Êtes-vous satisfait de {name} ? Votre évaluation aide les autres à choisir.",
+    "bewertenTextOhneName": "Êtes-vous satisfait de l’intervention ? Votre évaluation aide les autres à choisir.",
+    "sterne": "Étoiles",
+    "sterneVon5": "{sterne} étoile sur 5 | {sterne} étoiles sur 5",
+    "sterneWaehlen": "Veuillez choisir entre 1 et 5 étoiles.",
+    "anmerkung": "Remarque (facultative)",
+    "bewertungSpeichern": "Enregistrer l’évaluation",
+    "bewertungGespeichert": "Merci, l’évaluation est enregistrée.",
+    "ihreBewertung": "Votre évaluation",
+    "bewertung": "Évaluation",
+    "helfendePerson": "La personne aidante",
+    "zustandErledigt": "L’intervention est terminée. Veuillez l’évaluer.",
+    "zustandBetrag": "L’intervention est terminée. {name} annonce un montant de {betrag}. Veuillez vérifier le montant et évaluer l’intervention.",
+    "zustandBeanstandet": "Vous avez contesté le montant annoncé. La coordination examine le cas et vous contactera.",
+    "zustandBewertet": "L’intervention est terminée. Merci pour votre évaluation."
   }
 }

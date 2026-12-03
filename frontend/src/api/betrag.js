@@ -35,6 +35,14 @@ export function betragLesen(text) {
   return Number(bereinigt);
 }
 
+/// Vermittlungsgebühr als Vorschau: Satz in Prozent vom Auftragswert, auf Rappen gerundet wie in der Schnittstelle.
+export function gebuehrBerechnen(wert, satzProzent) {
+  if (wert === null || wert === undefined || satzProzent === null || satzProzent === undefined) {
+    return null;
+  }
+  return Math.round(wert * Number(satzProzent)) / 100;
+}
+
 /// Zuschlag in ganzen Prozent. Leer ergibt null, ungültige Eingaben NaN.
 export function prozentLesen(text) {
   const wert = String(text ?? '').trim();

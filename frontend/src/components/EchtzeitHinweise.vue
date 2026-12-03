@@ -27,12 +27,14 @@ const ikone = {
   unterwegs: 'car',
   nachricht: 'message-circle',
   abgebrochen: 'x',
-  erledigt: 'circle-check'
+  erledigt: 'circle-check',
+  beanstandet: 'flag',
+  bewertet: 'star'
 };
 
 function ziel(hinweis) {
   // Nachrichten: Helfende arbeiten in «Helfen», Anfragende auf der Seite der Anfrage
-  if (['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen'].includes(hinweis.art) || (hinweis.art === 'nachricht' && konto.istHelfende)) {
+  if (['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen', 'beanstandet', 'bewertet'].includes(hinweis.art) || (hinweis.art === 'nachricht' && konto.istHelfende)) {
     return { name: 'helfen' };
   }
   if (hinweis.art === 'an-koordination' && konto.istKoordination) {
