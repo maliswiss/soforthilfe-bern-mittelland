@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Modell;
@@ -7,14 +8,15 @@ using Soforthilfe.Dienste.Protokoll;
 namespace Soforthilfe.Dienste.Anfragestatus;
 
 /// <summary>
-/// Statuswechsel nach der Zusage («unterwegs», «erledigt» mit Auftragswert) und Abbruch, je in der Region der
-/// laufenden Anfrage. Jeder Wechsel ist bedingt: Melden
+/// Statuswechsel nach der Zusage («unterwegs», «erledigt» mit Auftragswert und Vermittlungsgebühr) und Abbruch, je in
+/// der Region der laufenden Anfrage. Jeder Wechsel ist bedingt: Melden
 /// sich zwei Seiten gleichzeitig, gilt nur der erste Wechsel. Der Verlauf und das Protokoll enthalten keine Personen.
 /// </summary>
 public sealed class StatusDienst(
     SoforthilfeDbContext datenbank,
     IProtokollDienst protokoll,
-    IHinweisDienst hinweise) : IStatusDienst
+    IHinweisDienst hinweise,
+    AbrechnungEinstellungen abrechnung) : IStatusDienst
 {
     public async Task<IReadOnlyList<StatuseintragInfo>?> VerlaufAsync(Guid anfrageId, Guid? nurVon, CancellationToken abbruch)
     {
@@ -78,7 +80,11 @@ public sealed class StatusDienst(
             return fehler;
         }
 
-        // Zeitpunkt, Auftragswert und Zahl der Einsätze im selben Schritt wie der Wechsel
+        // Vermittlungsgebühr nur bei kostenpflichtigen Kategorien, mit dem heute gültigen Satz
+        decimal? satz = kostenpflichtig ? abrechnung.GebuehrensatzProzent : null;
+        decimal? gebuehr = kostenpflichtig ? Abschlussregeln.GebuehrBerechnen(wert!.Value, abrechnung.GebuehrensatzProzent) : null;
+
+        // Zeitpunkt, Auftragswert, Gebühr und Zahl der Einsätze im selben Schritt wie der Wechsel
         var jetzt = DateTimeOffset.UtcNow;
         var profilId = anfrage.AngenommenVonHelferprofilId;
         var gewechselt = await WechselnAsync(anfrage, AnfrageStatus.Erledigt, Statusausloeser.Helfende, abbruch, async () =>
@@ -87,7 +93,9 @@ public sealed class StatusDienst(
                 .Where(a => a.Id == anfrageId)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(a => a.ErledigtAm, jetzt)
-                    .SetProperty(a => a.Auftragswert, wert), abbruch);
+                    .SetProperty(a => a.Auftragswert, wert)
+                    .SetProperty(a => a.Vermittlungsgebuehr, gebuehr)
+                    .SetProperty(a => a.Gebuehrensatz, satz), abbruch);
             await datenbank.Helferprofile
                 .Where(p => p.Id == profilId)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.AnzahlEinsaetze, p => p.AnzahlEinsaetze + 1), abbruch);
@@ -98,7 +106,11 @@ public sealed class StatusDienst(
         }
 
         await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageErledigt, ProtokollAktionen.ObjektAnfrage,
-            anfrageId.ToString(), kostenpflichtig ? $"Auftragswert CHF {wert:0.00}" : "kostenlose Kategorie", abbruch);
+            anfrageId.ToString(), kostenpflichtig
+                // Unabhängig von der Sprache des Servers immer mit Punkt: «Auftragswert CHF 180.56, …»
+                ? string.Create(CultureInfo.InvariantCulture,
+                    $"Auftragswert CHF {wert:0.00}, Vermittlungsgebühr CHF {gebuehr:0.00} ({satz:0.##} %)")
+                : "kostenlose Kategorie", abbruch);
         await hinweise.AnKontenAsync([anfrage.KontoId], new Hinweis(Hinweisarten.Erledigt, anfrageId), abbruch);
         return null;
     }

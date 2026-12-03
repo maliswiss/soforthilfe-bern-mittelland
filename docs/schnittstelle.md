@@ -33,7 +33,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf mit Zeitpunkt und auslösender Seite ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene) | Anfrage abbrechen, vor oder nach der Zusage, nicht nach dem Abschluss |
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden |
-| POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | «erledigt» mit Auftragswert ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
+| POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | «erledigt» mit Auftragswert, berechnet die Vermittlungsgebühr ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
 | GET | `/api/anfragen/{id}/nachrichten` | Hilfesuchende, Helfende (Beteiligte) | Chat je Anfrage: Verlauf ([chat.md](chat.md)) |
 | POST | `/api/anfragen/{id}/nachrichten` | Hilfesuchende, Helfende (Beteiligte) | Chat je Anfrage: Nachricht senden |
 | POST | `/api/echtzeit-anmeldung` | angemeldet | kurzlebiges Cookie für die Echtzeit; Antwort `204` |

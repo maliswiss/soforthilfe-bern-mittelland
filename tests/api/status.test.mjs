@@ -1,4 +1,5 @@
-// Schnittstellentests: Status der Anfrage nach der Zusage, Abschluss mit Auftragswert und Statusverlauf. Die
+// Schnittstellentests: Status der Anfrage nach der Zusage, Abschluss mit Auftragswert und Vermittlungsgebühr und
+// Statusverlauf. Die
 // Anfragen liegen in 3087 Niedermuhlern, Kategorie Schlüsseldienst, die sonst kein Test mit Helfenden verwendet, die
 // kostenlose in 3116 Kirchdorf BE; die Profile ziehen am Ende weg und sind dann wieder in Prüfung.
 
@@ -141,13 +142,19 @@ test('Abbruch nach der Zusage: keine Kontaktdaten mehr, kein Unterwegs', { skip:
   assert.deepEqual(stufen((await verlauf(suchende.token, id)).inhalt).slice(-2), [[ANGENOMMEN, HELFENDE_SEITE], [ABGEBROCHEN, ANFRAGENDE]]);
 });
 
-test('Erledigt mit Auftragswert: Abschluss, danach kein weiterer Wechsel', { skip: OHNE_TESTPASSWORT }, async (t) => {
+test('Erledigt mit Auftragswert und Vermittlungsgebühr: Abschluss, danach kein weiterer Wechsel', { skip: OHNE_TESTPASSWORT }, async (t) => {
   const [helfer, andere] = await helfende(t, 2);
   const { suchende, id, von } = await zugesagt(helfer);
   assert.equal((await erledigt(helfer.token, id, 100)).status, 404, 'vor der Zusage kein Einsatz');
   assert.equal((await aufruf('POST', `/api/vorschlaege/${von(helfer).id}/annehmen`, { token: helfer.token })).status, 200);
   assert.equal((await unterwegs(helfer.token, id)).status, 204);
   const vorher = (await aufruf('GET', '/api/helferprofil', { token: helfer.token })).inhalt.anzahlEinsaetze;
+  const einsatzVon = async (konto) => (await aufruf('GET', '/api/einsaetze', { token: konto.token })).inhalt.find((e) => e.anfrageId === id);
+
+  // Vor dem Abschluss: Satz der Vermittlungsgebühr für die Vorschau, noch keine Gebühr
+  const offen = await einsatzVon(helfer);
+  assert.equal(offen.gebuehrensatz, 10);
+  assert.equal(offen.vermittlungsgebuehr, null);
 
   // Auftragswert ist bei kostenpflichtigen Kategorien Pflicht, zwischen 0 und 100 000 Franken
   const ohne = await erledigt(helfer.token, id, null);
@@ -167,9 +174,13 @@ test('Erledigt mit Auftragswert: Abschluss, danach kein weiterer Wechsel', { ski
   assert.equal(anfrage.status, ERLEDIGT);
   assert.equal(anfrage.auftragswert, 180.56);
   assert.ok(Date.parse(anfrage.erledigtAm) >= Date.parse(anfrage.angenommenAm));
-  const einsatz = (await aufruf('GET', '/api/einsaetze', { token: helfer.token })).inhalt.find((e) => e.anfrageId === id);
+  assert.ok(!('vermittlungsgebuehr' in anfrage), 'die Gebühr betrifft nur die helfende Seite');
+  const einsatz = await einsatzVon(helfer);
   assert.equal(einsatz.status, ERLEDIGT);
   assert.equal(einsatz.auftragswert, 180.56);
+  // 10 Prozent von CHF 180.56, kaufmännisch auf Rappen gerundet
+  assert.equal(einsatz.vermittlungsgebuehr, 18.06);
+  assert.equal(einsatz.gebuehrensatz, 10);
   assert.ok(einsatz.kontakt, 'Kontaktdaten bleiben nach dem Abschluss sichtbar');
   assert.equal((await aufruf('GET', '/api/helferprofil', { token: helfer.token })).inhalt.anzahlEinsaetze, vorher + 1);
   assert.deepEqual(stufen((await verlauf(suchende.token, id)).inhalt).at(-1), [ERLEDIGT, HELFENDE_SEITE]);
@@ -186,7 +197,7 @@ test('Erledigt mit Auftragswert: Abschluss, danach kein weiterer Wechsel', { ski
   const dora = await koordination();
   const eintrag = (await aufruf('GET', '/api/protokoll?aktion=Anfrage.Erledigt&anzahl=500', { token: dora })).inhalt
     .find((e) => e.objektId === id);
-  assert.equal(eintrag?.detail, 'Auftragswert CHF 180.56');
+  assert.equal(eintrag?.detail, 'Auftragswert CHF 180.56, Vermittlungsgebühr CHF 18.06 (10 %)');
 });
 
 test('Erledigt in einer kostenlosen Kategorie ohne Auftragswert', { skip: OHNE_TESTPASSWORT }, async (t) => {
@@ -216,6 +227,9 @@ test('Erledigt in einer kostenlosen Kategorie ohne Auftragswert', { skip: OHNE_T
   const anfrage = (await aufruf('GET', `/api/anfragen/${id}`, { token: suchende.token })).inhalt;
   assert.equal(anfrage.status, ERLEDIGT);
   assert.equal(anfrage.auftragswert, 0);
+  const einsatz = (await aufruf('GET', '/api/einsaetze', { token: helfer.token })).inhalt.find((e) => e.anfrageId === id);
+  assert.equal(einsatz.vermittlungsgebuehr, null, 'kostenlos: keine Gebühr');
+  assert.equal(einsatz.gebuehrensatz, null);
   const eintrag = (await aufruf('GET', '/api/protokoll?aktion=Anfrage.Erledigt&anzahl=500', { token: dora })).inhalt
     .find((e) => e.objektId === id);
   assert.equal(eintrag?.detail, 'kostenlose Kategorie');

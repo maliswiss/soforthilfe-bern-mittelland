@@ -4,7 +4,7 @@ using Soforthilfe.Dienste.Anfragestatus;
 namespace Soforthilfe.Tests;
 
 /// <summary>
-/// Abschluss «Erledigt»: wann er möglich ist und wie der Auftragswert geprüft wird.
+/// Abschluss «Erledigt»: wann er möglich ist, wie der Auftragswert geprüft und die Vermittlungsgebühr berechnet wird.
 /// </summary>
 public sealed class AbschlussregelnTests
 {
@@ -51,4 +51,31 @@ public sealed class AbschlussregelnTests
     [Fact]
     public void Kostenlos_mit_Auftragswert_ist_ein_Fehler() =>
         Assert.Equal(StatusFehler.KeinAuftragswertBeiKostenlos, Abschlussregeln.AuftragswertPruefen(false, 50m).Fehler);
+
+    [Theory]
+    [InlineData("180.56", "10", "18.06")]
+    [InlineData("180.50", "10", "18.05")]
+    [InlineData("0.05", "10", "0.01")]
+    [InlineData("0.04", "10", "0.00")]
+    [InlineData("0", "10", "0")]
+    [InlineData("100000", "10", "10000")]
+    [InlineData("215.50", "7.5", "16.16")]
+    [InlineData("215.50", "0", "0")]
+    public void Vermittlungsgebuehr_kaufmaennisch_auf_Rappen_gerundet(string auftragswert, string satz, string gebuehr)
+    {
+        var kultur = System.Globalization.CultureInfo.InvariantCulture;
+        Assert.Equal(decimal.Parse(gebuehr, kultur),
+            Abschlussregeln.GebuehrBerechnen(decimal.Parse(auftragswert, kultur), decimal.Parse(satz, kultur)));
+    }
+
+    [Fact]
+    public void Ohne_Eintrag_gilt_ein_Satz_von_zehn_Prozent() =>
+        Assert.Equal(10m, AbrechnungEinstellungen.Standard.Geprueft().GebuehrensatzProzent);
+
+    [Theory]
+    [InlineData("-0.01")]
+    [InlineData("100.01")]
+    public void Ungueltiger_Satz_verhindert_den_Start(string satz) =>
+        Assert.Throws<InvalidOperationException>(() =>
+            new AbrechnungEinstellungen(decimal.Parse(satz, System.Globalization.CultureInfo.InvariantCulture)).Geprueft());
 }

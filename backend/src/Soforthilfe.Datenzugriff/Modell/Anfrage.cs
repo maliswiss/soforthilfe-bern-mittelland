@@ -66,4 +66,10 @@ public sealed class Anfrage
     public DateTimeOffset? ErledigtAm { get; set; }
 
     public decimal? Auftragswert { get; set; }
+
+    // Vermittlungsgebühr in Franken und Satz in Prozent, beim Abschluss aus dem Auftragswert berechnet und mit dem
+    // damals gültigen Satz gespeichert. Leer bei kostenlosen Kategorien: Dort fällt keine Gebühr an.
+    public decimal? Vermittlungsgebuehr { get; set; }
+
+    public decimal? Gebuehrensatz { get; set; }
 }

@@ -78,7 +78,10 @@ public static class DiensteErweiterungen
         // Vermittlung: Anfrage an Helfende, Zusage und Absage; die erste Zusage gilt.
         dienste.AddScoped<IVermittlungDienst, VermittlungDienst>();
 
-        // Status nach der Zusage («unterwegs», Abbruch) und Verlauf der Anfrage.
+        // Status nach der Zusage («unterwegs», «erledigt», Abbruch) und Verlauf der Anfrage. Der Satz der
+        // Vermittlungsgebühr kommt aus «Abrechnung:GebuehrensatzProzent»; ein ungültiger Satz verhindert den Start.
+        dienste.AddSingleton(new AbrechnungEinstellungen(
+            konfiguration.GetValue("Abrechnung:GebuehrensatzProzent", AbrechnungEinstellungen.Standard.GebuehrensatzProzent)).Geprueft());
         dienste.AddScoped<IStatusDienst, StatusDienst>();
 
         // Chat je Anfrage zwischen den beiden Beteiligten.

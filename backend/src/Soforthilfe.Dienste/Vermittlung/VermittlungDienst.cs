@@ -17,7 +17,8 @@ public sealed class VermittlungDienst(
     SoforthilfeDbContext datenbank,
     IMatchingDienst matching,
     IProtokollDienst protokoll,
-    IHinweisDienst hinweise) : IVermittlungDienst
+    IHinweisDienst hinweise,
+    AbrechnungEinstellungen abrechnung) : IVermittlungDienst
 {
     public async Task<VermittlungFehler?> AnfragenAsync(Guid anfrageId, Guid vorschlagId, Guid kontoId, CancellationToken abbruch)
     {
@@ -337,7 +338,7 @@ public sealed class VermittlungDienst(
             .Include(a => a.Konto)
             .Where(a => a.AngenommenVonHelferprofilId == profilId);
 
-    private static EinsatzInfo Einsatz(Anfrage anfrage)
+    private EinsatzInfo Einsatz(Anfrage anfrage)
     {
         // Die Kontaktdaten der anfragenden Person gelten nur, solange der Einsatz nicht abgebrochen ist.
         var kontakt = Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, Vorschlagsstatus.Angenommen) && anfrage.Konto is { } konto
@@ -358,6 +359,22 @@ public sealed class VermittlungDienst(
             anfrage.AngenommenAm,
             kontakt,
             anfrage.ErledigtAm,
-            anfrage.Auftragswert);
+            anfrage.Auftragswert,
+            anfrage.Vermittlungsgebuehr,
+            Gebuehrensatz(anfrage));
+    }
+
+    // Nach dem Abschluss der gespeicherte Satz; solange «Erledigt» möglich ist, der heute gültige für die Vorschau.
+    // Kostenlose Kategorien und abgebrochene Einsätze haben keinen Satz.
+    private decimal? Gebuehrensatz(Anfrage anfrage)
+    {
+        if (anfrage.ErledigtAm is not null)
+        {
+            return anfrage.Gebuehrensatz;
+        }
+
+        return anfrage.Kategorie?.Kostenpflichtig == true && Abschlussregeln.KannErledigen(anfrage.Status)
+            ? abrechnung.GebuehrensatzProzent
+            : null;
     }
 }

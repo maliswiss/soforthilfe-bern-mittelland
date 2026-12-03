@@ -5,7 +5,7 @@ namespace Soforthilfe.Dienste.Anfragestatus;
 /// <summary>
 /// Regeln für den Abschluss «Erledigt», ohne Datenbank und darum direkt prüfbar. Den Auftragswert meldet die
 /// zusagende Person; bei kostenpflichtigen Kategorien ist er Pflicht (0, wenn nichts verrechnet wurde), bei
-/// kostenlosen Kategorien gibt es keinen.
+/// kostenlosen Kategorien gibt es keinen. Aus dem Auftragswert entsteht die Vermittlungsgebühr.
 /// </summary>
 public static class Abschlussregeln
 {
@@ -36,4 +36,11 @@ public static class Abschlussregeln
             ? (null, StatusFehler.AuftragswertBereich)
             : (gerundet, null);
     }
+
+    /// <summary>
+    /// Vermittlungsgebühr in Franken: Satz in Prozent vom Auftragswert, kaufmännisch auf Rappen gerundet
+    /// (CHF 180.56 bei 10 % ergibt CHF 18.06).
+    /// </summary>
+    public static decimal GebuehrBerechnen(decimal auftragswert, decimal satzProzent) =>
+        Math.Round(auftragswert * satzProzent / 100m, 2, MidpointRounding.AwayFromZero);
 }

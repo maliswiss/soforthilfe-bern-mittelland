@@ -82,6 +82,10 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<decimal?>("Gebuehrensatz")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
                     b.Property<Guid?>("KategorieId")
                         .HasColumnType("uuid");
 
@@ -113,6 +117,10 @@ namespace Soforthilfe.Datenzugriff.Migrations
 
                     b.Property<int?>("SuchradiusKm")
                         .HasColumnType("integer");
+
+                    b.Property<decimal?>("Vermittlungsgebuehr")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
 
                     b.Property<string>("Zeitfenster")
                         .HasMaxLength(120)

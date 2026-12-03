@@ -159,6 +159,10 @@ public sealed class SoforthilfeDbContext : DbContext
             // Auftragswert in Franken mit Rappen, höchstens 100 000
             anfrage.Property(a => a.Auftragswert).HasPrecision(10, 2);
 
+            // Vermittlungsgebühr in Franken mit Rappen und Satz in Prozent mit zwei Nachkommastellen
+            anfrage.Property(a => a.Vermittlungsgebuehr).HasPrecision(10, 2);
+            anfrage.Property(a => a.Gebuehrensatz).HasPrecision(5, 2);
+
             // Abfragen laufen immer je Region; der Index unterstützt die Mandantentrennung.
             anfrage.HasIndex(a => a.RegionId);
 

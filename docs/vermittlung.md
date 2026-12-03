@@ -141,6 +141,25 @@ Verlauf einer Anfrage:
   { "status": 3, "zeitpunkt": "…", "ausloeser": 2 }, { "status": 4, "zeitpunkt": "…", "ausloeser": 2 } ]
 ```
 
+## Abschluss und Vermittlungsgebühr
+
+Mit «erledigt» berechnet die Schnittstelle aus dem gemeldeten Auftragswert die Vermittlungsgebühr (Erlösmodell: Provision je bezahltem Einsatz). Die Gebühr betrifft nur die helfende Seite; die anfragende Person sieht den Auftragswert, nicht die Gebühr. Die Zahlungsabwicklung gehört nicht zur Plattform.
+
+| Nr. | Regel | Umsetzung |
+|---|---|---|
+| 1 | Satz einstellbar | `Abrechnung:GebuehrensatzProzent`, ohne Eintrag 10 Prozent; über die Umgebung zum Beispiel `Abrechnung__GebuehrensatzProzent=10`; ein Satz unter 0 oder über 100 verhindert den Start |
+| 2 | Nur kostenpflichtige Kategorien | kostenlose Kategorien ohne Gebühr und ohne Satz; ein Auftragswert von 0 ergibt eine Gebühr von 0 |
+| 3 | Kaufmännisch auf Rappen gerundet | Satz mal Auftragswert: CHF 180.56 bei 10 Prozent ergibt CHF 18.06 |
+| 4 | Satz zum Zeitpunkt des Abschlusses | Gebühr und Satz werden mit dem Abschluss gespeichert; ein später geänderter Satz gilt nur für neue Abschlüsse |
+| 5 | Vorschau vor dem Abschluss | solange «erledigt» möglich ist, meldet der Einsatz bei kostenpflichtigen Kategorien den heute gültigen Satz |
+
+Einsatz nach dem Abschluss (Auszug aus `GET /api/einsaetze`):
+
+```
+{ "anfrageId": "…", "status": 5, "bezahlpflichtig": true, "erledigtAm": "…", "auftragswert": 180.56,
+  "vermittlungsgebuehr": 18.06, "gebuehrensatz": 10 }
+```
+
 ## Endpunkte
 
 | Methode | Pfad | Zugriff | Zweck |
@@ -151,9 +170,9 @@ Verlauf einer Anfrage:
 | GET | `/api/vorschlaege/offen` | Helfende | Anfragen, zu denen die Person angefragt ist und noch nicht geantwortet hat, dringende zuerst |
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; liefert den Einsatz mit den Kontaktdaten der anfragenden Person |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen; Antwort `204` |
-| GET | `/api/einsaetze` | Helfende | Anfragen, denen die Person zugesagt hat, mit den Kontaktdaten der anfragenden Person |
+| GET | `/api/einsaetze` | Helfende | Anfragen, denen die Person zugesagt hat, mit den Kontaktdaten der anfragenden Person, nach dem Abschluss mit Auftragswert und Vermittlungsgebühr |
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden; Antwort `204` |
-| POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | abschliessen mit `{ "auftragswert": 180.00 }`, bei kostenlosen Kategorien ohne Wert; Antwort `204` |
+| POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | abschliessen mit `{ "auftragswert": 180.00 }`, bei kostenlosen Kategorien ohne Wert; berechnet die Vermittlungsgebühr; Antwort `204` |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene Anfrage) | Anfrage abbrechen; Antwort `204` |
 | GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene Anfrage), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf, älteste Einträge zuerst |
 
@@ -205,7 +224,7 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | `Anfrage.Erinnerung` | «Antwortfrist ohne Zusage abgelaufen» |
 | `Anfrage.AnKoordination` | «Doppelte Antwortfrist ohne Zusage abgelaufen» |
 | `Anfrage.Unterwegs` | ohne Detail |
-| `Anfrage.Erledigt` | «Auftragswert CHF 180.00» oder «kostenlose Kategorie» |
+| `Anfrage.Erledigt` | «Auftragswert CHF 180.56, Vermittlungsgebühr CHF 18.06 (10 %)» oder «kostenlose Kategorie»; Beträge immer mit Punkt, unabhängig von der Sprache des Servers |
 | `Anfrage.Abgebrochen` | «vor der Zusage» oder «nach der Zusage» |
 
 ## Tests
@@ -215,12 +234,12 @@ Nach der Zusage ergänzt die Schnittstelle den Vorschlag für die anfragende Per
 | Einheitentests | [`VermittlungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/VermittlungsregelnTests.cs) | offene Anfrage, wer angefragt werden und wer antworten kann, Freigabe der Kontaktdaten |
 | Einheitentests | [`SucheErweiternTests.cs`](../backend/tests/Soforthilfe.Tests/SucheErweiternTests.cs) | doppelter Radius bis 50 km, Radius einer Anfrage, automatische Erweiterung nach Absage aller Angefragten |
 | Einheitentests | [`EskalationTests.cs`](../backend/tests/Soforthilfe.Tests/EskalationTests.cs) | Antwortfrist nach Dringlichkeit, Erinnerung, Koordination, jede Stufe einmal, ungültige Fristen |
-| Einheitentests | [`AbschlussregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AbschlussregelnTests.cs) | «erledigt» nach der Zusage, Auftragswert gerundet, Pflicht, Bereich, kostenlose Kategorien |
+| Einheitentests | [`AbschlussregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AbschlussregelnTests.cs) | «erledigt» nach der Zusage, Auftragswert gerundet, Pflicht, Bereich, kostenlose Kategorien; Vermittlungsgebühr gerundet, Satz von 10 Prozent ohne Eintrag, ungültiger Satz |
 | Einheitentests | [`StatusregelnTests.cs`](../backend/tests/Soforthilfe.Tests/StatusregelnTests.cs) | «unterwegs» nur nach der Zusage, Abbruch bis zum Abschluss, Verlauf ohne doppelte Einträge |
 | Einheitentests | [`HinweisTests.cs`](../backend/tests/Soforthilfe.Tests/HinweisTests.cs) | feste, eindeutige Arten der Hinweise, keine Personendaten im Hinweis |
 | Schnittstellentests | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs) | Zugriff, Anfragen, Zusage mit Kontaktdaten beider Seiten, Absage, gleichzeitige Zusagen, fremde Anfragen |
 | Schnittstellentests | [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) | Suche erweitern bis 50 km mit Einsatzradius, alle gleichzeitig anfragen, automatische Erweiterung |
 | Schnittstellentests | [`eskalation.test.mjs`](../tests/api/eskalation.test.mjs) | Erinnerung und Koordination nach kurzer Frist, je einmal protokolliert; keine Eskalation nach einer Zusage und ohne angefragte Person; nur mit `ANTWORTFRIST_SEKUNDEN`, sonst übersprungen |
 | Schnittstellentests | [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) | Verbindung nur mit gültigem Cookie und nur über WebSocket, Merkmale des Cookies, kein Token in der Adresse; Hinweise zu Anfrage, Absage und Zusage nur an die Beteiligten; Erinnerung und Koordination nach kurzer Frist; Hinweise zu Unterwegs, Erledigt und Abbruch |
-| Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage; «erledigt» mit Auftragswert, danach kein weiterer Wechsel; kostenlose Kategorie ohne Auftragswert |
+| Schnittstellentests | [`status.test.mjs`](../tests/api/status.test.mjs) | Zugriff; Verlauf von offen bis unterwegs; «unterwegs» nur durch die zusagende Person; Abbruch vor und nach der Zusage; «erledigt» mit Auftragswert und Vermittlungsgebühr, Satz für die Vorschau, Gebühr nur für die helfende Seite, danach kein weiterer Wechsel; kostenlose Kategorie ohne Auftragswert und ohne Gebühr |
 | Oberflächentests | [`vermittlung.spec.mjs`](../tests/oberflaeche/vermittlung.spec.mjs) | Betrieb anfragen, Anfrage und Hinweis bei der helfenden Person ohne Neuladen, Zusage, Hinweis und Kontaktdaten mit gegliederter Telefonnummer bei der anfragenden Person ohne Neuladen; Echtzeit ohne Token in der Adresse; «Ich bin unterwegs» mit Hinweis, neuem Stand und Eintrag im Verlauf |

@@ -30,7 +30,7 @@ public static class ProtokollAktionen
     public const string AnfrageUnterwegs = "Anfrage.Unterwegs";
     public const string AnfrageAbgebrochen = "Anfrage.Abgebrochen";
 
-    // Abschluss durch die zusagende Person, mit dem gemeldeten Auftragswert.
+    // Abschluss durch die zusagende Person, mit dem gemeldeten Auftragswert und der Vermittlungsgebühr.
     public const string AnfrageErledigt = "Anfrage.Erledigt";
 
     public const string ObjektVerstaendnis = "Verstaendnis";
