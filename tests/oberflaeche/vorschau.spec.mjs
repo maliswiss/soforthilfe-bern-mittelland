@@ -59,3 +59,29 @@ test('Nach der Anmeldung erscheinen die Namen, die Telefonnummer erst nach der Z
   await expect(page.getByRole('heading', { name: 'Wo und wann?' })).toBeVisible();
   await expect(page.getByLabel('Postleitzahl')).toHaveValue('3011');
 });
+
+test('Ohne Anmeldung und ohne sichere Kategorie: Kategorie in der Vorschau wählen, danach verdeckte Vorschläge', { tag: '@testdaten' }, async ({ page }) => {
+  test.skip(OHNE_TESTPASSWORT, 'Verifizierte Helfende kommen mit den Testdaten');
+  const fehler = konsoleBeobachten(page);
+
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Frei beschreiben' }).click();
+  await page.getByLabel('Beschreiben Sie Ihr Anliegen in eigenen Worten').fill('Ich brauche jemanden mit einem Bus für einen Tisch');
+  await page.getByRole('button', { name: 'Hilfe finden' }).click();
+
+  // Statt zur Anmeldung in die Vorschau, mit den ähnlichsten Kategorien zur Auswahl
+  await expect(page).toHaveURL(/\/vorschau$/);
+  const wahl = page.locator('[data-test=kategorie-waehlen]');
+  await expect(wahl).toContainText('Bitte wählen Sie die passende Kategorie.');
+  await expect(wahl).toContainText('«Ich brauche jemanden mit einem Bus für einen Tisch»');
+  await expect(wahl.locator('optgroup[label="Am ähnlichsten"] option')).toHaveCount(3);
+  await wahl.getByLabel('Kategorie', { exact: true }).selectOption({ label: 'Sanitär, Heizung, Elektro' });
+
+  await expect(page.getByText('Anliegen: Sanitär, Heizung, Elektro')).toBeVisible();
+  await page.getByLabel('Postleitzahl').fill('3011');
+  await page.getByRole('button', { name: 'Helfende in der Nähe suchen' }).click();
+  const treffer = page.locator('[data-test=vorschau-treffer]');
+  await expect(treffer.first()).toContainText('Name nach der Registrierung sichtbar');
+  await expect(page.getByText('Bruno Muster')).toHaveCount(0);
+  await erwarteKeineFehler(fehler);
+});

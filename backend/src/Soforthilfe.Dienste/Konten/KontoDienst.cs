@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Protokoll;
 using Soforthilfe.Dienste.Regionen;
 
 namespace Soforthilfe.Dienste.Konten;
@@ -13,7 +14,8 @@ public sealed class KontoDienst(
     SoforthilfeDbContext datenbank,
     IMandantenKontext mandant,
     IRegionDienst regionen,
-    PasswortDienst passwortDienst) : IKontoDienst
+    PasswortDienst passwortDienst,
+    IProtokollDienst protokoll) : IKontoDienst
 {
     public async Task<KontoErgebnis> RegistrierenAsync(RegistrierungsDaten daten, CancellationToken abbruch)
     {
@@ -135,11 +137,16 @@ public sealed class KontoDienst(
         return liste.Select(k => Info(k, mitProfil.Contains(k.Id))).ToList();
     }
 
-    public async Task<RollenErgebnis> RolleSetzenAsync(Guid id, string rolle, CancellationToken abbruch)
+    public async Task<RollenErgebnis> RolleSetzenAsync(Guid id, string rolle, Guid ausfuehrend, CancellationToken abbruch)
     {
         if (!Rollen.Vergebbar.Contains(rolle))
         {
             return RollenErgebnis.NichtErlaubt;
+        }
+
+        if (id == ausfuehrend)
+        {
+            return RollenErgebnis.EigenesKonto;
         }
 
         // Mit Regionsfilter: Konten einer fremden Region gelten als nicht vorhanden.
@@ -155,8 +162,17 @@ public sealed class KontoDienst(
             return RollenErgebnis.NichtErlaubt;
         }
 
+        var bisher = konto.Rolle;
         konto.Rolle = Enum.Parse<Rolle>(rolle);
         await datenbank.SaveChangesAsync(abbruch);
+
+        // Im Protokoll stehen Kennung des Kontos und die Rollen, keine Namen und keine Adressen.
+        if (bisher != konto.Rolle)
+        {
+            await protokoll.SchreibenAsync(ProtokollAktionen.KontoRolleGeaendert, ProtokollAktionen.ObjektKonto,
+                id.ToString(), $"{bisher} zu {konto.Rolle}", abbruch);
+        }
+
         return RollenErgebnis.Gesetzt;
     }
 

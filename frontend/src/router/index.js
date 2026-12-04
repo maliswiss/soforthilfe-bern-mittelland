@@ -57,7 +57,24 @@ const routen = [
     component: () => import('../views/SprachenView.vue'),
     meta: { anmeldung: true, rolle: 'Plattformbetrieb' }
   },
+  {
+    path: '/konten',
+    name: 'konten',
+    component: () => import('../views/KontenView.vue'),
+    // Mandantenadministration: Konten der eigenen Region; Plattformbetrieb: alle Regionen
+    meta: { anmeldung: true, rolle: ['Mandantenadministration', 'Plattformbetrieb'] }
+  },
+  {
+    path: '/regionen',
+    name: 'regionen',
+    component: () => import('../views/RegionenView.vue'),
+    meta: { anmeldung: true, rolle: 'Plattformbetrieb' }
+  },
   { path: '/so-funktioniert-es', name: 'ablauf', component: () => import('../views/AblaufView.vue') },
+  // Rechtliches, ohne Anmeldung
+  { path: '/impressum', name: 'impressum', component: () => import('../views/ImpressumView.vue') },
+  { path: '/nutzungsbedingungen', name: 'nutzungsbedingungen', component: () => import('../views/NutzungsbedingungenView.vue') },
+  { path: '/datenschutz', name: 'datenschutz', component: () => import('../views/DatenschutzView.vue') },
   { path: '/notfall', name: 'notfall', component: () => import('../views/NotfallView.vue') },
   // Unbekannte Pfade führen zur Startseite
   { path: '/:pfad(.*)*', redirect: { name: 'startseite' } }
@@ -66,7 +83,8 @@ const routen = [
 const router = createRouter({
   history: createWebHistory(),
   routes: routen,
-  scrollBehavior: () => ({ top: 0 })
+  // Sprungmarken wie «#quellen» führen zum Abschnitt, sonst an den Anfang
+  scrollBehavior: (ziel) => (ziel.hash ? { el: ziel.hash } : { top: 0 })
 });
 
 // Geschützte Seiten: ohne Anmeldung zur Anmeldung, danach zurück zum gewünschten Ziel.

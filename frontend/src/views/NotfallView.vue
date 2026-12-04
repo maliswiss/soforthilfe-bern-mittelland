@@ -5,13 +5,14 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAnfrageEntwurf } from '../stores/anfrage';
+import { notfallGrund } from '../api/servertexte';
 
 const { t } = useI18n();
 const entwurf = useAnfrageEntwurf();
 
 // Erkanntes Wort aus der Prüfung, zum Beispiel «Erkanntes Schlüsselwort: bewusstlos».
 // Es steht bewusst nicht in der Adresse, damit es weder im Verlauf noch in Protokollen landet.
-const grund = computed(() => entwurf.notfallGrund ?? '');
+const grund = computed(() => notfallGrund(entwurf.notfallGrund));
 </script>
 
 <template>

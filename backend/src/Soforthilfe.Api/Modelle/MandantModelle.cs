@@ -29,3 +29,8 @@ public sealed record NeuerMandant(
         }
     }
 }
+
+/// <summary>
+/// Region ein- oder ausschalten.
+/// </summary>
+public sealed record RegionAktivAnfrage(bool Aktiv);

@@ -1,4 +1,5 @@
 import { aktuelleSprache, t } from '../i18n';
+import { fehlerText } from './servertexte';
 
 const basis = '/api';
 
@@ -32,9 +33,10 @@ async function auswerten(antwort, mitToken = false) {
     inhalt = null;
   }
 
-  // Die Schnittstelle liefert im Feld «fehler» einen Text für die Oberfläche, in «feld» das betroffene Feld
+  // Die Schnittstelle liefert im Feld «fehler» einen deutschen Text, in «code» seine Kennung für die Übersetzung und in
+  // «feld» das betroffene Feld
   if (!antwort.ok) {
-    const fehler = new Error(inhalt?.fehler ?? t('allgemein.fehlerAnfrage'));
+    const fehler = new Error(fehlerText(inhalt, t('allgemein.fehlerAnfrage')));
     fehler.status = antwort.status;
     fehler.feld = inhalt?.feld ?? null;
     fehler.daten = inhalt;

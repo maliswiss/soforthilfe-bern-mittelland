@@ -57,9 +57,10 @@ public sealed record BenutzerAntwort(
 /// <summary>
 /// Eintrag der Kontenliste für Koordination und Verwaltung, ohne Telefonnummer.
 /// </summary>
-public sealed record KontoUebersicht(Guid Id, string EMail, string Anzeigename, string Rolle, string? Region)
+public sealed record KontoUebersicht(Guid Id, string EMail, string Anzeigename, string Rolle, string? Region, string? RegionName)
 {
-    public static KontoUebersicht Aus(KontoInfo konto) => new(konto.Id, konto.EMail, konto.Anzeigename, konto.Rolle, konto.Region);
+    public static KontoUebersicht Aus(KontoInfo konto) =>
+        new(konto.Id, konto.EMail, konto.Anzeigename, konto.Rolle, konto.Region, konto.RegionName);
 }
 
 /// <summary>

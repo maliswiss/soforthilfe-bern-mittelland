@@ -9,6 +9,7 @@ import HinweisFeld from '../components/HinweisFeld.vue';
 import OrtEingabe from '../components/OrtEingabe.vue';
 import PreisHinweis from '../components/PreisHinweis.vue';
 import { kategorieName } from '../api/datentexte';
+import { einordnungBegruendung } from '../api/servertexte';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -124,7 +125,7 @@ async function absenden() {
     <div v-if="!entwurf.kategorieId && einordnung" data-test="einordnung">
       <p v-if="einordnung.kategorieId" class="text-sm">
         <span class="font-medium">{{ t('erfassen.kategorieErkannt', { kategorie: kategorieName(einordnung.code, einordnung.kategorie) }) }}</span>
-        <span class="block text-grau">{{ einordnung.begruendung }}</span>
+        <span class="block text-grau">{{ einordnungBegruendung(einordnung, kategorieName(einordnung.code, einordnung.kategorie)) }}</span>
       </p>
       <p v-else class="text-sm font-medium">{{ t('erfassen.kategorieUnsicher') }}</p>
 

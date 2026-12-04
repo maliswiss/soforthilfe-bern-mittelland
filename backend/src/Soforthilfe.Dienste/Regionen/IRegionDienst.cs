@@ -18,4 +18,11 @@ public interface IRegionDienst
 
     // Legt eine Region mit ihren Gemeinden (BFS-Nummern) an. Kennung und Gemeinden dürfen noch nicht vergeben sein.
     Task<RegionErgebnis> AnlegenAsync(string kennung, string name, IReadOnlyCollection<int> gemeinden, CancellationToken abbruch);
+
+    // Nur für den Plattformbetrieb: alle Regionen, auch ausgeschaltete, mit Anzahl Gemeinden, Konten, Profile und Anfragen.
+    Task<IReadOnlyList<RegionVerwaltungInfo>> VerwaltungAsync(CancellationToken abbruch);
+
+    // Schaltet eine Region ein oder aus. Ausgeschaltet nimmt sie keine Registrierungen und Anmeldungen mehr an; ihre
+    // Daten bleiben erhalten. Die letzte aktive Region lässt sich nicht ausschalten.
+    Task<RegionAktivFehler?> AktivSetzenAsync(string kennung, bool aktiv, CancellationToken abbruch);
 }

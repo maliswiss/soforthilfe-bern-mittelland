@@ -5,7 +5,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { senden } from '../api/klient';
+import { holen, senden } from '../api/klient';
 import { useKonto } from '../stores/konto';
 import { useAnfrageEntwurf } from '../stores/anfrage';
 import HinweisFeld from '../components/HinweisFeld.vue';
@@ -13,6 +13,7 @@ import OrtEingabe from '../components/OrtEingabe.vue';
 import PreisAngaben from '../components/PreisAngaben.vue';
 import { kategorieName } from '../api/datentexte';
 import { zahl2 } from '../api/betrag';
+import { vorschlagBegruendung } from '../api/servertexte';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -34,15 +35,43 @@ const ergebnisTitel = computed(() => {
   return ergebnis.value?.ort ? `${name} ${t('vorschau.inDerNaehe', { ort: ergebnis.value.ort })}` : name;
 });
 
+// Beim Freitext ohne sichere Kategorie wählt die Person sie hier aus den ähnlichsten oder aus allen
+const kategorien = ref([]);
+const alternativen = computed(() => entwurf.einordnung?.alternativen ?? []);
+const auswahl = ref('');
+
+function kategorieUebernehmen() {
+  const gewaehlt = kategorien.value.find((k) => k.id === auswahl.value);
+  if (gewaehlt) {
+    entwurf.einordnung = {
+      ...entwurf.einordnung,
+      kategorieId: gewaehlt.id,
+      kategorie: gewaehlt.bezeichnung,
+      code: gewaehlt.code,
+      bezahlpflichtig: gewaehlt.bezahlpflichtig,
+      weg: 0
+    };
+  }
+}
+
 const plz = ref(entwurf.plz);
 const ort = ref(entwurf.ort);
 const ergebnis = ref(null);
 const laeuft = ref(false);
 const fehler = ref('');
 
-onMounted(() => {
-  if (!kategorie.value) {
+onMounted(async () => {
+  if (!kategorie.value && !entwurf.einordnung) {
     router.replace({ name: 'startseite' });
+    return;
+  }
+
+  if (!kategorie.value) {
+    try {
+      kategorien.value = await holen('/kategorien');
+    } catch (problem) {
+      fehler.value = problem.message;
+    }
     return;
   }
 
@@ -88,6 +117,21 @@ async function suchen() {
 <template>
   <h1 class="text-3xl">{{ t('vorschau.titel') }}</h1>
   <p class="mt-2 max-w-lesen text-grau">{{ t('vorschau.einleitung') }}</p>
+
+  <div v-if="!kategorie && entwurf.einordnung" class="karte mt-6 max-w-2xl" data-test="kategorie-waehlen">
+    <p class="font-medium">{{ t('erfassen.kategorieUnsicher') }}</p>
+    <p class="mt-1 text-sm text-grau">«{{ entwurf.freitext }}»</p>
+    <label for="vorschau-kategorie" class="etikett mt-3">{{ t('erfassen.kategorie') }}</label>
+    <select id="vorschau-kategorie" v-model="auswahl" class="feld" @change="kategorieUebernehmen">
+      <option value="" disabled>{{ t('vorschau.kategorieWaehlen') }}</option>
+      <optgroup v-if="alternativen.length" :label="t('erfassen.kategorieVorschlaege')">
+        <option v-for="a in alternativen" :key="`v-${a.kategorieId}`" :value="a.kategorieId">{{ kategorieName(a.code, a.kategorie) }}</option>
+      </optgroup>
+      <optgroup :label="t('erfassen.kategorieAlle')">
+        <option v-for="k in kategorien" :key="k.id" :value="k.id">{{ kategorieName(k.code, k.bezeichnung) }}</option>
+      </optgroup>
+    </select>
+  </div>
 
   <form v-if="kategorie" class="karte mt-6 max-w-2xl space-y-4" novalidate @submit.prevent="suchen">
     <p class="border-l-4 border-tanne bg-tanne-blass px-4 py-3 text-sm">
@@ -137,7 +181,7 @@ async function suchen() {
             </span>
           </div>
 
-          <p class="mt-2 text-grau">{{ eintrag.begruendung }}</p>
+          <p class="mt-2 text-grau">{{ vorschlagBegruendung(eintrag, kategorieName(ergebnis.code, ergebnis.kategorie)) }}</p>
 
           <PreisAngaben v-if="ergebnis.bezahlpflichtig" :preis="eintrag.preis" class="mt-3" />
 
@@ -170,7 +214,7 @@ async function suchen() {
             {{ t('kopf.anmelden') }}
           </RouterLink>
         </template>
-        <RouterLink v-else :to="{ name: 'anfrage-erfassen' }" class="knopf">{{ t('vorschau.anfrageErfassen') }}</RouterLink>
+        <RouterLink v-else-if="konto.istHilfesuchende" :to="{ name: 'anfrage-erfassen' }" class="knopf">{{ t('vorschau.anfrageErfassen') }}</RouterLink>
       </div>
     </div>
   </section>

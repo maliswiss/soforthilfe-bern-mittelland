@@ -1,26 +1,48 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Soforthilfe.Api.Fehlerbehandlung;
 
 /// <summary>
-/// Einheitliche Fehlerantworten: ein Problem-Dokument mit «fehler» (Text für die Oberfläche)
-/// und, wo sinnvoll, «feld» (das betroffene Eingabefeld).
+/// Einheitliche Fehlerantworten: ein Problem-Dokument mit «fehler» (deutscher Text), «code» (feste Kennung, mit der die
+/// Oberfläche den Text in der gewählten Sprache zeigt), wo nötig «werte» (Platzhalter im Text) und, wo sinnvoll,
+/// «feld» (das betroffene Eingabefeld).
 /// </summary>
-public static class FehlerAntwort
+public static partial class FehlerAntwort
 {
     public const string Pruefen = "Bitte prüfen Sie die Eingaben.";
 
-    public static ObjectResult Fehler(this ControllerBase controller, int status, string titel, string text, string? feld = null)
+    public static ObjectResult Fehler(
+        this ControllerBase controller, int status, string titel, string text, string? feld = null, object? werte = null)
     {
         var problem = controller.ProblemDetailsFactory.CreateProblemDetails(controller.HttpContext, status, titel, detail: text);
+        problem.Extensions["code"] = Code(titel);
         if (feld is not null)
         {
             problem.Extensions["feld"] = feld;
         }
 
+        if (werte is not null)
+        {
+            problem.Extensions["werte"] = werte;
+        }
+
         return new ObjectResult(problem) { StatusCode = status, ContentTypes = { "application/problem+json" } };
     }
+
+    /// <summary>
+    /// Kennung aus dem Titel: Kleinbuchstaben, Umlaute umschrieben, sonst nur Ziffern und Bindestriche, zum Beispiel
+    /// «Kostenpflichtige Telefonnummer» zu «kostenpflichtige-telefonnummer».
+    /// </summary>
+    public static string Code(string titel)
+    {
+        var klein = titel.ToLowerInvariant().Replace("ä", "ae").Replace("ö", "oe").Replace("ü", "ue").Replace("ß", "ss");
+        return NichtErlaubt().Replace(klein, "-").Trim('-');
+    }
+
+    [GeneratedRegex("[^a-z0-9]+")]
+    private static partial Regex NichtErlaubt();
 
     // Ergänzt jedes Problem-Dokument um «fehler» und bei Eingabefehlern um «feld».
     public static void Ergaenzen(ProblemDetailsContext kontext)
@@ -31,12 +53,19 @@ public static class FehlerAntwort
         {
             problem.Extensions["feld"] = Feldname(pruefung.Errors.Keys.First());
             problem.Extensions["fehler"] = Pruefen;
+            problem.Extensions["code"] = "eingaben-pruefen";
             return;
         }
 
         if (!problem.Extensions.ContainsKey("fehler"))
         {
             problem.Extensions["fehler"] = problem.Detail ?? Standardtext(problem.Status);
+        }
+
+        // Ohne eigene Kennung gilt die des Status, zum Beispiel «status-404».
+        if (!problem.Extensions.ContainsKey("code"))
+        {
+            problem.Extensions["code"] = $"status-{problem.Status ?? 500}";
         }
     }
 

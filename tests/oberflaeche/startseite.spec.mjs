@@ -55,9 +55,42 @@ test('Postleitzahl ausserhalb der Regionen wird bei der Registrierung erklärt',
   await expect(page).toHaveURL(/\/registrierung/);
 });
 
-test('Fusszeile nennt die Quelle der Ortsdaten', async ({ page }) => {
+test('Fusszeile: Support mit Platzhaltern, Notfall-Support getrennt von 144, Rechtliches und Quellen im Impressum', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('contentinfo')).toContainText('Amtliches Ortschaftenverzeichnis © swisstopo');
+  const fuss = page.getByRole('contentinfo');
+  const support = fuss.locator('[data-test=support]');
+  await expect(support.getByRole('link', { name: 'support@soforthilfe.example' })).toHaveAttribute('href', 'mailto:support@soforthilfe.example');
+  await expect(support).toContainText('Störung der Plattform ausserhalb der Servicezeiten: 031 000 00 99');
+  await expect(support).toContainText('Kein Notruf: Bei einem medizinischen Notfall 144 anrufen.');
+  await expect(page.locator('section[aria-label="Vertrauen und Schutz"]')).toContainText('Keine versteckten Kosten');
+
+  // Die Quellen der Orte, Fotos und Ikonen stehen im Impressum
+  await fuss.getByRole('link', { name: 'Quellen und Lizenzen' }).click();
+  await expect(page).toHaveURL(/\/impressum#quellen$/);
+  const quellen = page.locator('[data-test=quellen]');
+  await expect(quellen).toContainText('Amtliches Ortschaftenverzeichnis © swisstopo');
+  await expect(quellen).toContainText('Unsplash');
+  await expect(quellen).toContainText('3dicons (CC0)');
+  await expect(quellen).toContainText('Lucide (ISC-Lizenz)');
+  await expect(page.locator('[data-test=platzhalter]')).toContainText('Platzhalter');
+
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Nutzungsbedingungen' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nutzungsbedingungen');
+  await expect(page.locator('[data-test=nutzungsbedingungen]')).toContainText('Vermittlungsgebühr von 10 Prozent');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Datenschutz' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
+});
+
+test('Passwort mit Auge-Knopf ein- und ausblenden', async ({ page }) => {
+  await page.goto('/anmeldung');
+  const feld = page.getByLabel('Passwort', { exact: true });
+  await feld.fill('geheimes-wort');
+  await expect(feld).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Eingabe anzeigen' }).click();
+  await expect(feld).toHaveAttribute('type', 'text');
+  await expect(page.getByRole('button', { name: 'Eingabe verbergen' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Eingabe verbergen' }).click();
+  await expect(feld).toHaveAttribute('type', 'password');
 });
 
 test('Geschützte Seiten führen zur Anmeldung und merken sich das Ziel', async ({ page }) => {

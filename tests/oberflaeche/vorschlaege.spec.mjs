@@ -73,6 +73,9 @@ test('Sprachwechsel auf der Vorschlagsliste: Überschrift, Hinweise und Kriterie
   await expect(page.getByRole('heading', { level: 2, name: 'Propositions' })).toBeVisible();
   expect(await page.locator('[data-test=vorschlag] h3').allTextContents()).toEqual(namen);
   await expect(erster).toContainText('Le numéro de téléphone devient visible après l’acceptation.');
+  // Die Begründung folgt der Sprache, mit den aktuellen Werten des Profils
+  await expect(erster).toContainText('compétence « Sanitaire, chauffage, électricité »');
+  await expect(erster).toContainText('vérifié·e');
   await expect(erster).toContainText(/dans le même NPA|à [\d'’ ]+ m|à [\d.,]+ km/);
 
   await erster.getByText('Comment cet ordre est-il établi ?').click();

@@ -36,9 +36,9 @@ public sealed class EinsaetzeController(IVermittlungDienst vermittlung, IStatusD
         return await status.UnterwegsAsync(anfrageId, konto, abbruch) switch
         {
             null => NoContent(),
-            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Nicht möglich",
+            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Unterwegs nicht möglich",
                 "Unterwegs ist nur nach der Zusage und vor dem Abschluss möglich."),
-            _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Einsatz nicht gefunden."),
+            _ => this.Fehler(StatusCodes.Status404NotFound, "Einsatz nicht gefunden", "Einsatz nicht gefunden."),
         };
     }
 
@@ -50,7 +50,7 @@ public sealed class EinsaetzeController(IVermittlungDienst vermittlung, IStatusD
         return await status.ErledigenAsync(anfrageId, konto, eingabe.Auftragswert, abbruch) switch
         {
             null => NoContent(),
-            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Nicht möglich",
+            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Erledigt nicht möglich",
                 "Erledigt ist nur nach der Zusage und vor dem Abschluss möglich."),
             StatusFehler.AuftragswertFehlt => this.Fehler(StatusCodes.Status400BadRequest, "Auftragswert fehlt",
                 "Bitte erfassen Sie den Auftragswert in Franken. Wurde nichts verrechnet, tragen Sie 0 ein.", "auftragswert"),
@@ -58,7 +58,7 @@ public sealed class EinsaetzeController(IVermittlungDienst vermittlung, IStatusD
                 "Der Auftragswert muss zwischen 0 und 100 000 Franken liegen.", "auftragswert"),
             StatusFehler.KeinAuftragswertBeiKostenlos => this.Fehler(StatusCodes.Status400BadRequest, "Kein Auftragswert",
                 "Für eine kostenlose Kategorie wird kein Auftragswert erfasst.", "auftragswert"),
-            _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Einsatz nicht gefunden."),
+            _ => this.Fehler(StatusCodes.Status404NotFound, "Einsatz nicht gefunden", "Einsatz nicht gefunden."),
         };
     }
 }

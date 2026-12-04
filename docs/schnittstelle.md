@@ -9,6 +9,8 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | GET | `/api/info` | offen | Name und Version |
 | GET | `/api/mandanten` | offen | aktive Regionen für Anmeldung und Registrierung |
 | POST | `/api/mandanten` | Plattformbetrieb | neue Region im laufenden Betrieb anlegen |
+| GET | `/api/mandanten/verwaltung` | Plattformbetrieb | alle Regionen mit Stand und Anzahl Gemeinden, Konten, Profile und Anfragen ([mandanten.md](mandanten.md#regionen-verwalten)) |
+| PUT | `/api/mandanten/{schluessel}/aktiv` | Plattformbetrieb | Region ein- oder ausschalten |
 | POST | `/api/auth/registrierung` | offen | Konto in einer Region anlegen, liefert gleich ein Token |
 | POST | `/api/auth/anmeldung` | offen | Anmeldung in der Region des Kontos, liefert ein Token |
 | GET | `/api/auth/ich` | angemeldet | Angaben zum eigenen Konto |
@@ -48,7 +50,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/koordination/anfragen/{id}/beanstandung/geklaert` | Koordination | Beanstandung als geklärt markieren |
 | GET | `/api/auswertung` | Koordination, Plattformbetrieb | Bericht nach Zeitraum und Region ([auswertung.md](auswertung.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
-| PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos ändern |
+| PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos ändern, nicht die eigene (`409`) ([mandanten.md](mandanten.md#konten-und-rollen)) |
 | GET | `/api/helferprofil` | Helfende | Eigenes Helferprofil |
 | PUT | `/api/helferprofil` | Helfende | Helferprofil anlegen oder ersetzen ([helferprofil.md](helferprofil.md)) |
 | PUT | `/api/helferprofil/verfuegbarkeit` | Helfende | «jetzt verfügbar» umschalten |
@@ -188,16 +190,19 @@ Eine neue Anfrage ist offen (`1`). Die weiteren Werte setzen Matching, Zusage un
 
 ## Fehlerantworten
 
-Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zusätzlichen Feldern:
+Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zusätzlichen Feldern:
 
 | Feld | Inhalt |
 |---|---|
-| `fehler` | Text für die Oberfläche, zum Beispiel «Diese E-Mail-Adresse ist bereits registriert.» |
+| `fehler` | Text auf Deutsch, zum Beispiel «Diese E-Mail-Adresse ist bereits registriert.» |
+| `code` | feste Kennung, mit der die Oberfläche den Text in der gewählten Sprache zeigt, zum Beispiel `e-mail-adresse-vergeben`; ohne eigene Kennung die des Status, zum Beispiel `status-404`, bei Eingabefehlern `eingaben-pruefen` ([mehrsprachigkeit.md](mehrsprachigkeit.md)) |
+| `werte` | Platzhalter im Text, zum Beispiel `{ "plz": "8001" }` oder `{ "minuten": 15 }` |
 | `feld` | betroffenes Eingabefeld, zum Beispiel `telefon` oder `plz`, sofern es eines gibt |
 
 ```
 { "status": 400, "title": "Kostenpflichtige Telefonnummer",
   "detail": "Nummern mit 0900 (sowie 0901 und 0906) sind kostenpflichtig und werden nicht akzeptiert.",
+  "code": "kostenpflichtige-telefonnummer",
   "fehler": "Nummern mit 0900 (sowie 0901 und 0906) sind kostenpflichtig und werden nicht akzeptiert.",
   "feld": "telefon" }
 ```
@@ -209,7 +214,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | `403` | Rolle fehlt oder Kopf `X-Region` passt nicht zum Konto |
 | `404` | nicht vorhanden, auch für Daten einer fremden Region |
 | `405` | Methode nicht erlaubt, zum Beispiel Koordinaten per `GET` |
-| `409` | E-Mail-Adresse oder Region besteht bereits; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen, Suche bereits auf 50 km erweitert |
+| `409` | E-Mail-Adresse oder Region besteht bereits, eigene Rolle, letzte aktive Region; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen, Suche bereits auf 50 km erweitert |
 | `413` | Anfrage zu gross, zum Beispiel eine Sprachdatei über 1 MB |
 | `415` | Medientyp nicht unterstützt, zum Beispiel ein Upload statt JSON |
 | `429` | zu viele Fehlversuche bei der Anmeldung mit derselben Adresse; der Kopf `Retry-After` nennt die Wartezeit in Sekunden |

@@ -40,7 +40,7 @@ public sealed class NachrichtenController(IChatDienst chat) : ControllerBase
             $"Bitte schreiben Sie eine Nachricht mit höchstens {Chatregeln.MaximaleLaenge} Zeichen.", "text"),
         ChatFehler.ZuViele => this.Fehler(StatusCodes.Status429TooManyRequests, "Zu viele Nachrichten",
             "Zu viele Nachrichten in kurzer Zeit. Bitte warten Sie einen Moment."),
-        _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Chat nicht gefunden."),
+        _ => this.Fehler(StatusCodes.Status404NotFound, "Chat nicht gefunden", "Chat nicht gefunden."),
     };
 
     private Guid KontoId() => Guid.TryParse(User.FindFirstValue("sub"), out var id) ? id : Guid.Empty;

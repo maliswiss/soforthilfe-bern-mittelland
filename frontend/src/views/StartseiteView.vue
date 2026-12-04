@@ -37,7 +37,8 @@ const vertrauen = [
   { ikone: 'shield-check', titel: 'start.vertrauenGeprueft', text: 'start.vertrauen1' },
   { ikone: 'lock', titel: 'start.vertrauenGeschuetzt', text: 'start.vertrauen2' },
   { ikone: 'phone', titel: 'start.vertrauenNotfall', text: 'start.vertrauen3', notfall: true },
-  { ikone: 'id-card', titel: 'start.vertrauenDatensparsam', text: 'start.vertrauen4' }
+  { ikone: 'id-card', titel: 'start.vertrauenDatensparsam', text: 'start.vertrauen4' },
+  { ikone: 'banknote', titel: 'start.vertrauenPreise', text: 'start.vertrauen5' }
 ];
 
 const schritte = [
@@ -91,6 +92,8 @@ async function hilfeFinden() {
       code: ergebnis.code,
       bezahlpflichtig: ergebnis.bezahlpflichtig,
       begruendung: ergebnis.begruendung,
+      weg: ergebnis.erfassungsweg,
+      konfidenz: ergebnis.konfidenz,
       alternativen: ergebnis.alternativen ?? []
     };
   } catch (problem) {
@@ -109,9 +112,9 @@ async function hilfeFinden() {
   // Beim Freitext bleibt die Einordnung ein Vorschlag; die Person kann sie im nächsten Schritt ändern
   entwurf.einordnung = eingabeart.value === 'freitext' ? einordnung : null;
 
-  // Ohne Anmeldung zuerst die unverbindliche Vorschau, sofern die Kategorie feststeht; sonst zur Anfrage
-  const kategorieBekannt = Boolean(entwurf.kategorieId || entwurf.einordnung?.kategorieId);
-  router.push({ name: !konto.angemeldet && kategorieBekannt ? 'vorschau' : 'anfrage-erfassen' });
+  // Ohne Anmeldung zuerst die unverbindliche Vorschau, auch beim Freitext ohne sichere Kategorie: Dort wählt die Person
+  // die Kategorie aus den ähnlichsten. Hilfesuchende gehen direkt zur Anfrage, andere Rollen sehen die Vorschau
+  router.push({ name: konto.istHilfesuchende ? 'anfrage-erfassen' : 'vorschau' });
 }
 </script>
 
@@ -234,7 +237,7 @@ async function hilfeFinden() {
   </section>
 
   <!-- Vertrauen und Schutz -->
-  <section class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" :aria-label="t('start.vertrauenTitel')">
+  <section class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-5" :aria-label="t('start.vertrauenTitel')">
     <div v-for="punkt in vertrauen" :key="punkt.titel" class="flex gap-3">
       <span
         class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border"

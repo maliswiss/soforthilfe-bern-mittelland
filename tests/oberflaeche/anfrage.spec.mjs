@@ -129,3 +129,30 @@ test('Testkonto meldet sich ohne Regionswahl in seiner Region an und sieht seine
   await expect(page.locator('main')).toContainText('2502 Biel/Bienne');
   await page.getByRole('button', { name: 'Abmelden' }).click();
 });
+
+test('Ohne sichere Kategorie erfasst: Kategorie nachträglich wählen, danach Vorschläge', { tag: '@testdaten' }, async ({ page }) => {
+  test.skip(OHNE_TESTPASSWORT, 'Verifizierte Helfende kommen mit den Testdaten');
+  const fehler = konsoleBeobachten(page);
+  await page.goto('/registrierung');
+  await registrieren(page);
+  await expect(page).toHaveURL(/\/anfragen$/);
+
+  await anliegenBeschreiben(page, 'Ich brauche jemanden mit einem Bus für einen Tisch');
+  await expect(page.getByLabel('Kategorie', { exact: true })).toHaveValue('');
+  await page.getByLabel('Postleitzahl').fill('3011');
+  await expect(page.getByLabel('Ort', { exact: true })).toHaveValue('Bern');
+  await page.getByRole('button', { name: 'Anfrage senden' }).click();
+  await expect(page).toHaveURL(/\/anfragen\/[0-9a-f-]{36}$/);
+
+  // Ohne Kategorie weder «kostenlos» noch Vorschläge, dafür die Wahl der Kategorie
+  const nachtrag = page.locator('[data-test=kategorie-nachtragen]');
+  await expect(nachtrag).toContainText('Ihre Beschreibung liess sich keiner Kategorie sicher zuordnen.');
+  await expect(page.getByText('Kostenlose Kategorie')).toHaveCount(0);
+  await nachtrag.getByLabel('Kategorie', { exact: true }).selectOption({ label: 'Sanitär, Heizung, Elektro' });
+  await nachtrag.getByRole('button', { name: 'Kategorie übernehmen und suchen' }).click();
+  await expect(page.getByText(/^Die Kategorie ist gespeichert\./)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sanitär, Heizung, Elektro');
+  await expect(nachtrag).toHaveCount(0);
+  await expect(page.locator('[data-test=vorschlag]').first()).toContainText('Fähigkeit «Sanitär, Heizung, Elektro»');
+  await erwarteKeineFehler(fehler);
+});

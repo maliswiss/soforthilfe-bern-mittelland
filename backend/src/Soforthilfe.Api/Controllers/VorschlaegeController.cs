@@ -49,7 +49,7 @@ public sealed class VorschlaegeController(IVermittlungDienst vermittlung) : Cont
             "Diese Anfrage wurde bereits von einer anderen Person übernommen."),
         VermittlungFehler.NichtMehrOffen => this.Fehler(StatusCodes.Status409Conflict, "Nicht mehr offen",
             "Dieser Vorschlag ist nicht mehr offen."),
-        _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Vorschlag nicht gefunden."),
+        _ => this.Fehler(StatusCodes.Status404NotFound, "Vorschlag nicht gefunden", "Vorschlag nicht gefunden."),
     };
 
     private ObjectResult KeinProfil() =>

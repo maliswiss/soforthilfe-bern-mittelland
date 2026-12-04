@@ -33,6 +33,10 @@ const laeuft = ref(null);
 const verlauf = ref([]);
 const abbruchFragen = ref(false);
 
+// Kategorie nachträglich wählen, wenn beim Erfassen keine sicher bestimmt war
+const kategorien = ref([]);
+const nachtragKategorie = ref('');
+
 // Status der Anfrage: 1 offen, 2 Vorschläge vorhanden, 3 angenommen, 4 unterwegs, 5 erledigt
 const offen = computed(() => anfrage.value?.status === 1 || anfrage.value?.status === 2);
 const vermittelt = computed(() => anfrage.value?.status === 3 || anfrage.value?.status === 4);
@@ -56,6 +60,8 @@ async function laden() {
     // Vorschläge gibt es bei Anfragen mit Kategorie, offen, vermittelt oder erledigt
     if (anfrage.value.kategorieId && anfrage.value.status >= 1 && anfrage.value.status <= 5) {
       vorschlaege.value = await holen(`/anfragen/${route.params.id}/vorschlaege`, konto.token);
+    } else if (!anfrage.value.kategorieId && kategorien.value.length === 0) {
+      kategorien.value = await holen('/kategorien');
     }
   } catch (problem) {
     fehler.value = problem.message;
@@ -101,6 +107,15 @@ const alleAnfragen = () =>
   ausfuehren('alle', async () => {
     const ergebnis = await senden(`/anfragen/${route.params.id}/vorschlaege/alle-anfragen`, undefined, konto.token);
     return t('vermittlung.alleMeldung', { anzahl: ergebnis.angefragt }, ergebnis.angefragt);
+  });
+
+const kategorieNachtragen = () =>
+  ausfuehren('kategorie', async () => {
+    const ergebnis = await senden(`/anfragen/${route.params.id}/kategorie`, { kategorieId: nachtragKategorie.value }, konto.token);
+    nachtragKategorie.value = '';
+    return ergebnis.vorschlaege > 0
+      ? t('anfrage.kategorieNachgetragen', { anzahl: ergebnis.vorschlaege }, ergebnis.vorschlaege)
+      : t('anfrage.kategorieNachgetragenOhne');
   });
 
 const abbrechen = () =>
@@ -212,6 +227,26 @@ const sucheErweitern = () =>
 
     <p v-if="anfrage.freitext" class="glas mt-4 rounded-2xl px-5 py-3 text-tinte italic">«{{ anfrage.freitext }}»</p>
 
+    <!-- Ohne Kategorie keine Vorschläge: Die Person wählt die Kategorie nachträglich, danach folgen die Vorschläge -->
+    <form
+      v-if="offen && !anfrage.kategorieId"
+      class="karte mt-4 max-w-2xl"
+      novalidate
+      data-test="kategorie-nachtragen"
+      @submit.prevent="kategorieNachtragen"
+    >
+      <h2 class="text-xl">{{ t('anfrage.kategorieNachtragenTitel') }}</h2>
+      <p class="mt-1 text-grau">{{ t('anfrage.kategorieNachtragenText') }}</p>
+      <label for="nachtrag-kategorie" class="etikett mt-3">{{ t('erfassen.kategorie') }}</label>
+      <select id="nachtrag-kategorie" v-model="nachtragKategorie" class="feld">
+        <option value="" disabled>{{ t('vorschau.kategorieWaehlen') }}</option>
+        <option v-for="k in kategorien" :key="k.id" :value="k.id">{{ kategorieName(k.code, k.bezeichnung) }}</option>
+      </select>
+      <button type="submit" class="knopf mt-4" :disabled="laeuft !== null || !nachtragKategorie">
+        <Ikone name="search" :groesse="18" />{{ t('anfrage.kategorieNachtragen') }}
+      </button>
+    </form>
+
     <div class="mt-6 grid items-start gap-5 lg:grid-cols-[1fr_330px]">
       <!-- Auf dem Mobiltelefon nach dem Abschluss zuerst Abschluss und Bewertung, sonst zuerst die Seitenspalte -->
       <div class="space-y-5 lg:order-1" :class="erledigt ? 'order-1' : 'order-2'">
@@ -298,6 +333,7 @@ const sucheErweitern = () =>
         <VorschlagListe
           v-if="vorschlaege"
           :vorschlaege="vorschlaege"
+          :kategorie="kategorieName(anfrage.kategorieCode, anfrage.kategorieBezeichnung) ?? ''"
           :offen="offen"
           :laeuft="laeuft"
           @anfragen="anfragen"
@@ -368,7 +404,8 @@ const sucheErweitern = () =>
               <dd>{{ anfrage.zeitfenster }}</dd>
             </div>
           </dl>
-          <p class="mt-2 text-grau">
+          <!-- Ohne Kategorie ist noch offen, ob die Hilfe kostenlos ist -->
+          <p v-if="anfrage.kategorieId" class="mt-2 text-grau">
             {{ anfrage.bezahlpflichtig ? t('anfrage.kostenpflichtig') : t('anfrage.kostenlos') }}
           </p>
           <PreisHinweis v-if="anfrage.bezahlpflichtig" :bezahlpflichtig="true" class="mt-3" />

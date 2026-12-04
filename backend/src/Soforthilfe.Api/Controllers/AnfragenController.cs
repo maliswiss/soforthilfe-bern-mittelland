@@ -80,7 +80,7 @@ public sealed class AnfragenController(
             var kennung = ortschaften.Select(o => o.Region).FirstOrDefault(r => r is not null);
             if (kennung is null)
             {
-                return Ungueltig("Keine Region", $"Für die Postleitzahl {plz} gibt es noch keine Region auf der Plattform.", "plz");
+                return Ungueltig("Keine Region für die Postleitzahl", $"Für die Postleitzahl {plz} gibt es noch keine Region auf der Plattform.", "plz", new { plz });
             }
 
             if (angemeldet)
@@ -90,11 +90,11 @@ public sealed class AnfragenController(
             }
             else if (regionen.Aktuelle is { } gewaehlt && gewaehlt.Kennung != kennung)
             {
-                return Ungueltig("Postleitzahl ausserhalb der Region", "Diese Postleitzahl liegt ausserhalb der gewählten Region.", "plz");
+                return Ungueltig("Postleitzahl ausserhalb der gewählten Region", "Diese Postleitzahl liegt ausserhalb der gewählten Region.", "plz");
             }
             else if (regionen.Aktuelle is null && await regionen.SetzeAktuelleAsync(kennung, abbruch) is null)
             {
-                return Ungueltig("Keine Region", $"Für die Postleitzahl {plz} gibt es noch keine Region auf der Plattform.", "plz");
+                return Ungueltig("Keine Region für die Postleitzahl", $"Für die Postleitzahl {plz} gibt es noch keine Region auf der Plattform.", "plz", new { plz });
             }
         }
 
@@ -256,9 +256,9 @@ public sealed class AnfragenController(
         return fehler switch
         {
             null => NoContent(),
-            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Nicht möglich",
+            StatusFehler.NichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Abbruch nicht möglich",
                 "Diese Anfrage kann nicht mehr abgebrochen werden."),
-            _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage nicht gefunden."),
+            _ => this.Fehler(StatusCodes.Status404NotFound, "Anfrage nicht gefunden", "Anfrage nicht gefunden."),
         };
     }
 
@@ -286,13 +286,13 @@ public sealed class AnfragenController(
             "Bitte vergeben Sie 1 bis 5 Sterne.", "sterne"),
         RueckmeldungFehler.AnmerkungZuLang => this.Fehler(StatusCodes.Status400BadRequest, "Anmerkung zu lang",
             "Die Anmerkung darf höchstens 500 Zeichen lang sein.", "text"),
-        RueckmeldungFehler.BeanstandungNichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Nicht möglich",
+        RueckmeldungFehler.BeanstandungNichtMoeglich => this.Fehler(StatusCodes.Status409Conflict, "Beanstandung nicht möglich",
             "Beanstanden lässt sich nur ein gemeldeter Auftragswert."),
         RueckmeldungFehler.BereitsBeanstandet => this.Fehler(StatusCodes.Status409Conflict, "Bereits beanstandet",
             "Dieser Auftragswert wurde bereits beanstandet."),
         RueckmeldungFehler.GrundUngueltig => this.Fehler(StatusCodes.Status400BadRequest, "Grund fehlt",
             "Bitte beschreiben Sie in 5 bis 500 Zeichen, was am Betrag nicht stimmt.", "grund"),
-        _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage nicht gefunden."),
+        _ => this.Fehler(StatusCodes.Status404NotFound, "Anfrage nicht gefunden", "Anfrage nicht gefunden."),
     };
 
     private ObjectResult VermittlungsFehler(VermittlungFehler fehler) => fehler switch
@@ -305,7 +305,7 @@ public sealed class AnfragenController(
             "Es gibt keine Vorschläge, die noch nicht angefragt sind. Erweitern Sie die Suche."),
         VermittlungFehler.MaximalerSuchradius => this.Fehler(StatusCodes.Status409Conflict, "Suche nicht erweiterbar",
             "Die Suche ist bereits auf 50 km erweitert."),
-        _ => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden", "Anfrage oder Vorschlag nicht gefunden."),
+        _ => this.Fehler(StatusCodes.Status404NotFound, "Anfrage oder Vorschlag nicht gefunden", "Anfrage oder Vorschlag nicht gefunden."),
     };
 
     private Guid? KontoId() => Guid.TryParse(User.FindFirstValue("sub"), out var id) ? id : null;
@@ -324,8 +324,8 @@ public sealed class AnfragenController(
         return antwort;
     }
 
-    private ObjectResult Ungueltig(string titel, string text, string? feld) =>
-        this.Fehler(StatusCodes.Status400BadRequest, titel, text, feld);
+    private ObjectResult Ungueltig(string titel, string text, string? feld, object? werte = null) =>
+        this.Fehler(StatusCodes.Status400BadRequest, titel, text, feld, werte);
 }
 
 /// <summary>Beanstandung des gemeldeten Auftragswerts: Grund in eigenen Worten, 5 bis 500 Zeichen.</summary>

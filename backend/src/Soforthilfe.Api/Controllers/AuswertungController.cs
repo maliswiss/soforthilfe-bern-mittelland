@@ -28,7 +28,7 @@ public sealed class AuswertungController(IAuswertungDienst auswertung) : Control
             null => Ok(ergebnis.Bericht),
             AuswertungFehler.ZeitraumUngueltig => this.Fehler(StatusCodes.Status400BadRequest, "Zeitraum ungültig",
                 "Zulässig sind Tag, Woche und Monat.", "zeitraum"),
-            _ => this.Fehler(StatusCodes.Status400BadRequest, "Unbekannte Region", "Diese Region gibt es nicht.", "region"),
+            _ => this.Fehler(StatusCodes.Status400BadRequest, "Region gibt es nicht", "Diese Region gibt es nicht.", "region"),
         };
     }
 }

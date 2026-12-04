@@ -103,7 +103,8 @@ public sealed class AuthController(
         return this.Fehler(StatusCodes.Status429TooManyRequests, "Zu viele Fehlversuche",
             minuten == 1
                 ? "Zu viele Fehlversuche. Bitte versuchen Sie es in einer Minute erneut."
-                : $"Zu viele Fehlversuche. Bitte versuchen Sie es in {minuten} Minuten erneut.");
+                : $"Zu viele Fehlversuche. Bitte versuchen Sie es in {minuten} Minuten erneut.",
+            werte: new { minuten });
     }
 
     [Authorize]

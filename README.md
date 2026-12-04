@@ -38,6 +38,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Helferprofile mit Verifizierung und Preisangaben | R2 | umgesetzt ([docs/helferprofil.md](docs/helferprofil.md), [docs/preise.md](docs/preise.md), [docs/verifizierung.md](docs/verifizierung.md)) |
 | Verständniskette: Kategorie, Regeln, TF-IDF-Klassifikator, Sprachmodell, Dringlichkeit | R2 | umgesetzt ([docs/verstaendniskette.md](docs/verstaendniskette.md)) |
 | Mehrsprachigkeit Deutsch und Französisch, Sprachimport ohne Deployment | R2 | umgesetzt ([docs/mehrsprachigkeit.md](docs/mehrsprachigkeit.md)) |
+| Verwaltung von Regionen, Sprachen, Konten und Rollen durch Plattformbetrieb und Mandantenadministration | R3 | umgesetzt ([docs/mandanten.md](docs/mandanten.md#regionen-verwalten)) |
 | Smart-Matching mit nachvollziehbarer Begründung | R2 | umgesetzt ([docs/matching.md](docs/matching.md), [docs/messung-matching.md](docs/messung-matching.md)) |
 | Auswahl, Zusage, Eskalation, Status der Anfrage und Echtzeit-Hinweise | R3 | umgesetzt ([docs/vermittlung.md](docs/vermittlung.md)) |
 | Chat je Anfrage | R3 | umgesetzt ([docs/chat.md](docs/chat.md)) |

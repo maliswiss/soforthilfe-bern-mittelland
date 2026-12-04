@@ -17,5 +17,6 @@ public interface IKontoDienst
     // Konten der aktuellen Region; für den Plattformbetrieb alle Konten.
     Task<IReadOnlyList<KontoInfo>> ListeAsync(CancellationToken abbruch);
 
-    Task<RollenErgebnis> RolleSetzenAsync(Guid id, string rolle, CancellationToken abbruch);
+    // Setzt die Rolle eines Kontos der aktuellen Region; «ausfuehrend» ist das Konto, das die Änderung vornimmt.
+    Task<RollenErgebnis> RolleSetzenAsync(Guid id, string rolle, Guid ausfuehrend, CancellationToken abbruch);
 }

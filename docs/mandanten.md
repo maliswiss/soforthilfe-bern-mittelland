@@ -52,3 +52,27 @@ Content-Type: application/json
 ```
 
 Der Schlüssel besteht aus Kleinbuchstaben, Ziffern und einzelnen Bindestrichen (2 bis 50 Zeichen) und ist eindeutig. `gemeinden` ist freiwillig und enthält BFS-Gemeindenummern (1 bis 9999). Antwort `201` mit der neuen Region, `409` mit `"feld": "schluessel"`, wenn der Schlüssel schon vergeben ist, und `409` mit `"feld": "gemeinden"`, wenn eine Gemeinde bereits zu einer anderen Region gehört.
+
+## Regionen verwalten
+
+Der Plattformbetrieb verwaltet die Regionen in der Oberfläche unter «Regionen» (`/regionen`).
+
+| Funktion | Umsetzung |
+|---|---|
+| Übersicht | alle Regionen, auch ausgeschaltete, mit Kennung und Anzahl Gemeinden, Konten, Helferprofile und Anfragen (`GET /api/mandanten/verwaltung`) |
+| Anlegen | Kennung, Name und Gemeinden als BFS-Nummern; geprüft im Browser und in der Schnittstelle; sofort aktiv |
+| Ein- und ausschalten | `PUT /api/mandanten/{schluessel}/aktiv` mit `{ "aktiv": false }`; eine ausgeschaltete Region nimmt keine Registrierungen und Anmeldungen an, ihre Daten bleiben erhalten; die letzte aktive Region lässt sich nicht ausschalten (`409`) |
+| Protokoll | `Region.Angelegt` mit Anzahl Gemeinden, `Region.Eingeschaltet` und `Region.Ausgeschaltet`, je mit der Kennung der Region |
+
+## Konten und Rollen
+
+Unter «Konten und Rollen» (`/konten`) bestimmt die Mandantenadministration die Rollen ihrer Region, der Plattformbetrieb die aller Regionen. Die Koordination führt den Alltag der Region ([koordination.md](koordination.md)), vergibt aber keine Rollen.
+
+| Regel | Umsetzung |
+|---|---|
+| Sichtbar | Name, E-Mail-Adresse, Rolle, für den Plattformbetrieb auch die Region; keine Telefonnummern |
+| Vergebbar | Hilfesuchende, Helfende, Koordination und Mandantenadministration; den Plattformbetrieb vergibt niemand über die Oberfläche |
+| Eigene Rolle | lässt sich nicht ändern (`409`), damit niemand sich selbst die Verwaltung entzieht |
+| Rückfrage | «Rolle von … von «…» zu «…» ändern?» mit der Wirkung der neuen Rolle |
+| Protokoll | `Konto.RolleGeaendert` mit Kennung des Kontos und den Rollen, zum Beispiel «Helfende zu Koordination», ohne Namen |
+

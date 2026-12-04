@@ -49,8 +49,17 @@ public static class ProtokollAktionen
     // Auswertung erstellt, mit Zeitraum und gegebenenfalls gewählter Region, ohne Zahlen.
     public const string AuswertungErstellt = "Auswertung.Erstellt";
 
+    // Plattformbetrieb und Mandantenadministration: Rolle eines Kontos geändert (alte und neue Rolle), Region angelegt,
+    // ein- oder ausgeschaltet.
+    public const string KontoRolleGeaendert = "Konto.RolleGeaendert";
+    public const string RegionAngelegt = "Region.Angelegt";
+    public const string RegionEingeschaltet = "Region.Eingeschaltet";
+    public const string RegionAusgeschaltet = "Region.Ausgeschaltet";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
     public const string ObjektHelferprofil = "Helferprofil";
     public const string ObjektAuswertung = "Auswertung";
+    public const string ObjektKonto = "Konto";
+    public const string ObjektRegion = "Region";
 }

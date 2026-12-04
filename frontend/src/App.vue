@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute, useRouter, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { notfallSupportTelefon, supportAdresse, supportTelefon } from './api/kontakt';
 import { useKonto } from './stores/konto';
 import { useHinweise } from './stores/hinweise';
 import { sitzungAbgelaufen } from './api/klient';
@@ -29,6 +30,9 @@ const initialen = computed(() =>
     .join('')
 );
 const spracheName = computed(() => nameDerSprache(locale.value));
+
+// Der Plattformbetrieb arbeitet regionsübergreifend und sieht in der Kopfzeile «Alle Regionen»
+const regionAnzeige = computed(() => (konto.istPlattformbetrieb ? t('kopf.alleRegionen') : konto.regionName));
 
 // Die Startseite hat ein eigenes Titelbild; alle übrigen Seiten liegen auf dem Bild der Wiese. Seiten mit eigener
 // Gestaltung (meta.freieFlaeche) ordnen ihre Karten selbst an, die übrigen stehen auf einer Fläche aus Milchglas.
@@ -112,7 +116,7 @@ const navAktiv = 'bg-tanne-blass text-tanne';
           <img :src="logo" alt="" width="48" height="48" class="h-10 w-10 sm:h-12 sm:w-12 drop-shadow-[0_3px_6px_rgba(0,0,0,0.18)]" />
           <span class="leading-tight">
             <span class="block font-titel text-lg font-bold" :class="startseite ? 'text-tanne' : 'auf-foto'">{{ t('kopf.marke') }}</span>
-            <span class="block text-sm" :class="startseite ? 'text-grau' : 'auf-foto'">{{ konto.regionName }}</span>
+            <span class="block text-sm" :class="startseite ? 'text-grau' : 'auf-foto'">{{ regionAnzeige }}</span>
           </span>
         </RouterLink>
 
@@ -137,8 +141,14 @@ const navAktiv = 'bg-tanne-blass text-tanne';
             <RouterLink v-if="konto.istKoordination || konto.istPlattformbetrieb" :to="{ name: 'auswertung' }" :class="navLink" :active-class="navAktiv">
               <Ikone name="chart-column" :groesse="16" />{{ t('kopf.auswertung') }}
             </RouterLink>
+            <RouterLink v-if="konto.istPlattformbetrieb || konto.istMandantenadministration" :to="{ name: 'konten' }" :class="navLink" :active-class="navAktiv">
+              <Ikone name="user-cog" :groesse="16" />{{ t('kopf.konten') }}
+            </RouterLink>
+            <RouterLink v-if="konto.istPlattformbetrieb" :to="{ name: 'regionen' }" :class="navLink" :active-class="navAktiv">
+              <Ikone name="map" :groesse="16" />{{ t('kopf.regionen') }}
+            </RouterLink>
             <RouterLink v-if="konto.istPlattformbetrieb" :to="{ name: 'sprachen' }" :class="navLink" :active-class="navAktiv">
-              {{ t('kopf.sprachen') }}
+              <Ikone name="languages" :groesse="16" />{{ t('kopf.sprachen') }}
             </RouterLink>
           </template>
           <RouterLink :to="{ name: 'ablauf' }" :class="navLink" :active-class="navAktiv">
@@ -185,29 +195,32 @@ const navAktiv = 'bg-tanne-blass text-tanne';
       <div class="mx-auto max-w-seite px-4 pt-10 pb-6 sm:px-8">
         <div class="grid gap-8 text-sm sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <h2 class="text-xl text-white">{{ t('kopf.marke') }}<span class="block text-base font-normal text-[#cfe0d8]">{{ konto.regionName }}</span></h2>
+            <h2 class="text-xl text-white">{{ t('kopf.marke') }}<span class="block text-base font-normal text-[#cfe0d8]">{{ regionAnzeige }}</span></h2>
             <p class="mt-2">{{ t('fuss.slogan') }}</p>
           </div>
-          <div>
+          <!-- Support: Adresse und Nummern sind Platzhalter, bis ein Betrieb sie festlegt -->
+          <div data-test="support">
             <h2 class="mb-2 text-base text-white">{{ t('fuss.problem') }}</h2>
-            <p>support&#64;soforthilfe-bern.ch</p>
-            <p>031 000 00 00</p>
+            <p><a :href="`mailto:${supportAdresse}`" class="underline-offset-2 hover:underline">{{ supportAdresse }}</a></p>
+            <p>{{ supportTelefon }}</p>
             <p>{{ t('fuss.servicezeiten') }}</p>
+            <p class="mt-2"><b class="text-white">{{ t('fuss.notfallSupport') }}</b> {{ notfallSupportTelefon }}</p>
+            <p class="text-xs">{{ t('fuss.notfallSupportHinweis') }}</p>
           </div>
           <div>
             <h2 class="mb-2 text-base text-white">{{ t('fuss.rechtliches') }}</h2>
-            <p>{{ t('fuss.impressum') }}</p>
-            <p>{{ t('fuss.datenschutz') }}</p>
-            <p>{{ t('fuss.agb') }}</p>
+            <p><RouterLink :to="{ name: 'impressum' }" class="underline-offset-2 hover:underline">{{ t('fuss.impressum') }}</RouterLink></p>
+            <p><RouterLink :to="{ name: 'datenschutz' }" class="underline-offset-2 hover:underline">{{ t('fuss.datenschutz') }}</RouterLink></p>
+            <p><RouterLink :to="{ name: 'nutzungsbedingungen' }" class="underline-offset-2 hover:underline">{{ t('fuss.agb') }}</RouterLink></p>
           </div>
           <div>
             <h2 class="mb-2 text-base text-white">{{ t('fuss.region') }}</h2>
-            <p>{{ konto.regionName }}</p>
+            <p>{{ regionAnzeige }}</p>
             <p>{{ t('fuss.sprache', { sprache: spracheName }) }}</p>
           </div>
         </div>
         <div class="mt-8 flex flex-wrap justify-between gap-3 border-t border-white/15 pt-4 text-xs">
-          <span>{{ t('fuss.ortsdaten') }} · {{ t('fuss.bilder') }}</span>
+          <RouterLink :to="{ name: 'impressum', hash: '#quellen' }" class="underline-offset-2 hover:underline">{{ t('fuss.quellen') }}</RouterLink>
           <span>{{ t('fuss.notruf') }}</span>
         </div>
       </div>
@@ -215,14 +228,15 @@ const navAktiv = 'bg-tanne-blass text-tanne';
 
     <footer v-else class="mt-14 bg-linear-to-b from-transparent to-[rgba(12,38,32,0.6)] text-sm text-[#eef3ef] print:hidden">
       <div class="mx-auto flex max-w-seite flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-8">
-        <span><b class="font-titel text-white">{{ t('kopf.marke') }}</b> · {{ konto.regionName }} · {{ t('fuss.sprache', { sprache: spracheName }) }}</span>
+        <span><b class="font-titel text-white">{{ t('kopf.marke') }}</b> · {{ regionAnzeige }} · {{ t('fuss.sprache', { sprache: spracheName }) }}</span>
         <span class="flex flex-wrap gap-x-3">
-          <span>{{ t('fuss.impressum') }}</span><span aria-hidden="true">|</span>
-          <span>{{ t('fuss.datenschutzKurz') }}</span><span aria-hidden="true">|</span>
+          <RouterLink :to="{ name: 'impressum' }" class="hover:underline">{{ t('fuss.impressum') }}</RouterLink><span aria-hidden="true">|</span>
+          <RouterLink :to="{ name: 'datenschutz' }" class="hover:underline">{{ t('fuss.datenschutzKurz') }}</RouterLink><span aria-hidden="true">|</span>
+          <RouterLink :to="{ name: 'nutzungsbedingungen' }" class="hover:underline">{{ t('fuss.agbKurz') }}</RouterLink><span aria-hidden="true">|</span>
           <span>{{ t('fuss.servicezeitenKurz') }}</span>
         </span>
         <span class="flex items-center gap-1.5"><Ikone name="shield-check" :groesse="16" />{{ t('fuss.sicher') }}</span>
-        <span class="w-full text-xs text-[#d5e2db]">{{ t('fuss.ortsdaten') }} · {{ t('fuss.bilder') }} · {{ t('fuss.notruf') }}</span>
+        <span class="w-full text-xs text-[#d5e2db]">{{ t('fuss.notruf') }}</span>
       </div>
     </footer>
 

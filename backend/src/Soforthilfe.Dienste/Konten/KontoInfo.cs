@@ -44,4 +44,7 @@ public enum RollenErgebnis
     Gesetzt,
     NichtGefunden,
     NichtErlaubt,
+
+    // Die eigene Rolle lässt sich nicht ändern, damit niemand sich selbst die Verwaltung entzieht.
+    EigenesKonto,
 }

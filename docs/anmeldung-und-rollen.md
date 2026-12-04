@@ -36,8 +36,8 @@
 | `GET /api/auswertung` ([auswertung.md](auswertung.md)) | nein | nein | eigene Region | nein | alle Regionen oder eine gewählte |
 | `GET /api/konten` | nein | nein | eigene Region | eigene Region | alle Regionen |
 | `GET /api/protokoll` | nein | nein | eigene Region | eigene Region | alle Regionen und Einträge ohne Region |
-| `PUT /api/konten/{id}/rolle` | nein | nein | nein | eigene Region | alle Regionen |
-| `POST /api/mandanten` | nein | nein | nein | nein | ja |
+| `PUT /api/konten/{id}/rolle` (nicht das eigene Konto) | nein | nein | nein | eigene Region | alle Regionen |
+| `POST /api/mandanten`, `GET /api/mandanten/verwaltung`, `PUT /api/mandanten/{schluessel}/aktiv` | nein | nein | nein | nein | ja |
 | `GET /api/sprachen`, `GET /api/sprachen/{code}/texte` | ja | ja | ja | ja | ja |
 | `GET /api/sprachen/verwaltung`, `PUT`, `DELETE /api/sprachen/{code}`, `PUT /api/sprachen/{code}/aktiv` | nein | nein | nein | nein | ja |
 
@@ -45,6 +45,8 @@
 |---|---|
 | Prüfung der Rolle | An der Schnittstelle mit `[Authorize(Roles = …)]`; ohne Token `401`, mit falscher Rolle `403` |
 | Prüfung der Region | Im Datenzugriff (siehe [mandanten.md](mandanten.md)); Konten einer fremden Region gelten als nicht vorhanden (`404`) |
-| Vergebbare Rollen | Hilfesuchende, Helfende, Koordination und Mandantenadministration; der Plattformbetrieb ist an keine Region gebunden und wird nicht über die Schnittstelle vergeben |
+| Vergebbare Rollen | Hilfesuchende, Helfende, Koordination und Mandantenadministration; der Plattformbetrieb ist an keine Region gebunden und wird nicht über die Schnittstelle vergeben; die eigene Rolle lässt sich nicht ändern |
+| Aufgaben der Rollen | Koordination: Alltag der Region (Nachweise, Anfragen ohne Zusage, Beanstandungen, Sperren); Mandantenadministration: Rollen der Region unter «Konten und Rollen»; Plattformbetrieb: Regionen, Sprachen und Rollen aller Regionen ([mandanten.md](mandanten.md#konten-und-rollen)) |
+| Seiten nach Rolle | Die Oberfläche öffnet Seiten nur mit der passenden Rolle, sonst führt sie zur Startseite; die Seiten der Anfragenden nur für Hilfesuchende. Nach der Anmeldung landet jede Rolle auf ihrer Arbeitsseite: Meine Anfragen, Helfen, Koordination, Konten und Rollen oder Regionen |
 | Plattformbetrieb | Arbeitet regionsübergreifend; ein Kopf `X-Region` wird dann nicht ausgewertet |
 | Testkonten | Die fiktiven Testkonten erhalten nur ein Passwort, wenn `TESTDATEN_PASSWORT` in der Umgebung gesetzt ist |

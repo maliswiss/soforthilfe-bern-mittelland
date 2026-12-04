@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useKonto } from '../stores/konto';
 import { internesZiel } from '../api/ziel';
 import HinweisFeld from '../components/HinweisFeld.vue';
+import PasswortFeld from '../components/PasswortFeld.vue';
 
 const konto = useKonto();
 const route = useRoute();
@@ -29,7 +30,11 @@ async function anmelden() {
         ? { name: 'helfen' }
         : konto.istKoordination
           ? { name: 'koordination' }
-          : { name: 'startseite' };
+          : konto.istMandantenadministration
+            ? { name: 'konten' }
+            : konto.istPlattformbetrieb
+              ? { name: 'regionen' }
+              : { name: 'startseite' };
     router.push(internesZiel(route.query.weiter) ?? standardziel);
   } catch (problem) {
     fehler.value = problem.message;
@@ -51,14 +56,7 @@ async function anmelden() {
 
       <div>
         <label for="passwort" class="etikett">{{ t('anmeldung.passwort') }}</label>
-        <input
-          id="passwort"
-          v-model="passwort"
-          type="password"
-          class="feld"
-          autocomplete="current-password"
-          required
-        />
+        <PasswortFeld v-model="passwort" kennung="passwort" autocomplete="current-password" />
       </div>
 
       <HinweisFeld v-if="route.query.abgelaufen && !fehler" art="hinweis" :meldung="t('anmeldung.sitzungAbgelaufen')" />

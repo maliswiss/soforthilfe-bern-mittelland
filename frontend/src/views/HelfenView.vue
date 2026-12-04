@@ -3,7 +3,7 @@
 /// Vor der Zusage ohne Namen, Adresse und Kontaktdaten der anfragenden Person; neue Anfragen erscheinen in Echtzeit.
 /// Den Abschluss meldet die helfende Person hier, bei kostenpflichtigen Kategorien mit Auftragswert und Vorschau der
 /// Vermittlungsgebühr; danach sieht sie Abrechnung, Beanstandung und Bewertung.
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
@@ -28,6 +28,19 @@ const hinweise = useHinweise();
 
 const profil = ref(null);
 const ohneProfil = ref(false);
+
+// Bewertung und Anzahl Einsätze des eigenen Profils, zum Beispiel «Bewertung 4.5 von 5 (2 Bewertungen) · 3 Einsätze»
+const leistung = computed(() => {
+  const p = profil.value;
+  if (!p) {
+    return '';
+  }
+  const bewertung = p.anzahlBewertungen > 0
+    ? t('begruendung.bewertung', { schnitt: zahl1(p.bewertungsschnitt), anzahl: p.anzahlBewertungen }, p.anzahlBewertungen)
+    : t('begruendung.keineBewertungen');
+  return `${bewertung} · ${t('begruendung.einsaetze', { anzahl: p.anzahlEinsaetze }, p.anzahlEinsaetze)}`;
+});
+const zahl1 = (wert) => new Intl.NumberFormat(kultur(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(wert);
 const offene = ref([]);
 const einsaetze = ref([]);
 const geladen = ref(false);
@@ -173,6 +186,8 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
       <span>
         <b class="block font-titel text-tanne">{{ profil.jetztVerfuegbar ? t('helfen.verfuegbar') : t('helfen.nichtVerfuegbar') }}</b>
         <span class="text-sm text-grau">{{ t('helfen.profilStand', { km: profil.radiusKm, stand: t(`verifizierung.${profil.verifizierung}`) }) }}</span>
+        <!-- Eigene Bewertung und Einsätze, wie sie auch in den Vorschlägen zählen -->
+        <span class="block text-sm text-grau" data-test="leistung">{{ leistung }}</span>
       </span>
     </RouterLink>
   </div>

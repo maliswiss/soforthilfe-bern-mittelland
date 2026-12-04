@@ -42,7 +42,7 @@ public sealed class KoordinationController(IKoordinationDienst koordination) : C
     private IActionResult Antwort(KoordinationFehler? fehler) => fehler switch
     {
         null => NoContent(),
-        KoordinationFehler.NichtGefunden => this.Fehler(StatusCodes.Status404NotFound, "Nicht gefunden",
+        KoordinationFehler.NichtGefunden => this.Fehler(StatusCodes.Status404NotFound, "Eintrag nicht gefunden",
             "In der eigenen Region gibt es keinen Eintrag mit dieser Kennung."),
         KoordinationFehler.GrundUngueltig => this.Fehler(StatusCodes.Status400BadRequest, "Grund ungültig",
             "Bitte nennen Sie den Grund der Sperre (5 bis 300 Zeichen).", "grund"),

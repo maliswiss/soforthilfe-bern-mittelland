@@ -1,3 +1,4 @@
+using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Dienste.Konten;
 using Soforthilfe.Dienste.Regionen;
 
@@ -42,7 +43,7 @@ public sealed class MandantenMiddleware(RequestDelegate weiter)
         if (kennung is not null && await regionen.SetzeAktuelleAsync(kennung, kontext.RequestAborted) is null)
         {
             // Unbekannte oder inaktive Regionen werden abgewiesen, bevor irgendwelche Daten gelesen werden.
-            await Abweisen(kontext, StatusCodes.Status404NotFound, "Unbekannte Region", "Die angegebene Region gibt es nicht oder sie ist nicht aktiv.");
+            await Abweisen(kontext, StatusCodes.Status404NotFound, "Unbekannte Region", "Unbekannte oder inaktive Region.");
             return;
         }
 
@@ -50,5 +51,6 @@ public sealed class MandantenMiddleware(RequestDelegate weiter)
     }
 
     private static Task Abweisen(HttpContext kontext, int status, string titel, string text) =>
-        Results.Problem(statusCode: status, title: titel, detail: text).ExecuteAsync(kontext);
+        Results.Problem(statusCode: status, title: titel, detail: text,
+            extensions: new Dictionary<string, object?> { ["code"] = FehlerAntwort.Code(titel) }).ExecuteAsync(kontext);
 }

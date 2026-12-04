@@ -104,6 +104,8 @@ test('Abschluss mit Gebühr, Beanstandung und Bewertung, ohne Neuladen auf beide
     await expect(abrechnung.locator('[data-test=beanstandung]')).toContainText('«Vereinbart waren CHF 150.»');
     await expect(abrechnung.locator('[data-test=bewertung]').getByRole('img', { name: '4 von 5 Sternen' })).toBeVisible();
     await expect(abrechnung.locator('[data-test=bewertung]')).toContainText('«Schnell da und freundlich.»');
+    // Der Betrieb sieht die eigene Bewertung auch im Stand seines Profils
+    await expect(helferSeite.locator('[data-test=leistung]')).toContainText('Bewertung 4.0 von 5 (1 Bewertung)');
 
     await erwarteKeineFehler(fehler);
     await erwarteKeineFehler(helferFehler);

@@ -23,7 +23,19 @@ Die Bereiche `kategorien` und `faehigkeiten` enthalten die Namen der zehn Katego
 | Dokument | `lang` der Seite folgt der Sprache, damit Vorleseprogramme richtig aussprechen |
 | Zahlen und Daten | Schweizer Format der Sprache (`de-CH`, `fr-CH`) |
 
-Meldungen und Begründungen, die die Schnittstelle als Text liefert (zum Beispiel Fehlermeldungen oder die Begründung der Einordnung), sind auf Deutsch.
+Texte, die die Schnittstelle auf Deutsch liefert, zeigt die Oberfläche in der gewählten Sprache ([`servertexte.js`](../frontend/src/api/servertexte.js)):
+
+| Text | Umsetzung |
+|---|---|
+| Fehlermeldungen | jedes Problem-Dokument trägt eine feste Kennung `code`, zum Beispiel `kostenpflichtige-telefonnummer`, und bei Bedarf `werte` für Platzhalter wie `{plz}`; die Oberfläche zeigt `fehler.<code>` der Sprachdatei, auf Deutsch den Text der Schnittstelle. Ohne eigene Kennung gilt die des Status, zum Beispiel `status-404` |
+| Begründung eines Vorschlags | aus den Werten, die jeder Vorschlag mitliefert: Distanz, Bewertung, Verfügbarkeit, Einsätze und Partner; in jeder Sprache gleich aufgebaut und immer mit den aktuellen Werten des Profils |
+| Begründung der Einordnung | aus dem Weg der Einordnung (Kategorieauswahl, Regeln, maschinelles Lernen, Sprachmodell); das erkannte Wort übernimmt die Oberfläche aus dem deutschen Text |
+| Grund eines Notfall-Stopps | «Erkanntes Schlüsselwort: …» in der gewählten Sprache |
+| Protokoll | bleibt bewusst auf Deutsch, als technischer Nachweis |
+
+Nach einem Sprachwechsel verschwindet eine angezeigte Meldung, weil ihr Text noch in der vorherigen Sprache steht; die nächste Meldung erscheint in der neuen Sprache. Ein Schnittstellentest stellt sicher, dass jede Fehlermeldung der Schnittstelle einen deutschen und einen französischen Text hat und der deutsche dem der Schnittstelle entspricht ([`fehlertexte.test.mjs`](../tests/api/fehlertexte.test.mjs)).
+
+Französische Texte folgen der Schweizer Typografie: typografische Apostrophe (’), geschützte Leerzeichen vor `:`, `;`, `?` und `!` und innerhalb von « … ». Der Test prüft auch das.
 
 ## Beschreibung in anderen Sprachen
 
@@ -62,7 +74,7 @@ PUT /api/sprachen/it
 
 ## Sprachverwaltung
 
-Der Plattformbetrieb verwaltet die Sprachen unter `/sprachen` (Link «Sprachen» in der Kopfzeile).
+Der Plattformbetrieb verwaltet die Sprachen unter `/sprachen` (Link «Sprachen» in der Kopfzeile), die Regionen unter `/regionen` ([mandanten.md](mandanten.md#regionen-verwalten)).
 
 | Funktion | Umsetzung |
 |---|---|
@@ -84,3 +96,6 @@ Beim Start lädt die Oberfläche die Liste der aktiven Sprachen und die Texte de
 | Schnittstellentests `tests/api/sprachen.test.mjs` | Zugriff je Rolle; Import gilt sofort; erneuter Import ersetzt die Texte; ausschalten, löschen und Protokoll; ungültige Dateien mit Feld und Stelle; Grenzen für Anzahl, Länge, Ebenen und Schlüssel; über 1 MB Status 413; ein ungültiger erneuter Import lässt die bisherigen Texte unverändert |
 | Oberflächentests `tests/oberflaeche/sprachen.spec.mjs` | Prüfung im Browser mit betroffener Stelle; Import mit fehlenden und unbekannten Texten; neue Sprache sofort im Umschalter und für Besuchende; deutsche Texte als Ersatz; ausschalten und löschen; Zugang nur für den Plattformbetrieb |
 | Einheitentests `SprachdateiTests` | Code, Name, Ebenen, Schlüssel, Längen, unzulässige Zeichen und Platzhalter |
+| Schnittstellentests `tests/api/fehlertexte.test.mjs` | jede Fehlermeldung mit deutschem und französischem Text, deutscher Text wie in der Schnittstelle, gleiche Kennung gleicher Text, französische Typografie |
+| Oberflächentests `tests/oberflaeche/plattform.spec.mjs` | Fehlermeldung der Anmeldung auf Französisch; nach dem Rückwechsel verschwindet sie und erscheint neu auf Deutsch |
+| Oberflächentests `tests/oberflaeche/vorschlaege.spec.mjs` | Begründung eines Vorschlags auf Französisch |

@@ -4,6 +4,7 @@
 /// stehen als Balken und zugeklappt als Zahlen. Solange die Anfrage offen ist, fragt die Person hier einzeln an;
 /// nach der Zusage erscheinen die Kontaktdaten der zusagenden Person.
 import { useI18n } from 'vue-i18n';
+import { vorschlagBegruendung } from '../api/servertexte';
 import PreisAngaben from './PreisAngaben.vue';
 import Ikone from './Ikone.vue';
 import { zahl, zahl2 } from '../api/betrag';
@@ -14,7 +15,9 @@ defineProps({
   // Anfrage noch offen: Anfragen ist möglich
   offen: { type: Boolean, default: false },
   // Kennung des Vorschlags, der gerade angefragt wird
-  laeuft: { type: String, default: null }
+  laeuft: { type: String, default: null },
+  // Kategorie der Anfrage in der gewählten Sprache, für die Begründung
+  kategorie: { type: String, default: '' }
 });
 
 const emit = defineEmits(['anfragen']);
@@ -76,7 +79,7 @@ function abstand(meter) {
           </div>
         </div>
 
-        <p class="mt-3 text-[14.5px] text-[#33403b]">{{ vorschlag.begruendung }}</p>
+        <p class="mt-3 text-[14.5px] text-[#33403b]">{{ vorschlagBegruendung(vorschlag, kategorie) }}</p>
         <p v-if="vorschlag.partnerBevorzugt" class="mt-1 text-sm">{{ t('anfrage.partner') }}</p>
 
         <!-- Preisangaben schon vor der Zusage -->

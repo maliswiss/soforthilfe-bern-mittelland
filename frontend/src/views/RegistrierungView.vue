@@ -7,6 +7,7 @@ import { istKostenpflichtig } from '../api/telefon';
 import { internesZiel } from '../api/ziel';
 import { regionZuPlz } from '../api/orte';
 import HinweisFeld from '../components/HinweisFeld.vue';
+import PasswortFeld from '../components/PasswortFeld.vue';
 import Warnhinweis from '../components/Warnhinweis.vue';
 import OrtEingabe from '../components/OrtEingabe.vue';
 
@@ -134,15 +135,7 @@ async function registrieren() {
 
       <div>
         <label for="passwort" class="etikett">{{ t('registrierung.passwort') }}</label>
-        <input
-          id="passwort"
-          v-model="formular.passwort"
-          type="password"
-          class="feld"
-          autocomplete="new-password"
-          minlength="10"
-          required
-        />
+        <PasswortFeld v-model="formular.passwort" kennung="passwort" autocomplete="new-password" minlength="10" />
       </div>
 
       <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" />

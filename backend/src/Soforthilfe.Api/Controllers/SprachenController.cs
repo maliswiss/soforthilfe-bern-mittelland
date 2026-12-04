@@ -35,7 +35,7 @@ public sealed class SprachenController(ISprachDienst sprachen) : ControllerBase
         var texte = await sprachen.TexteAsync(code.ToLowerInvariant(), abbruch);
         if (texte is null)
         {
-            return this.Fehler(StatusCodes.Status404NotFound, "Sprache nicht gefunden",
+            return this.Fehler(StatusCodes.Status404NotFound, "Keine aktiven Texte",
                 "Für diese Sprache sind keine aktiven Texte vorhanden.");
         }
 
