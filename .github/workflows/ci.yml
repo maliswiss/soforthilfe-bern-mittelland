@@ -303,8 +303,11 @@ jobs:
           pruefe Konten 8
           pruefe Helferprofile 3
           pruefe Anfragen 2
-          # Nach dem Start steht im Protokoll nur das Einlesen des Ortschaftenverzeichnisses.
-          pruefe Protokoll 1
+          # Die Testanfrage mit Kategorie erhält beim Laden wie jede Anfrage Vorschläge; beide beginnen im Verlauf mit «offen».
+          pruefe Vorschlaege 1
+          pruefe Statusverlauf 3
+          # Nach dem Start stehen im Protokoll das Einlesen des Ortschaftenverzeichnisses und die Vorschläge der Testanfrage.
+          pruefe Protokoll 2
           # Amtliches Ortschaftenverzeichnis von swisstopo, jede Zeile der Ausgabe.
           pruefe Ortschaften 5718
           # Alle Testpersonen sind fiktiv: Ihre Adressen enden auf «.invalid».

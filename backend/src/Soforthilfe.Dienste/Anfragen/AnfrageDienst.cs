@@ -143,6 +143,36 @@ public sealed partial class AnfrageDienst(
         return anfrage is null ? null : Info(anfrage);
     }
 
+    public async Task<KategorieWahlErgebnis> KategorieWaehlenAsync(Guid id, Guid kontoId, Guid kategorieId, CancellationToken abbruch)
+    {
+        if (!await datenbank.Anfragen.AnyAsync(a => a.Id == id && a.KontoId == kontoId, abbruch))
+        {
+            return new KategorieWahlErgebnis(null, 0, KategorieWahlFehler.NichtGefunden);
+        }
+
+        if (!await datenbank.Kategorien.AnyAsync(k => k.Id == kategorieId, abbruch))
+        {
+            return new KategorieWahlErgebnis(null, 0, KategorieWahlFehler.KategorieUnbekannt);
+        }
+
+        // Bedingt in einem Schritt: nur eine offene Anfrage ohne Kategorie, auch bei zwei gleichzeitigen Wahlen.
+        var gesetzt = await datenbank.Anfragen
+            .Where(a => a.Id == id && a.KontoId == kontoId && a.KategorieId == null && a.Status == AnfrageStatus.Offen)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(a => a.KategorieId, kategorieId)
+                .SetProperty(a => a.Erfassungsweg, Erfassungsweg.Kategorieauswahl)
+                .SetProperty(a => a.EinordnungKonfidenz, 1.0), abbruch);
+        if (gesetzt == 0)
+        {
+            return new KategorieWahlErgebnis(null, 0, KategorieWahlFehler.NichtMoeglich);
+        }
+
+        await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageEingeordnet, ProtokollAktionen.ObjektAnfrage,
+            id.ToString(), "Kategorieauswahl nachträglich", abbruch);
+        var vorschlaege = await matching.VorschlaegeErzeugenAsync(id, abbruch);
+        return new KategorieWahlErgebnis(await LiesAsync(id, kontoId, abbruch), vorschlaege, null);
+    }
+
     private IQueryable<Anfrage> Abfrage(Guid? nurVon)
     {
         var abfrage = datenbank.Anfragen.Include(a => a.Kategorie).Include(a => a.Bewertung).AsNoTracking();

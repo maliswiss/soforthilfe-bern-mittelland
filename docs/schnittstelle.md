@@ -36,6 +36,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | «erledigt» mit Auftragswert, berechnet die Vermittlungsgebühr ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
 | POST | `/api/anfragen/{id}/beanstandung` | Hilfesuchende (eigene Anfrage) | gemeldeten Auftragswert beanstanden ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)) |
 | POST | `/api/anfragen/{id}/bewertung` | Hilfesuchende (eigene Anfrage) | Einsatz mit 1 bis 5 Sternen bewerten |
+| POST | `/api/anfragen/{id}/kategorie` | Hilfesuchende (eigene Anfrage) | Kategorie nachträglich wählen, wenn beim Erfassen keine Stufe entschieden hat; danach Vorschläge ([verstaendniskette.md](verstaendniskette.md#schnittstelle)) |
 | GET | `/api/anfragen/{id}/nachrichten` | Hilfesuchende, Helfende (Beteiligte) | Chat je Anfrage: Verlauf ([chat.md](chat.md)) |
 | POST | `/api/anfragen/{id}/nachrichten` | Hilfesuchende, Helfende (Beteiligte) | Chat je Anfrage: Nachricht senden |
 | POST | `/api/echtzeit-anmeldung` | angemeldet | kurzlebiges Cookie für die Echtzeit; Antwort `204` |
@@ -45,6 +46,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | GET | `/api/koordination/helferprofile` | Koordination | Helferprofile der eigenen Region mit Stand der Prüfung und Sperre |
 | POST, DELETE | `/api/koordination/helferprofile/{id}/sperre` | Koordination | Helferprofil mit Grund sperren oder die Sperre aufheben |
 | POST | `/api/koordination/anfragen/{id}/beanstandung/geklaert` | Koordination | Beanstandung als geklärt markieren |
+| GET | `/api/auswertung` | Koordination, Plattformbetrieb | Bericht nach Zeitraum und Region ([auswertung.md](auswertung.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
 | PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos ändern |
 | GET | `/api/helferprofil` | Helfende | Eigenes Helferprofil |
@@ -210,6 +212,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | `409` | E-Mail-Adresse oder Region besteht bereits; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen, Suche bereits auf 50 km erweitert |
 | `413` | Anfrage zu gross, zum Beispiel eine Sprachdatei über 1 MB |
 | `415` | Medientyp nicht unterstützt, zum Beispiel ein Upload statt JSON |
+| `429` | zu viele Fehlversuche bei der Anmeldung mit derselben Adresse; der Kopf `Retry-After` nennt die Wartezeit in Sekunden |
 | `451` | Notfall-Stopp: Hinweis auf einen gesundheitlichen Notfall, die Anfrage wird nicht vermittelt |
 | `500` | interner Fehler, ohne technische Details, mit Verfolgungsnummer |
 
@@ -220,6 +223,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zwei zus�
 | 1 | Passwörter nie im Klartext | PBKDF2 mit HMAC-SHA512 und Salz je Passwort |
 | 2 | Datensparsames Token | nur Kontokennung, Rolle und Region |
 | 3 | Gleiche Antwort bei Fehlversuchen | unbekannte Adresse, falsches Passwort und fremde Region: `401` mit demselben Text, gleiche Antwortzeit |
+| 3a | Anmeldeschutz (OWASP A07) | nach 5 Fehlversuchen mit derselben Adresse innerhalb von 15 Minuten `429` mit `Retry-After`, auch mit richtigem Passwort, das dann nicht geprüft wird; unbekannte Adressen zählen gleich; eine erfolgreiche Anmeldung setzt zurück; Protokoll `Anmeldung.Begrenzt` ohne Adresse; einstellbar über `Anmeldeschutz__Fehlversuche` und `Anmeldeschutz__Minuten` |
 | 4 | Mandantentrennung (Anforderung A18) | jede Abfrage filtert über die Region aus dem Token; fremde Daten liefern `404` |
 | 5 | Rollenprüfung | Rolle als Anspruch im Token, Prüfung je Endpunkt |
 | 6 | Keine Mehrwertnummern (Anforderung A10) | 0900, 0901 und 0906 auch als +41 oder 0041 und mit Trennzeichen abgelehnt, Feld `telefon` |

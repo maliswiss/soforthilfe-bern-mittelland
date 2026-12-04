@@ -24,7 +24,8 @@ public static class TestdatenLader
         756,
     ];
 
-    public static async Task LadenAsync(SoforthilfeDbContext datenbank, CancellationToken abbruch = default)
+    /// <returns>true, wenn Konten, Profile und Anfragen neu geladen wurden; false bei einer Datenbank mit Konten.</returns>
+    public static async Task<bool> LadenAsync(SoforthilfeDbContext datenbank, CancellationToken abbruch = default)
     {
         // Die zweite Region mit ihren Gemeinden; eine früher ohne Gemeinden angelegte Region wird ergänzt.
         var biel = await datenbank.Regionen.FirstOrDefaultAsync(r => r.Kennung == ZweiteRegion, abbruch);
@@ -43,7 +44,7 @@ public static class TestdatenLader
         // Nur in eine Datenbank ohne Konten laden, damit ein Neustart keine Doppelungen erzeugt.
         if (await datenbank.Konten.AnyAsync(abbruch))
         {
-            return;
+            return false;
         }
 
         var jetzt = DateTimeOffset.UtcNow;
@@ -147,31 +148,48 @@ public static class TestdatenLader
                 EingereichtAm = jetzt,
             });
 
-        datenbank.Anfragen.AddRange(
-            new Anfrage
+        var anfrageAnna = new Anfrage
+        {
+            Id = Guid.NewGuid(),
+            RegionId = bern,
+            KontoId = anna.Id,
+            KategorieId = kategorien["sanitaer-elektro"].Id,
+            Erfassungsweg = Erfassungsweg.Kategorieauswahl,
+            EinordnungKonfidenz = 1.0,
+            Freitext = "Der Wasserhahn in der Küche tropft stark.",
+            Postleitzahl = "3011",
+            Ort = "Bern",
+            Zeitfenster = "heute zwischen 17 und 19 Uhr",
+            ErstelltAm = jetzt,
+        };
+        var anfrageEmil = new Anfrage
+        {
+            Id = Guid.NewGuid(),
+            RegionId = biel.Id,
+            KontoId = emil.Id,
+            Freitext = "Ich brauche Hilfe beim Einrichten meines neuen Smartphones.",
+            Postleitzahl = "2502",
+            Ort = "Biel/Bienne",
+            Prioritaet = Prioritaet.Niedrig,
+            ErstelltAm = jetzt,
+        };
+        datenbank.Anfragen.AddRange(anfrageAnna, anfrageEmil);
+
+        // Erster Eintrag im Verlauf wie bei jeder erfassten Anfrage: offen, ausgelöst von der anfragenden Person.
+        foreach (var anfrage in new[] { anfrageAnna, anfrageEmil })
+        {
+            datenbank.Statusverlauf.Add(new Statuseintrag
             {
-                RegionId = bern,
-                KontoId = anna.Id,
-                KategorieId = kategorien["sanitaer-elektro"].Id,
-                Erfassungsweg = Erfassungsweg.Kategorieauswahl,
-                EinordnungKonfidenz = 1.0,
-                Freitext = "Der Wasserhahn in der Küche tropft stark.",
-                Postleitzahl = "3011",
-                Ort = "Bern",
-                Zeitfenster = "heute zwischen 17 und 19 Uhr",
-                ErstelltAm = jetzt,
-            },
-            new Anfrage
-            {
-                RegionId = biel.Id,
-                KontoId = emil.Id,
-                Freitext = "Ich brauche Hilfe beim Einrichten meines neuen Smartphones.",
-                Postleitzahl = "2502",
-                Ort = "Biel/Bienne",
-                Prioritaet = Prioritaet.Niedrig,
-                ErstelltAm = jetzt,
+                Id = Guid.NewGuid(),
+                RegionId = anfrage.RegionId,
+                AnfrageId = anfrage.Id,
+                Status = AnfrageStatus.Offen,
+                Zeitpunkt = jetzt,
+                Ausloeser = Statusausloeser.Anfragende,
             });
+        }
 
         await datenbank.SaveChangesAsync(abbruch);
+        return true;
     }
 }

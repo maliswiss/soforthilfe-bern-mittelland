@@ -7,6 +7,9 @@ public static class ProtokollAktionen
 {
     public const string NotfallStopp = "Notfall.Stopp";
 
+    // Anmeldung nach zu vielen Fehlversuchen mit derselben Adresse vorübergehend gesperrt, ohne die Adresse.
+    public const string AnmeldungBegrenzt = "Anmeldung.Begrenzt";
+
     // Weg der Einordnung einer neuen Anfrage, ohne Freitext und ohne Personendaten.
     public const string AnfrageEingeordnet = "Anfrage.Eingeordnet";
 
@@ -43,7 +46,11 @@ public static class ProtokollAktionen
     public const string ProfilEntsperrt = "Profil.Entsperrt";
     public const string BeanstandungGeklaert = "Anfrage.BeanstandungGeklaert";
 
+    // Auswertung erstellt, mit Zeitraum und gegebenenfalls gewählter Region, ohne Zahlen.
+    public const string AuswertungErstellt = "Auswertung.Erstellt";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
     public const string ObjektHelferprofil = "Helferprofil";
+    public const string ObjektAuswertung = "Auswertung";
 }

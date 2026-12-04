@@ -137,12 +137,16 @@ if (app.Configuration.GetValue<bool>("Datenbank:MigrationBeimStart"))
 await app.Services.LeseOrtschaftenEinAsync(app.Configuration);
 
 // Testdaten mit fiktiven Personen nur auf ausdrücklichen Wunsch laden (Testdaten__Laden=true).
-if (app.Configuration.GetValue<bool>("Testdaten:Laden"))
-{
-    await app.Services.LadeTestdatenAsync(app.Configuration["TESTDATEN_PASSWORT"]);
-}
+var testdatenGeladen = app.Configuration.GetValue<bool>("Testdaten:Laden")
+    && await app.Services.LadeTestdatenAsync(app.Configuration["TESTDATEN_PASSWORT"]);
 
 // Helferprofile ohne Standort erhalten den Punkt ihrer Postleitzahl, damit die Kandidatensuche sie findet.
 await app.Services.ErgaenzeStandorteAsync();
+
+// Neu geladene Testanfragen erhalten danach ihre Vorschläge wie jede erfasste Anfrage.
+if (testdatenGeladen)
+{
+    await app.Services.ErzeugeTestvorschlaegeAsync();
+}
 
 await app.RunAsync();

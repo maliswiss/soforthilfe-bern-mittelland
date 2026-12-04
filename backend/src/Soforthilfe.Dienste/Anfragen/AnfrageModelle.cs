@@ -70,3 +70,22 @@ public enum AnfrageFehler
 /// «NotfallGrund» das erkannte Wort; die Anfrage wird dann nicht gespeichert.
 /// </summary>
 public sealed record AnfrageErgebnis(AnfrageInfo? Anfrage, AnfrageFehler? Fehler, string? NotfallGrund = null);
+
+/// <summary>
+/// Gründe, warum die Kategorie einer Anfrage nicht nachträglich gewählt werden kann.
+/// </summary>
+public enum KategorieWahlFehler
+{
+    // Die Anfrage gibt es nicht, oder sie gehört nicht zum Konto.
+    NichtGefunden,
+
+    KategorieUnbekannt,
+
+    // Die Anfrage hat bereits eine Kategorie oder ist nicht mehr offen.
+    NichtMoeglich,
+}
+
+/// <summary>
+/// Ergebnis der nachträglichen Kategoriewahl: die Anfrage mit Kategorie und der Anzahl neuer Vorschläge, oder ein Fehler.
+/// </summary>
+public sealed record KategorieWahlErgebnis(AnfrageInfo? Anfrage, int Vorschlaege, KategorieWahlFehler? Fehler);

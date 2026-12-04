@@ -45,6 +45,13 @@ const routen = [
     meta: { anmeldung: true, rolle: 'Koordination' }
   },
   {
+    path: '/auswertung',
+    name: 'auswertung',
+    component: () => import('../views/AuswertungView.vue'),
+    // Koordination: eigene Region; Plattformbetrieb: alle Regionen
+    meta: { anmeldung: true, rolle: ['Koordination', 'Plattformbetrieb'] }
+  },
+  {
     path: '/sprachen',
     name: 'sprachen',
     component: () => import('../views/SprachenView.vue'),
@@ -72,7 +79,9 @@ router.beforeEach((ziel) => {
     return { name: 'anmeldung', query: { weiter: ziel.fullPath } };
   }
 
-  if (ziel.meta.rolle && !konto.benutzer?.rollen?.includes(ziel.meta.rolle)) {
+  // «rolle» ist eine Rolle oder eine Liste von Rollen, von denen eine genügt
+  const rollen = [ziel.meta.rolle ?? []].flat();
+  if (rollen.length > 0 && !rollen.some((rolle) => konto.benutzer?.rollen?.includes(rolle))) {
     return { name: 'startseite' };
   }
 

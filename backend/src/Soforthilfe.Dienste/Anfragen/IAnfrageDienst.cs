@@ -12,4 +12,10 @@ public interface IAnfrageDienst
     Task<IReadOnlyList<AnfrageInfo>> ListeAsync(Guid? nurVon, CancellationToken abbruch);
 
     Task<AnfrageInfo?> LiesAsync(Guid id, Guid? nurVon, CancellationToken abbruch);
+
+    /// <summary>
+    /// Kategorie nachträglich wählen, wenn beim Erfassen keine Stufe der Verständniskette entschieden hat; danach
+    /// erzeugt das Smart-Matching die Vorschläge wie beim Erfassen.
+    /// </summary>
+    Task<KategorieWahlErgebnis> KategorieWaehlenAsync(Guid id, Guid kontoId, Guid kategorieId, CancellationToken abbruch);
 }

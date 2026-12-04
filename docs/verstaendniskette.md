@@ -157,6 +157,8 @@ In der Oberfläche zeigt «Wo und wann?» die erkannte Kategorie mit Begründung
 
 Beim Erfassen ohne gewählte Kategorie (`POST /api/anfragen` nur mit Freitext) speichert die Anfrage die erkannte Kategorie; ohne sicheres Ergebnis bleibt sie leer. Ohne `prioritaet` speichert sie die abgeleitete Dringlichkeit.
 
+Eine offene Anfrage ohne Kategorie erhält ihre Kategorie nachträglich mit `POST /api/anfragen/{id}/kategorie` und `{ "kategorieId": "…" }`: nur die anfragende Person, nur einmal (danach `409`). Die Kategorie gilt als Kategorieauswahl; das Smart-Matching erzeugt danach die Vorschläge wie beim Erfassen. Antwort: die Anfrage und die Anzahl neuer Vorschläge. Protokoll `Anfrage.Eingeordnet` mit «Kategorieauswahl nachträglich».
+
 ## Tests
 
 | Test | Prüft |

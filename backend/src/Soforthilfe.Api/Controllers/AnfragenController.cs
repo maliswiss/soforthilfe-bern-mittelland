@@ -137,6 +137,23 @@ public sealed class AnfragenController(
         };
     }
 
+    // Kategorie nachträglich wählen, wenn beim Erfassen keine Stufe entschieden hat; danach folgen die Vorschläge.
+    [Authorize(Roles = Rollen.Hilfesuchende)]
+    [HttpPost("{id:guid}/kategorie")]
+    [Consumes("application/json")]
+    public async Task<IActionResult> KategorieWaehlen(Guid id, KategorieWahl eingabe, CancellationToken abbruch)
+    {
+        var ergebnis = await anfragen.KategorieWaehlenAsync(id, KontoId() ?? Guid.Empty, eingabe.KategorieId, abbruch);
+        return ergebnis.Fehler switch
+        {
+            null => Ok(new { anfrage = ergebnis.Anfrage, vorschlaege = ergebnis.Vorschlaege }),
+            KategorieWahlFehler.NichtGefunden => NotFound(),
+            KategorieWahlFehler.KategorieUnbekannt => Ungueltig("Kategorie unbekannt", "Unbekannte Kategorie.", "kategorieId"),
+            _ => this.Fehler(StatusCodes.Status409Conflict, "Kategorie bereits gewählt",
+                "Diese Anfrage hat bereits eine Kategorie oder ist nicht mehr offen."),
+        };
+    }
+
     // Eigene Anfragen, neueste zuerst.
     [Authorize(Roles = Rollen.Hilfesuchende)]
     [HttpGet("meine")]
@@ -316,3 +333,8 @@ public sealed record BeanstandungEingabe(string? Grund);
 
 /// <summary>Bewertung des Einsatzes: 1 bis 5 Sterne und eine freiwillige Anmerkung mit höchstens 500 Zeichen.</summary>
 public sealed record BewertungEingabe(int? Sterne, string? Text);
+
+/// <summary>
+/// Nachträglich gewählte Kategorie einer Anfrage ohne Kategorie.
+/// </summary>
+public sealed record KategorieWahl(Guid KategorieId);

@@ -134,6 +134,9 @@ const navAktiv = 'bg-tanne-blass text-tanne';
             <RouterLink v-if="konto.istKoordination" :to="{ name: 'koordination' }" :class="navLink" :active-class="navAktiv">
               <Ikone name="users" :groesse="16" />{{ t('kopf.koordination') }}
             </RouterLink>
+            <RouterLink v-if="konto.istKoordination || konto.istPlattformbetrieb" :to="{ name: 'auswertung' }" :class="navLink" :active-class="navAktiv">
+              <Ikone name="chart-column" :groesse="16" />{{ t('kopf.auswertung') }}
+            </RouterLink>
             <RouterLink v-if="konto.istPlattformbetrieb" :to="{ name: 'sprachen' }" :class="navLink" :active-class="navAktiv">
               {{ t('kopf.sprachen') }}
             </RouterLink>

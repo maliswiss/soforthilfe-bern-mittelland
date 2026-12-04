@@ -5,6 +5,7 @@ using Soforthilfe.Api.Anmeldung;
 using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Api.Modelle;
 using Soforthilfe.Dienste.Konten;
+using Soforthilfe.Dienste.Protokoll;
 using Soforthilfe.Dienste.Regionen;
 
 namespace Soforthilfe.Api.Controllers;
@@ -15,7 +16,12 @@ namespace Soforthilfe.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(IKontoDienst konten, IRegionDienst regionen, TokenDienst tokens) : ControllerBase
+public sealed class AuthController(
+    IKontoDienst konten,
+    IRegionDienst regionen,
+    TokenDienst tokens,
+    Anmeldeschutz schutz,
+    IProtokollDienst protokoll) : ControllerBase
 {
     // Neues Konto in der angegebenen Region; die Antwort meldet die Person gleich an.
     [HttpPost("registrierung")]
@@ -65,14 +71,39 @@ public sealed class AuthController(IKontoDienst konten, IRegionDienst regionen, 
     }
 
     // Anmeldung in der Region des Kontos. Gleiche Antwort für unbekannte Adresse, falsches Passwort und fremde Region.
+    // Nach zu vielen Fehlversuchen mit derselben Adresse wird das Passwort gar nicht erst geprüft (429).
     [HttpPost("anmeldung")]
     public async Task<IActionResult> Anmelden(AnmeldungAnfrage anfrage, CancellationToken abbruch)
     {
-        var konto = await konten.AnmeldenAsync(anfrage.EMail, anfrage.Passwort, anfrage.Mandant, abbruch);
+        if (schutz.Wartezeit(anfrage.EMail) is { } wartezeit)
+        {
+            return ZuVieleVersuche(wartezeit);
+        }
 
-        return konto is null
-            ? this.Fehler(StatusCodes.Status401Unauthorized, "Anmeldung fehlgeschlagen", "E-Mail-Adresse oder Passwort ist falsch.")
-            : Ok(Antwort(konto));
+        var konto = await konten.AnmeldenAsync(anfrage.EMail, anfrage.Passwort, anfrage.Mandant, abbruch);
+        if (konto is not null)
+        {
+            schutz.Erfolg(anfrage.EMail);
+            return Ok(Antwort(konto));
+        }
+
+        // Im Protokoll steht nur, dass eine Adresse gesperrt wurde, nie welche.
+        if (schutz.Fehlversuch(anfrage.EMail))
+        {
+            await protokoll.SchreibenAsync(ProtokollAktionen.AnmeldungBegrenzt, null, null, "zu viele Fehlversuche", abbruch);
+        }
+
+        return this.Fehler(StatusCodes.Status401Unauthorized, "Anmeldung fehlgeschlagen", "E-Mail-Adresse oder Passwort ist falsch.");
+    }
+
+    private ObjectResult ZuVieleVersuche(TimeSpan wartezeit)
+    {
+        var minuten = Math.Max(1, (int)Math.Ceiling(wartezeit.TotalMinutes));
+        Response.Headers.RetryAfter = ((int)Math.Ceiling(wartezeit.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return this.Fehler(StatusCodes.Status429TooManyRequests, "Zu viele Fehlversuche",
+            minuten == 1
+                ? "Zu viele Fehlversuche. Bitte versuchen Sie es in einer Minute erneut."
+                : $"Zu viele Fehlversuche. Bitte versuchen Sie es in {minuten} Minuten erneut.");
     }
 
     [Authorize]

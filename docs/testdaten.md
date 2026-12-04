@@ -60,7 +60,7 @@ Alle drei sind jetzt verfügbar, ohne Bewertungen und ohne Einsätze. Nur Bruno 
 | Anna Beispiel | 3011 Bern | Sanitär, Heizung, Elektro | Kategorieauswahl | mittel | «Der Wasserhahn in der Küche tropft stark.», heute zwischen 17 und 19 Uhr |
 | Emil Exempel | 2502 Biel/Bienne | keine | ohne Kategorie | tief | «Ich brauche Hilfe beim Einrichten meines neuen Smartphones.» |
 
-Beide Anfragen sind offen und haben noch keine Vorschläge.
+Beide Anfragen beginnen im Verlauf mit «offen», ausgelöst von der anfragenden Person. Wie jede erfasste Anfrage erhält die Anfrage mit Kategorie beim Laden ihre Vorschläge, nachdem die Profile den Punkt ihrer Postleitzahl haben: Bruno Muster ist vorgeschlagen, die Anfrage hat den Status «Vorschläge vorhanden». Die Anfrage ohne Kategorie bleibt offen, bis Emil Exempel eine Kategorie wählt.
 
 ## Messdaten
 
@@ -79,7 +79,7 @@ Für die [Messung des Matchings](messung-matching.md) kommen 14 weitere fiktive 
 
 | Test | Prüft |
 |---|---|
-| CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 2 Anfragen, 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
+| CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 2 Anfragen, 1 Vorschlag, 3 Einträge im Statusverlauf, 2 Protokolleinträge (Ortschaftenverzeichnis und Vorschlag), 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
 | Schnittstellentests [`tests/api`](../tests/api) | melden sich mit den Testkonten an; ohne `TESTDATEN_PASSWORT` überspringen sich die Tests, die eine Anmeldung brauchen |
 | Oberflächentests [`tests/oberflaeche`](../tests/oberflaeche) | Anmeldung, Vorschau mit Namen und Freigabe durch die Koordination mit den Testkonten |
 

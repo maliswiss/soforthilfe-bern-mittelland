@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  aufruf, anmelden, neueAdresse, neuesKonto, neuesPasswort, tokenInhalt, BERN, BIEL, HELFENDE,
+  aufruf, anmelden, neueAdresse, neuesKonto, neuesPasswort, tokenInhalt, BASIS, BERN, BIEL, HELFENDE,
 } from './hilfen.mjs';
 
 const registrierung = (eMail, passwort, weiteres = {}) => ({
@@ -84,6 +84,35 @@ test('Falsches Passwort, unbekannte Adresse und fremde Region erhalten dieselbe 
     assert.equal(antwort.inhalt.fehler, falsch.inhalt.fehler);
   }
   assert.equal((await aufruf('POST', '/api/auth/anmeldung', { daten: { eMail: adresse, passwort, mandant: BERN } })).status, 200);
+});
+
+test('Nach fünf Fehlversuchen ist die Adresse vorübergehend gesperrt, auch mit richtigem Passwort', async () => {
+  const { adresse, passwort } = await neuesKonto();
+  const anderes = await neuesKonto();
+  const versuch = (eMail, kennwort) => aufruf('POST', '/api/auth/anmeldung', { daten: { eMail, passwort: kennwort, mandant: BERN } });
+
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await versuch(adresse, neuesPasswort())).status, 401, `Fehlversuch ${i + 1}`);
+  }
+
+  // Gesperrt: Das Passwort wird nicht mehr geprüft, Gross- und Kleinschreibung der Adresse ändert nichts
+  const gesperrt = await fetch(`${BASIS}/api/auth/anmeldung`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eMail: adresse.toUpperCase(), passwort, mandant: BERN }),
+  });
+  assert.equal(gesperrt.status, 429);
+  const wartezeit = Number(gesperrt.headers.get('retry-after'));
+  assert.ok(wartezeit > 0 && wartezeit <= 15 * 60, `Retry-After ${wartezeit}`);
+  assert.match((await gesperrt.json()).fehler, /^Zu viele Fehlversuche\. Bitte versuchen Sie es in \d+ Minuten erneut\.$/);
+
+  // Unbekannte Adressen werden genauso gezählt; andere Konten bleiben frei
+  const unbekannt = neueAdresse();
+  for (let i = 0; i < 5; i++) {
+    await versuch(unbekannt, neuesPasswort());
+  }
+  assert.equal((await versuch(unbekannt, neuesPasswort())).status, 429);
+  assert.equal((await versuch(anderes.adresse, anderes.passwort)).status, 200);
 });
 
 test('Das Token enthält nur Kennung, Rolle und Region', async () => {

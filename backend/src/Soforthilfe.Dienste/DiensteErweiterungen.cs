@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Dienste.Anfragen;
 using Soforthilfe.Dienste.Anfragestatus;
+using Soforthilfe.Dienste.Auswertung;
 using Soforthilfe.Dienste.Chat;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Info;
@@ -44,6 +45,12 @@ public static class DiensteErweiterungen
         // Passwort-Hashing ist zustandslos; Konten werden je Anfrage gelesen.
         dienste.AddSingleton<PasswortDienst>();
         dienste.AddScoped<IKontoDienst, KontoDienst>();
+
+        // Fehlversuche bei der Anmeldung je E-Mail-Adresse begrenzen; Standard 5 in 15 Minuten.
+        dienste.AddSingleton(new AnmeldeschutzEinstellungen(
+            konfiguration.GetValue("Anmeldeschutz:Fehlversuche", AnmeldeschutzEinstellungen.Standard.Fehlversuche),
+            konfiguration.GetValue("Anmeldeschutz:Minuten", AnmeldeschutzEinstellungen.Standard.Minuten)).Geprueft());
+        dienste.AddSingleton<Anmeldeschutz>();
 
         // Die Notfallprüfung arbeitet nur mit festen Regeln und ist zustandslos.
         dienste.AddSingleton<INotfallPruefung, NotfallPruefung>();
@@ -91,6 +98,9 @@ public static class DiensteErweiterungen
 
         // Arbeitsplatz der Koordination: Übersicht, Sperre von Helferprofilen, geklärte Beanstandungen.
         dienste.AddScoped<IKoordinationDienst, KoordinationDienst>();
+
+        // Auswertung nach Region und Zeitraum mit Auftragswerten und Vermittlungsgebühren.
+        dienste.AddScoped<IAuswertungDienst, AuswertungDienst>();
 
         // Chat je Anfrage zwischen den beiden Beteiligten.
         dienste.AddScoped<IChatDienst, ChatDienst>();

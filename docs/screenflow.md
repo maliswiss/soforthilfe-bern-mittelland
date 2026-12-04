@@ -65,6 +65,7 @@ Nach der Anmeldung landen Helfende in «Helfen» (ohne Profil mit dem Hinweis, e
 | 11 | Sprachen | `/sprachen` | Plattformbetrieb | importierte Sprachen mit Anzahl Texte und Stand, «Einschalten», «Ausschalten», «Texte ersetzen» und «Löschen»; Sprachdatei importieren mit Prüfung im Browser und deutscher Vorlage ([mehrsprachigkeit.md](mehrsprachigkeit.md)) |
 | 12 | Vorschau | `/vorschau` | offen | «Wer könnte helfen?»: Postleitzahl und Ort, bis drei Helfende mit Begründung, Punktzahl und Preisangaben; ohne Anmeldung Name und Telefonnummer verdeckt, angemeldet mit Namen; «Konto erstellen und Angaben freischalten», «Anmelden» oder «Anfrage erfassen» ([matching.md](matching.md)) |
 | 13 | Helfen | `/helfen` | Helfende | Stand von Verfügbarkeit und Verifizierung, bei einer Sperre der Grund; offene Anfragen ohne Namen, Adresse und Kontaktdaten der anfragenden Person mit «Annehmen» und «Ablehnen»; Einsätze nach der Zusage mit Kontaktdaten, Anrufknopf, «Ich bin unterwegs» und Chat mit der anfragenden Person; «Erledigt» mit Auftragswert und Vorschau der Vermittlungsgebühr, bei kostenlosen Kategorien ohne Betrag; danach Abrechnung, Beanstandung und Bewertung der anfragenden Person ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
+| 14 | Auswertung | `/auswertung` | Koordination, Plattformbetrieb | Zeitraum (Tag, Woche, Monat), Tag und für den Plattformbetrieb die Region; «Bericht erstellen» mit Zusammenfassung in Sätzen, Zahlen, Übersicht je Region, erledigten Einsätzen nach Helfenden und Anfragen im Zeitraum; «CSV herunterladen» und «Drucken» ([auswertung.md](auswertung.md)) |
 
 ## Navigation
 
@@ -73,8 +74,8 @@ Nach der Anmeldung landen Helfende in «Helfen» (ohne Profil mit dem Hinweis, e
 | Ohne Anmeldung | Logo mit Region · So funktioniert es · Für Helfende · Anmelden |
 | Hilfesuchende | Logo mit Region · So funktioniert es · Meine Anfragen · Name · Abmelden |
 | Helfende | Logo mit Region · Helfen · Helferprofil · So funktioniert es · Name · Abmelden |
-| Koordination | Logo mit Region · So funktioniert es · Koordination · Name · Abmelden |
-| Plattformbetrieb | Logo mit Region · So funktioniert es · Sprachen · Name · Abmelden |
+| Koordination | Logo mit Region · Koordination · Auswertung · So funktioniert es · Name · Abmelden |
+| Plattformbetrieb | Logo mit Region · Auswertung · Sprachen · So funktioniert es · Name · Abmelden |
 | Andere Rollen | Logo mit Region · So funktioniert es · Name · Abmelden |
 
 Seiten einer bestimmten Rolle führen ohne diese Rolle zur Startseite; die Schnittstelle prüft die Rolle zusätzlich.
