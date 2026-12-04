@@ -74,6 +74,10 @@ erDiagram
     bool MwstPflichtig
     bool Einsatzbereit
     text Verifizierung
+    text Sperrgrund
+    timestamptz GesperrtAm
+    uuid GesperrtVonId
+    text VerifizierungVorSperre
     bool Partner
     double Bewertungsschnitt
     int AnzahlBewertungen
@@ -104,6 +108,7 @@ erDiagram
     numeric Gebuehrensatz
     timestamptz BeanstandetAm
     varchar Beanstandungsgrund
+    timestamptz BeanstandungGeklaertAm
   }
   ORTSCHAFT {
     int Id PK
@@ -263,6 +268,8 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 24 | `Anfragen.Vermittlungsgebuehr` (`numeric(10,2)`) und `Gebuehrensatz` (`numeric(5,2)`, Prozent), beim Abschluss gespeichert, leer bei kostenlosen Kategorien | ein später geänderter Satz verändert keine abgeschlossenen Einsätze; die Auswertung summiert gespeicherte Beträge ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
 | 25 | `Bewertungen` als eigene Tabelle mit eindeutiger `AnfrageId` und Prüfregel für 1 bis 5 Sterne; `Helferprofile.Bewertungsschnitt` und `AnzahlBewertungen` werden beim Speichern nachgeführt | das Matching liest den Durchschnitt direkt am Profil, ohne bei jedem Vorschlag alle Bewertungen zu zählen; die einzelnen Bewertungen bleiben nachvollziehbar |
 | 26 | `Anfragen.BeanstandetAm` und `Beanstandungsgrund` (höchstens 500 Zeichen) an der Anfrage | höchstens eine Beanstandung je Anfrage, bedingt gesetzt; die Koordination sieht Grund und Betrag an derselben Stelle |
+| 27 | Sperre am Helferprofil: `Sperrgrund` (höchstens 300 Zeichen), `GesperrtAm`, `GesperrtVonId` und `VerifizierungVorSperre`; der Stand der Prüfung wird «Gesperrt» | gesperrte Profile fallen aus jedem Vorschlag, weil das Matching nur verifizierte Profile nimmt; beim Aufheben gilt der gemerkte Stand wieder. Der Grund steht nur hier, nicht im Protokoll ([koordination.md](koordination.md)) |
+| 28 | `Anfragen.BeanstandungGeklaertAm` | die Koordination markiert eine Beanstandung einmal als geklärt; Auftragswert, Gebühr und Grund bleiben unverändert |
 
 ## Testdaten
 

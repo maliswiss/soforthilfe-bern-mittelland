@@ -42,6 +42,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Auswahl, Zusage, Eskalation, Status der Anfrage und Echtzeit-Hinweise | R3 | umgesetzt ([docs/vermittlung.md](docs/vermittlung.md)) |
 | Chat je Anfrage | R3 | umgesetzt ([docs/chat.md](docs/chat.md)) |
 | Abschluss, Vermittlungsgebühr, Bewertung und Auswertung | R3 | in Arbeit ([docs/vermittlung.md](docs/vermittlung.md#abschluss-und-vermittlungsgebühr)) |
+| Arbeitsplatz der Koordination: Handlungsbedarf, Beanstandungen klären, Profile sperren | R3 | umgesetzt ([docs/koordination.md](docs/koordination.md)) |
 | Datenschutz: gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | geplant |
 | Redundanz mit zwei API-Instanzen, Sicherung, Überwachung, Alarmierung per Telegram | R3 | geplant |
 | Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | geplant |

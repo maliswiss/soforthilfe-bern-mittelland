@@ -31,7 +31,7 @@ public sealed record HelferprofilAnfrage(
 }
 
 /// <summary>
-/// Eigenes Helferprofil in der Antwort.
+/// Eigenes Helferprofil in der Antwort. Sperrgrund nur bei einer Sperre durch die Koordination.
 /// </summary>
 public sealed record HelferprofilAntwort(
     Guid Id,
@@ -54,13 +54,14 @@ public sealed record HelferprofilAntwort(
     int? NachtzuschlagProzent,
     int? WochenendzuschlagProzent,
     bool MwstPflichtig,
-    bool PreiseErforderlich)
+    bool PreiseErforderlich,
+    string? Sperrgrund)
 {
     public static HelferprofilAntwort Aus(HelferprofilInfo p) => new(
         p.Id, p.Typ, p.Betriebsname, p.Beschreibung, p.Plz, p.Ort, p.RadiusKm, p.JetztVerfuegbar, p.Verifizierung, p.Partner,
         p.Bewertungsschnitt, p.AnzahlBewertungen, p.AnzahlEinsaetze, p.Skills.Select(SkillAntwort.Aus).ToList(),
         p.Adresse, p.Preise.AnfahrtChf, p.Preise.StundenansatzChf, p.Preise.NachtzuschlagProzent,
-        p.Preise.WochenendzuschlagProzent, p.Preise.MwstPflichtig, p.PreiseErforderlich);
+        p.Preise.WochenendzuschlagProzent, p.Preise.MwstPflichtig, p.PreiseErforderlich, p.Sperrgrund);
 }
 
 /// <summary>

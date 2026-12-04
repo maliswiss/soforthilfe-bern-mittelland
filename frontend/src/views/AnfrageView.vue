@@ -92,8 +92,9 @@ async function ausfuehren(kennung, schritt) {
 
 const anfragen = (vorschlag) =>
   ausfuehren(vorschlag.id, async () => {
+    // Keine eigene Meldung: Der Stand über der Liste nennt die angefragten Personen bereits
     vorschlaege.value = await senden(`/anfragen/${route.params.id}/vorschlaege/${vorschlag.id}/anfragen`, undefined, konto.token);
-    return t('vermittlung.angefragtMeldung', { name: nameVon(vorschlag) });
+    return '';
   });
 
 const alleAnfragen = () =>

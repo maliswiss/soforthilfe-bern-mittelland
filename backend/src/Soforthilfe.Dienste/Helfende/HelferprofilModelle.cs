@@ -38,7 +38,8 @@ public sealed record HelferprofilInfo(
     IReadOnlyList<SkillInfo> Skills,
     string? Adresse,
     Preisangaben Preise,
-    bool PreiseErforderlich);
+    bool PreiseErforderlich,
+    string? Sperrgrund);
 
 /// <summary>
 /// Gründe, warum ein Helferprofil nicht gespeichert wird.

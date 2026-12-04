@@ -65,6 +65,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<DateTimeOffset?>("BeanstandetAm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("BeanstandungGeklaertAm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Beanstandungsgrund")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -223,6 +226,12 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<int>("EinsatzradiusKm")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("GesperrtAm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("GesperrtVonId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("KontoId")
                         .HasColumnType("uuid");
 
@@ -248,6 +257,10 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<Guid>("RegionId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Sperrgrund")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<Point>("Standort")
                         .HasColumnType("geography (Point, 4326)");
 
@@ -266,6 +279,10 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasDefaultValue("Unverifiziert");
+
+                    b.Property<string>("VerifizierungVorSperre")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<int?>("WochenendzuschlagProzent")
                         .HasColumnType("integer");

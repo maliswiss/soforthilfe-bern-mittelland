@@ -11,8 +11,9 @@ const { t, te } = useI18n();
 const hinweise = useHinweise();
 const konto = useKonto();
 
-// Die Koordination erhält «an-koordination» mit eigenem Text und Ziel.
-const schluessel = (art) => (art === 'an-koordination' && konto.istKoordination ? 'an-koordination-koordination' : art);
+// Die Koordination erhält «an-koordination» und «beanstandet» mit eigenem Text und dem Ziel «Koordination».
+const fuerKoordination = ['an-koordination', 'beanstandet'];
+const schluessel = (art) => (fuerKoordination.includes(art) && konto.istKoordination ? `${art}-koordination` : art);
 const titel = (art) => (te(`echtzeit.${schluessel(art)}.titel`) ? t(`echtzeit.${schluessel(art)}.titel`) : t('echtzeit.unbekannt'));
 const text = (art) => (te(`echtzeit.${schluessel(art)}.text`) ? t(`echtzeit.${schluessel(art)}.text`) : '');
 
@@ -33,12 +34,12 @@ const ikone = {
 };
 
 function ziel(hinweis) {
+  if (konto.istKoordination) {
+    return { name: 'koordination' };
+  }
   // Nachrichten: Helfende arbeiten in «Helfen», Anfragende auf der Seite der Anfrage
   if (['neue-anfrage', 'nicht-mehr-offen', 'abgebrochen', 'beanstandet', 'bewertet'].includes(hinweis.art) || (hinweis.art === 'nachricht' && konto.istHelfende)) {
     return { name: 'helfen' };
-  }
-  if (hinweis.art === 'an-koordination' && konto.istKoordination) {
-    return { name: 'koordination' };
   }
   return { name: 'anfrage', params: { id: hinweis.anfrageId } };
 }

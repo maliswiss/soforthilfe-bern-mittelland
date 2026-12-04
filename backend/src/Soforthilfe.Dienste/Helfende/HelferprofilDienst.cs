@@ -194,5 +194,6 @@ public sealed partial class HelferprofilDienst(
             .ToList(),
         p.Adresse,
         Preise(p),
-        p.Skills.Any(s => s.Kategorie?.Kostenpflichtig == true));
+        p.Skills.Any(s => s.Kategorie?.Kostenpflichtig == true),
+        p.Sperrgrund);
 }

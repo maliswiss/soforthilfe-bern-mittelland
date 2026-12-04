@@ -59,6 +59,12 @@ public sealed class VermittlungDienst(
             return null;
         }
 
+        // Ein gesperrtes Profil erhält keine Anfragen; laufende Einsätze stehen in «Einsätze».
+        if (await GesperrtAsync(profilId, abbruch))
+        {
+            return [];
+        }
+
         // Vorschläge, die noch nicht angefragt sind, sieht die helfende Person nicht.
         var liste = await datenbank.Vorschlaege
             .AsNoTracking()
@@ -98,6 +104,11 @@ public sealed class VermittlungDienst(
         if (await ProfilIdAsync(kontoId, abbruch) is not Guid profilId)
         {
             return VermittlungErgebnis<EinsatzInfo>.Mit(VermittlungFehler.KeinProfil);
+        }
+
+        if (await GesperrtAsync(profilId, abbruch))
+        {
+            return VermittlungErgebnis<EinsatzInfo>.Mit(VermittlungFehler.ProfilGesperrt);
         }
 
         var vorschlag = await datenbank.Vorschlaege.FirstOrDefaultAsync(v => v.Id == vorschlagId && v.HelferprofilId == profilId, abbruch);
@@ -322,6 +333,9 @@ public sealed class VermittlungDienst(
             }
         }
     }
+
+    private Task<bool> GesperrtAsync(Guid profilId, CancellationToken abbruch) =>
+        datenbank.Helferprofile.AnyAsync(p => p.Id == profilId && p.Verifizierung == Verifizierungsstatus.Gesperrt, abbruch);
 
     private Task<Guid?> ProfilIdAsync(Guid kontoId, CancellationToken abbruch) =>
         datenbank.Helferprofile

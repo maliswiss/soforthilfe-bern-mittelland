@@ -42,7 +42,8 @@ public static class Hinweisarten
     // An die anfragende Person: Die zusagende Person hat den Einsatz als erledigt gemeldet.
     public const string Erledigt = "erledigt";
 
-    // An die zusagende Person: Die anfragende Person hat den gemeldeten Auftragswert beanstandet.
+    // An die zusagende Person und die Koordination der Region: Die anfragende Person hat den gemeldeten Auftragswert
+    // beanstandet.
     public const string Beanstandet = "beanstandet";
 
     // An die zusagende Person: Die anfragende Person hat den Einsatz bewertet.

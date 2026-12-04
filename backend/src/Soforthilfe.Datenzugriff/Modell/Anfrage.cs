@@ -79,6 +79,9 @@ public sealed class Anfrage
 
     public string? Beanstandungsgrund { get; set; }
 
+    // Die Koordination hat die Beanstandung mit beiden Seiten geklärt; danach steht sie nicht mehr im Handlungsbedarf.
+    public DateTimeOffset? BeanstandungGeklaertAm { get; set; }
+
     // Bewertung der anfragenden Person nach dem Abschluss, höchstens eine.
     public Bewertung? Bewertung { get; set; }
 }

@@ -383,7 +383,48 @@
     "protokollHinweis": "Le journal est une preuve technique et est tenu en allemand.",
     "zeitpunkt": "Date et heure",
     "aktion": "Action",
-    "detail": "Détail"
+    "detail": "Détail",
+    "einleitung": "Demandes sans acceptation, montants contestés, justificatifs et profils d’aidant·e·s de la région en un coup d’œil.",
+    "zahlBeiKoordination": "Auprès de la coordination",
+    "zahlBeanstandungen": "Montants contestés",
+    "zahlOffen": "Demandes ouvertes",
+    "zahlLaufend": "Interventions en cours",
+    "zahlNachweise": "Justificatifs en vérification",
+    "handlungsbedarf": "À traiter",
+    "keinHandlungsbedarf": "Rien à traiter : aucune demande n’attend la coordination et aucun montant n’est contesté.",
+    "kontaktHinweis": "Les coordonnées servent uniquement à clarifier ces cas.",
+    "ohneZusageTitel": "Sans acceptation, auprès de la coordination",
+    "seit": "auprès de la coordination depuis le {zeit}",
+    "angefragt": "{angefragt} sur {vorschlaege} propositions sollicitées",
+    "anfragende": "Personne demandeuse",
+    "helfende": "Partie aidante",
+    "keinTelefon": "aucun numéro de téléphone indiqué",
+    "beanstandungTitel": "Montant contesté",
+    "beanstandetAm": "contesté le {zeit}",
+    "geklaert": "Marquer comme clarifié",
+    "geklaertMeldung": "La contestation est marquée comme clarifiée.",
+    "offeneTitel": "Demandes ouvertes sans acceptation",
+    "keineOffenen": "Aucune autre demande n’attend actuellement une acceptation.",
+    "mehrOffene": "Affichage des {anzahl} demandes les plus urgentes sur {gesamt} demandes ouvertes.",
+    "erfasstAm": "enregistrée le {zeit}",
+    "helfendeTitel": "Aidant·e·s et entreprises",
+    "helfendeEinleitung": "Les profils bloqués n’apparaissent dans aucune proposition et ne peuvent pas soumettre de justificatifs. Les interventions en cours peuvent être clôturées normalement.",
+    "suchen": "Rechercher un nom, un NPA ou une localité",
+    "keineHelfenden": "Aucun profil correspondant.",
+    "mehrHelfende": "{anzahl} autres profils ; veuillez affiner la recherche.",
+    "einsaetze": "{anzahl} interventions, dont {laufend} en cours",
+    "sperren": "Bloquer le profil",
+    "sperrenFrage": "Voulez-vous vraiment bloquer le profil de {name} ?",
+    "sperrenFolgen": "Le profil n’apparaîtra plus dans aucune proposition. La personne voit le motif dans son profil.",
+    "sperrgrund": "Motif du blocage",
+    "sperrgrundBeispiel": "Par exemple : plusieurs signalements de rendez-vous non respectés.",
+    "sperrenJa": "Oui, bloquer",
+    "abbrechen": "Annuler",
+    "grundZuKurz": "Veuillez indiquer le motif du blocage (au moins 5 caractères).",
+    "gesperrtMeldung": "Le profil de {name} est bloqué.",
+    "gesperrtSeit": "bloqué depuis le {zeit}",
+    "entsperren": "Lever le blocage",
+    "entsperrtMeldung": "Le blocage de {name} est levé."
   },
   "sprachverwaltung": {
     "titel": "Langues de l’interface",
@@ -479,7 +520,6 @@
     "personAnfragen": "Solliciter cette personne",
     "betriebAnfragen": "Solliciter cette entreprise",
     "gesendet": "Demande envoyée. Les coordonnées deviennent visibles après l’acceptation.",
-    "angefragtMeldung": "{name} est sollicité·e. Dès qu’une réponse arrive, un avis s’affiche ici.",
     "alleMeldung": "Une personne sollicitée. La première acceptation compte. | {anzahl} personnes sollicitées. La première acceptation compte.",
     "erweitertMeldung": "Recherche étendue à {km} km. Aucune nouvelle proposition. | Recherche étendue à {km} km. Une nouvelle proposition. | Recherche étendue à {km} km. {anzahl} nouvelles propositions.",
     "suchradius": "Rayon de recherche {km} km",
@@ -595,6 +635,10 @@
     "bewertet": {
       "titel": "Nouvelle évaluation",
       "text": "La personne demandeuse a évalué votre intervention."
+    },
+    "beanstandet-koordination": {
+      "titel": "Montant contesté",
+      "text": "Une personne demandeuse a contesté un montant annoncé. Veuillez le clarifier avec les deux parties."
     }
   },
   "chat": {
@@ -657,5 +701,10 @@
     "zustandBetrag": "L’intervention est terminée. {name} annonce un montant de {betrag}. Veuillez vérifier le montant et évaluer l’intervention.",
     "zustandBeanstandet": "Vous avez contesté le montant annoncé. La coordination examine le cas et vous contactera.",
     "zustandBewertet": "L’intervention est terminée. Merci pour votre évaluation."
+  },
+  "sperre": {
+    "titel": "Votre profil est bloqué.",
+    "grund": "Motif : {grund}",
+    "text": "Veuillez contacter la coordination. Vous pouvez clôturer normalement les interventions en cours."
   }
 }

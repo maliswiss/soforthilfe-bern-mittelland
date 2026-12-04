@@ -9,7 +9,7 @@ namespace Soforthilfe.Dienste.Rueckmeldungen;
 
 /// <summary>
 /// Beanstandung und Bewertung in der Region der laufenden Anfrage. Der Einsatz bleibt abgeschlossen; die zusagende
-/// Person erhält einen Hinweis in Echtzeit. Im Protokoll stehen nur Betrag oder Sterne, nie der Grund oder die
+/// Person erhält einen Hinweis in Echtzeit, bei einer Beanstandung auch die Koordination der Region. Im Protokoll stehen nur Betrag oder Sterne, nie der Grund oder die
 /// Anmerkung.
 /// </summary>
 public sealed class RueckmeldungDienst(
@@ -54,6 +54,14 @@ public sealed class RueckmeldungDienst(
         await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageBeanstandet, ProtokollAktionen.ObjektAnfrage,
             anfrageId.ToString(), string.Create(CultureInfo.InvariantCulture, $"Auftragswert CHF {anfrage.Auftragswert:0.00}"), abbruch);
         await AnZusagendeAsync(anfrage, Hinweisarten.Beanstandet, abbruch);
+
+        // Die Koordination der Region klärt den Betrag und erhält denselben Hinweis.
+        var region = await datenbank.Regionen
+            .AsNoTracking()
+            .Where(r => r.Id == anfrage.RegionId)
+            .Select(r => r.Kennung)
+            .FirstAsync(abbruch);
+        await hinweise.AnKoordinationAsync(region, new Hinweis(Hinweisarten.Beanstandet, anfrageId), abbruch);
         return null;
     }
 

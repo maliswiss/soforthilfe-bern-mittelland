@@ -88,7 +88,7 @@ Jeder Schritt meldet sich bei der anderen Seite sofort, ohne dass die Oberfläch
 | `unterwegs` | anfragende Person | die zusagende Person ist unterwegs |
 | `erledigt` | anfragende Person | die zusagende Person hat den Einsatz abgeschlossen |
 | `abgebrochen` | zusagende Person | die anfragende Person hat abgebrochen; angefragte Personen ohne Antwort erhalten `nicht-mehr-offen` |
-| `beanstandet` | zusagende Person | die anfragende Person hat den gemeldeten Auftragswert beanstandet |
+| `beanstandet` | zusagende Person und Koordination der Region | die anfragende Person hat den gemeldeten Auftragswert beanstandet |
 | `bewertet` | zusagende Person | die anfragende Person hat den Einsatz bewertet |
 
 Ein Hinweis enthält nur Art, Anfrage, Vorschlag und Zeitpunkt, keine Namen, Texte oder Kontaktdaten:
@@ -170,10 +170,10 @@ Nach dem Abschluss meldet sich die anfragende Person zurück: Sie kann den gemel
 |---|---|---|
 | 1 | Nur die anfragende Person, nur nach dem Abschluss | eigene Anfrage im Status «erledigt»; fremde Anfragen gelten als nicht vorhanden (`404`) |
 | 2 | Beanstandung des gemeldeten Auftragswerts | nur bei kostenpflichtigen Kategorien, höchstens einmal; Grund in eigenen Worten, 5 bis 500 Zeichen; gesetzt in einem bedingten Schritt, bei zwei gleichzeitigen gilt die erste |
-| 3 | Gebühr bleibt bis zur Klärung | Auftragswert und Vermittlungsgebühr bleiben gespeichert; die Beanstandung ist mit Zeitpunkt und Grund an der Anfrage sichtbar, für die anfragende und die zusagende Person und die Koordination der Region |
+| 3 | Gebühr bleibt bis zur Klärung | Auftragswert und Vermittlungsgebühr bleiben gespeichert; die Beanstandung ist mit Zeitpunkt und Grund an der Anfrage sichtbar, für die anfragende und die zusagende Person und die Koordination der Region; die Koordination markiert sie nach der Klärung als geklärt ([koordination.md](koordination.md#beanstandung-klären)) |
 | 4 | Bewertung mit 1 bis 5 Sternen | höchstens eine je Anfrage, auch bei kostenlosen Kategorien; Anmerkung freiwillig, höchstens 500 Zeichen; der eindeutige Index auf der Anfrage verhindert eine zweite |
 | 5 | Durchschnitt im Helferprofil | Bewertung und neuer Durchschnitt in derselben Transaktion; der Durchschnitt wird in einem Schritt aus den Werten der Zeile berechnet, so zählen auch gleichzeitige Bewertungen anderer Anfragen |
-| 6 | Hinweis an die zusagende Person | `beanstandet` oder `bewertet` in Echtzeit, erst nach dem Speichern |
+| 6 | Hinweis an die zusagende Person | `beanstandet` oder `bewertet` in Echtzeit, erst nach dem Speichern; `beanstandet` auch an die Koordination der Region |
 | 7 | Protokoll ohne Grund und Anmerkung | nur der gemeldete Betrag oder die Sterne |
 
 In der Oberfläche meldet die helfende Person den Abschluss in «Helfen» mit «Erledigt»: bei kostenpflichtigen Kategorien mit Auftragswert (auch mit Komma, zum Beispiel «180,50») und Vorschau der Vermittlungsgebühr, bei kostenlosen ohne Betrag. Die anfragende Person sieht auf der Seite ihrer Anfrage den gemeldeten Betrag, ohne die Gebühr, und kann ihn mit Grund beanstanden; darunter bewertet sie den Einsatz mit 1 bis 5 Sternen (Optionsfelder, mit der Tastatur bedienbar) und einer freiwilligen Anmerkung. Hinweise, Beanstandung und Bewertung erscheinen auf beiden Seiten ohne Neuladen.

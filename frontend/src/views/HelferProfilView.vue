@@ -7,6 +7,7 @@ import { betragLesen, prozentLesen } from '../api/betrag';
 import { istKostenpflichtig } from '../api/telefon';
 import { useKonto } from '../stores/konto';
 import HinweisFeld from '../components/HinweisFeld.vue';
+import SperrHinweis from '../components/SperrHinweis.vue';
 import OrtEingabe from '../components/OrtEingabe.vue';
 import PreisAngaben from '../components/PreisAngaben.vue';
 import { faehigkeitName } from '../api/datentexte';
@@ -38,6 +39,8 @@ const preise = ref({
 
 const profilVorhanden = ref(false);
 const verifizierung = ref(null);
+// Grund einer Sperre durch die Koordination; gesperrte Profile reichen keine Nachweise ein
+const sperrgrund = ref(null);
 const jetztVerfuegbar = ref(true);
 const verfuegbarkeitLaeuft = ref(false);
 const nachweise = ref([]);
@@ -96,6 +99,7 @@ function uebernehmen(profil) {
     mwstPflichtig: profil.mwstPflichtig
   };
   verifizierung.value = profil.verifizierung;
+  sperrgrund.value = profil.verifizierung === 4 ? profil.sperrgrund ?? '' : null;
   jetztVerfuegbar.value = profil.jetztVerfuegbar;
   profilVorhanden.value = true;
 }
@@ -384,6 +388,8 @@ async function nachweisEinreichen() {
     </p>
 
     <p v-if="!profilVorhanden" class="karte mt-4 text-grau">{{ t('profil.zuerstProfil') }}</p>
+
+    <SperrHinweis v-else-if="sperrgrund !== null" :grund="sperrgrund" class="mt-4" />
 
     <template v-else>
       <form class="karte mt-4 space-y-4" novalidate @submit.prevent="nachweisEinreichen">

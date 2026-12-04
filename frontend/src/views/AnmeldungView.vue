@@ -21,11 +21,12 @@ async function anmelden() {
   laeuft.value = true;
   try {
     await konto.anmelden(eMail.value.trim(), passwort.value);
-    // Jede Rolle landet auf ihrer Arbeitsseite: Anfragen, Helferprofil oder Koordination
+    // Jede Rolle landet auf ihrer Arbeitsseite: Anfragen, Helfen (mit Hinweis, falls noch kein Profil besteht) oder
+    // Koordination
     const standardziel = konto.istHilfesuchende
       ? { name: 'meine-anfragen' }
       : konto.istHelfende
-        ? { name: 'helferprofil' }
+        ? { name: 'helfen' }
         : konto.istKoordination
           ? { name: 'koordination' }
           : { name: 'startseite' };

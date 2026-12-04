@@ -15,6 +15,7 @@ import { useHinweise } from '../stores/hinweise';
 import { kategorieName } from '../api/datentexte';
 import { kategorieBild } from '../api/bilder';
 import HinweisFeld from '../components/HinweisFeld.vue';
+import SperrHinweis from '../components/SperrHinweis.vue';
 import PrioritaetsMarke from '../components/PrioritaetsMarke.vue';
 import StatusMarke from '../components/StatusMarke.vue';
 import Ikone from '../components/Ikone.vue';
@@ -175,6 +176,8 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
       </span>
     </RouterLink>
   </div>
+
+  <SperrHinweis v-if="profil?.verifizierung === 4" :grund="profil.sperrgrund ?? ''" class="mt-5" />
 
   <HinweisFeld v-if="meldung" :meldung="meldung" class="mt-5 rounded-xl" />
   <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" class="mt-5 rounded-xl" />

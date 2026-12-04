@@ -98,7 +98,10 @@ test('Die Koordination gibt einen Nachweis frei, die helfende Person sieht den n
 
   // Die helfende Person sieht den Stand und die Bemerkung
   await page.getByRole('button', { name: 'Abmelden' }).click();
+  // Helfende landen nach der Anmeldung in «Helfen» und öffnen von dort ihr Profil
   await anmelden(page, adresse, passwort);
+  await expect(page).toHaveURL(/\/helfen$/);
+  await page.getByRole('link', { name: 'Helferprofil' }).click();
   await expect(page).toHaveURL(/\/helfen\/profil$/);
   await expect(page.locator('[data-test=verifizierungsstand]')).toHaveText('Aktueller Stand: verifiziert');
   await expect(page.locator('[data-test=nachweise] li').first()).toContainText('Bemerkung der Koordination: Eintrag im UID-Register geprüft');
@@ -128,7 +131,8 @@ test('Verfügbarkeit und Einsatzradius gelten ohne neue Prüfung, ein neuer Ort 
 
   const fehler = konsoleBeobachten(page);
   await anmelden(page, adresse, passwort);
-  await expect(page).toHaveURL(/\/helfen\/profil$/);
+  await expect(page).toHaveURL(/\/helfen$/);
+  await page.getByRole('link', { name: 'Helferprofil' }).click();
   const stand = page.locator('[data-test=verifizierungsstand]');
   const verfuegbarkeit = page.locator('[data-test=verfuegbarkeit]');
   await expect(stand).toHaveText('Aktueller Stand: verifiziert');

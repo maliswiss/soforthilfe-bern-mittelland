@@ -9,6 +9,7 @@ using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Info;
 using Soforthilfe.Dienste.Kategorien;
 using Soforthilfe.Dienste.Konten;
+using Soforthilfe.Dienste.Koordination;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Nachweise;
 using Soforthilfe.Dienste.Notfall;
@@ -87,6 +88,9 @@ public static class DiensteErweiterungen
 
         // Beanstandung und Bewertung der anfragenden Person nach dem Abschluss.
         dienste.AddScoped<IRueckmeldungDienst, RueckmeldungDienst>();
+
+        // Arbeitsplatz der Koordination: Übersicht, Sperre von Helferprofilen, geklärte Beanstandungen.
+        dienste.AddScoped<IKoordinationDienst, KoordinationDienst>();
 
         // Chat je Anfrage zwischen den beiden Beteiligten.
         dienste.AddScoped<IChatDienst, ChatDienst>();

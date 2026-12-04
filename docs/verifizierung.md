@@ -47,6 +47,7 @@ stateDiagram-v2
     Abgelehnt --> InPruefung: neuer Nachweis
     Verifiziert --> InPruefung: prüfrelevante Angabe geändert
     Verifiziert --> Gesperrt: Koordination sperrt
+    Gesperrt --> Verifiziert: Koordination hebt auf (Stand vor der Sperre)
 ```
 
 Ein abgelehnter Zusatznachweis ändert ein verifiziertes Profil nicht; solange weitere Nachweise offen sind, bleibt das Profil in Prüfung.
@@ -57,7 +58,7 @@ Ein abgelehnter Zusatznachweis ändert ein verifiziertes Profil nicht; solange w
 | Einreichen | setzt den Nachweis und das Profil auf «in Prüfung» |
 | Erneut einreichen | ein offener Nachweis derselben Art wird ersetzt, nicht verdoppelt |
 | Prüfrelevante Änderung | ändern sich Typ, Betriebsname, Postleitzahl, Ort, Adresse oder Fähigkeiten eines verifizierten Profils, steht es wieder in Prüfung, und die freigegebenen Nachweise liegen der Koordination erneut vor; Preise, Beschreibung und Radius nicht |
-| Gesperrt | ein gesperrtes Profil kann keine Nachweise einreichen (`403`); ein Entscheid hebt die Sperre nicht auf |
+| Gesperrt | die Koordination sperrt ein Profil jeden Stands mit Grund ([koordination.md](koordination.md#profil-sperren)); ein gesperrtes Profil kann keine Nachweise einreichen (`403`); ein Entscheid hebt die Sperre nicht auf, nur «Sperre aufheben», danach gilt der Stand vor der Sperre |
 | Freigabe | die Koordination der Region gibt einen offenen Nachweis frei; das Profil ist damit verifiziert |
 | Ablehnung | ohne weitere offene Nachweise und ohne anderen freigegebenen Nachweis ist das Profil abgelehnt; ein neuer Nachweis bringt es wieder in Prüfung |
 | Bemerkung | freiwillig, höchstens 500 Zeichen; die helfende Person sieht sie bei ihren Nachweisen |

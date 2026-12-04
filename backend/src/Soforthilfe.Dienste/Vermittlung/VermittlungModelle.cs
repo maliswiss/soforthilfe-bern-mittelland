@@ -76,6 +76,9 @@ public enum VermittlungFehler
     // Jemand hat bereits zugesagt, oder die Anfrage ist abgeschlossen.
     AnfrageNichtOffen,
 
+    // Das Helferprofil ist durch die Koordination gesperrt; laufende Einsätze bleiben davon unberührt.
+    ProfilGesperrt,
+
     // Die Person wurde bereits angefragt oder hat schon geantwortet.
     BereitsAngefragt,
 

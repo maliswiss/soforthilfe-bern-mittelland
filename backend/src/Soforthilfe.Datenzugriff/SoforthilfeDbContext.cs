@@ -117,6 +117,8 @@ public sealed class SoforthilfeDbContext : DbContext
                 .HasDefaultValue(Helfertyp.Privatperson).ValueGeneratedNever();
             profil.Property(h => h.Verifizierung).HasConversion<string>().HasMaxLength(20)
                 .HasDefaultValue(Verifizierungsstatus.Unverifiziert).ValueGeneratedNever();
+            profil.Property(h => h.Sperrgrund).HasMaxLength(300);
+            profil.Property(h => h.VerifizierungVorSperre).HasConversion<string>().HasMaxLength(20);
 
             // Ein Konto hat höchstens ein Helferprofil.
             profil.HasOne(h => h.Konto).WithOne().HasForeignKey<Helferprofil>(h => h.KontoId).OnDelete(DeleteBehavior.Cascade);

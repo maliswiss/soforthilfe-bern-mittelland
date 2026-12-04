@@ -60,6 +60,16 @@ public sealed class Helferprofil
 
     public List<Verifizierung> Verifizierungen { get; set; } = [];
 
+    // Sperre durch die Koordination der Region: Grund (wird der Person angezeigt), Zeitpunkt, sperrendes Konto und der
+    // Stand der Prüfung vor der Sperre, der beim Aufheben wieder gilt. Gesperrte Profile erscheinen in keinem Vorschlag.
+    public string? Sperrgrund { get; set; }
+
+    public DateTimeOffset? GesperrtAm { get; set; }
+
+    public Guid? GesperrtVonId { get; set; }
+
+    public Verifizierungsstatus? VerifizierungVorSperre { get; set; }
+
     // Partner-Abo; wirkt im Matching nur bei gleichwertigen Vorschlägen.
     public bool Partner { get; set; }
 

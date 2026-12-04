@@ -38,6 +38,12 @@ public static class ProtokollAktionen
     public const string AnfrageBeanstandet = "Anfrage.Beanstandet";
     public const string AnfrageBewertet = "Anfrage.Bewertet";
 
+    // Koordination: Helferprofil sperren und entsperren (ohne Grund), Beanstandung als geklärt markieren.
+    public const string ProfilGesperrt = "Profil.Gesperrt";
+    public const string ProfilEntsperrt = "Profil.Entsperrt";
+    public const string BeanstandungGeklaert = "Anfrage.BeanstandungGeklaert";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
+    public const string ObjektHelferprofil = "Helferprofil";
 }

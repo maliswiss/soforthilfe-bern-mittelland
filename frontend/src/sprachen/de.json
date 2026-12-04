@@ -383,7 +383,48 @@
     "protokollHinweis": "Das Protokoll ist ein technischer Nachweis und wird auf Deutsch geführt.",
     "zeitpunkt": "Zeitpunkt",
     "aktion": "Aktion",
-    "detail": "Detail"
+    "detail": "Detail",
+    "einleitung": "Anfragen ohne Zusage, beanstandete Beträge, Nachweise und Helferprofile der Region auf einen Blick.",
+    "zahlBeiKoordination": "Bei der Koordination",
+    "zahlBeanstandungen": "Beanstandete Beträge",
+    "zahlOffen": "Offene Anfragen",
+    "zahlLaufend": "Laufende Einsätze",
+    "zahlNachweise": "Nachweise in Prüfung",
+    "handlungsbedarf": "Handlungsbedarf",
+    "keinHandlungsbedarf": "Kein Handlungsbedarf: Keine Anfrage wartet auf die Koordination, und kein Betrag ist beanstandet.",
+    "kontaktHinweis": "Die Kontaktdaten dienen nur der Klärung dieser Fälle.",
+    "ohneZusageTitel": "Ohne Zusage, bei der Koordination",
+    "seit": "bei der Koordination seit {zeit}",
+    "angefragt": "{angefragt} von {vorschlaege} Vorschlägen angefragt",
+    "anfragende": "Anfragende Person",
+    "helfende": "Helfende Seite",
+    "keinTelefon": "keine Telefonnummer angegeben",
+    "beanstandungTitel": "Betrag beanstandet",
+    "beanstandetAm": "beanstandet am {zeit}",
+    "geklaert": "Als geklärt markieren",
+    "geklaertMeldung": "Die Beanstandung ist als geklärt markiert.",
+    "offeneTitel": "Offene Anfragen ohne Zusage",
+    "keineOffenen": "Zurzeit wartet keine weitere Anfrage auf eine Zusage.",
+    "mehrOffene": "Gezeigt werden die {anzahl} dringendsten von {gesamt} offenen Anfragen.",
+    "erfasstAm": "erfasst am {zeit}",
+    "helfendeTitel": "Helfende und Betriebe",
+    "helfendeEinleitung": "Gesperrte Profile erscheinen in keinem Vorschlag und können keine Nachweise einreichen. Laufende Einsätze lassen sich normal abschliessen.",
+    "suchen": "Name, Postleitzahl oder Ort suchen",
+    "keineHelfenden": "Kein passendes Profil gefunden.",
+    "mehrHelfende": "{anzahl} weitere Profile; bitte grenzen Sie die Suche ein.",
+    "einsaetze": "{anzahl} Einsätze, davon {laufend} laufend",
+    "sperren": "Profil sperren",
+    "sperrenFrage": "Profil von {name} wirklich sperren?",
+    "sperrenFolgen": "Das Profil erscheint danach in keinem Vorschlag mehr. Die Person sieht den Grund in ihrem Profil.",
+    "sperrgrund": "Grund der Sperre",
+    "sperrgrundBeispiel": "Zum Beispiel: Mehrere Meldungen über nicht eingehaltene Termine.",
+    "sperrenJa": "Ja, sperren",
+    "abbrechen": "Abbrechen",
+    "grundZuKurz": "Bitte nennen Sie den Grund der Sperre (mindestens 5 Zeichen).",
+    "gesperrtMeldung": "Das Profil von {name} ist gesperrt.",
+    "gesperrtSeit": "gesperrt seit {zeit}",
+    "entsperren": "Sperre aufheben",
+    "entsperrtMeldung": "Die Sperre von {name} ist aufgehoben."
   },
   "sprachverwaltung": {
     "titel": "Sprachen der Oberfläche",
@@ -479,7 +520,6 @@
     "personAnfragen": "Diese Person anfragen",
     "betriebAnfragen": "Diesen Betrieb anfragen",
     "gesendet": "Anfrage gesendet. Die Kontaktdaten werden nach der Zusage sichtbar.",
-    "angefragtMeldung": "{name} ist angefragt. Sobald eine Antwort kommt, erscheint hier ein Hinweis.",
     "alleMeldung": "Eine Person angefragt. Die erste Zusage gilt. | {anzahl} Personen angefragt. Die erste Zusage gilt.",
     "erweitertMeldung": "Suche auf {km} km erweitert. Keine neuen Vorschläge. | Suche auf {km} km erweitert. Ein neuer Vorschlag. | Suche auf {km} km erweitert. {anzahl} neue Vorschläge.",
     "suchradius": "Suchradius {km} km",
@@ -595,6 +635,10 @@
     "bewertet": {
       "titel": "Neue Bewertung",
       "text": "Die anfragende Person hat Ihren Einsatz bewertet."
+    },
+    "beanstandet-koordination": {
+      "titel": "Betrag beanstandet",
+      "text": "Eine anfragende Person hat einen gemeldeten Betrag beanstandet. Bitte klären Sie ihn mit beiden Seiten."
     }
   },
   "chat": {
@@ -657,5 +701,10 @@
     "zustandBetrag": "Der Einsatz ist abgeschlossen. {name} meldet einen Auftragswert von {betrag}. Bitte prüfen Sie den Betrag und bewerten Sie den Einsatz.",
     "zustandBeanstandet": "Sie haben den gemeldeten Betrag beanstandet. Die Koordination prüft den Fall und meldet sich.",
     "zustandBewertet": "Der Einsatz ist abgeschlossen. Vielen Dank für Ihre Bewertung."
+  },
+  "sperre": {
+    "titel": "Ihr Profil ist gesperrt.",
+    "grund": "Grund: {grund}",
+    "text": "Bitte melden Sie sich bei der Koordination. Laufende Einsätze können Sie normal abschliessen."
   }
 }

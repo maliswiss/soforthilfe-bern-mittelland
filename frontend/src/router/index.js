@@ -11,20 +11,20 @@ const routen = [
     path: '/anfrage/erfassen',
     name: 'anfrage-erfassen',
     component: () => import('../views/AnfrageErfassenView.vue'),
-    meta: { anmeldung: true }
+    meta: { anmeldung: true, rolle: 'Hilfesuchende' }
   },
   {
     path: '/anfragen',
     name: 'meine-anfragen',
     component: () => import('../views/MeineAnfragenView.vue'),
-    meta: { anmeldung: true }
+    meta: { anmeldung: true, rolle: 'Hilfesuchende' }
   },
   {
     path: '/anfragen/:id',
     name: 'anfrage',
     component: () => import('../views/AnfrageView.vue'),
     // Eigene Gestaltung: Karten direkt auf dem Hintergrundbild
-    meta: { anmeldung: true, freieFlaeche: true }
+    meta: { anmeldung: true, rolle: 'Hilfesuchende', freieFlaeche: true }
   },
   {
     path: '/helfen',

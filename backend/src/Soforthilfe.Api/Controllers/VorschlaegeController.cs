@@ -43,6 +43,8 @@ public sealed class VorschlaegeController(IVermittlungDienst vermittlung) : Cont
     private ObjectResult Meldung(VermittlungFehler fehler) => fehler switch
     {
         VermittlungFehler.KeinProfil => KeinProfil(),
+        VermittlungFehler.ProfilGesperrt => this.Fehler(StatusCodes.Status403Forbidden, "Profil gesperrt",
+            "Das Helferprofil ist gesperrt. Bitte wenden Sie sich an die Koordination."),
         VermittlungFehler.AnfrageNichtOffen => this.Fehler(StatusCodes.Status409Conflict, "Bereits übernommen",
             "Diese Anfrage wurde bereits von einer anderen Person übernommen."),
         VermittlungFehler.NichtMehrOffen => this.Fehler(StatusCodes.Status409Conflict, "Nicht mehr offen",

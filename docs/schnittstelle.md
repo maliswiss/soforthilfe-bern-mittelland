@@ -41,6 +41,10 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/echtzeit-anmeldung` | angemeldet | kurzlebiges Cookie für die Echtzeit; Antwort `204` |
 | WebSocket | `/api/echtzeit` | angemeldet (Cookie) | Hinweise und Chat in Echtzeit (SignalR), ohne Token in der Adresse ([vermittlung.md](vermittlung.md#hinweise-in-echtzeit)) |
 | GET | `/api/anfragen/{id}/kandidaten` | Koordination, Mandantenadministration, Plattformbetrieb | Kandidaten der Kandidatensuche nach Postleitzahl, Fähigkeit und Suchradius, nächste zuerst ([matching.md](matching.md)) |
+| GET | `/api/koordination/uebersicht` | Koordination | Kennzahlen, offene Anfragen und offene Beanstandungen der eigenen Region ([koordination.md](koordination.md)) |
+| GET | `/api/koordination/helferprofile` | Koordination | Helferprofile der eigenen Region mit Stand der Prüfung und Sperre |
+| POST, DELETE | `/api/koordination/helferprofile/{id}/sperre` | Koordination | Helferprofil mit Grund sperren oder die Sperre aufheben |
+| POST | `/api/koordination/anfragen/{id}/beanstandung/geklaert` | Koordination | Beanstandung als geklärt markieren |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
 | PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos ändern |
 | GET | `/api/helferprofil` | Helfende | Eigenes Helferprofil |

@@ -46,7 +46,7 @@ flowchart TD
     A --> V
 ```
 
-Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den offenen Verifizierungen.
+Nach der Anmeldung landen Helfende in «Helfen» (ohne Profil mit dem Hinweis, es anzulegen) und die Koordination auf ihrem Arbeitsplatz.
 
 ## Bildschirme
 
@@ -55,16 +55,16 @@ Nach der Anmeldung landen Helfende im Helferprofil und die Koordination bei den 
 | 01 | Startseite | `/` | offen | Einstieg: Kategorie aus zehn Kacheln oder Anliegen in eigenen Worten, Hinweise für Helfende und zu Vertrauen und Schutz |
 | 02 | Anmeldung | `/anmeldung` | offen | E-Mail-Adresse und Passwort, die Region kommt aus dem Konto; danach zurück zum gewünschten Ziel |
 | 03 | Registrierung | `/registrierung` | offen | «Hilfe suchen» oder «Hilfe anbieten», Name, E-Mail-Adresse, freiwillige Telefonnummer, Postleitzahl und Ort (bestimmen die Region), Passwort |
-| 04 | Wo und wann? | `/anfrage/erfassen` | angemeldet | beim Freitext die erkannte Kategorie mit Begründung, änderbar oder bei Unsicherheit aus den ähnlichsten zu wählen; Preishinweis vor der Zusage oder «kostenlos»; Postleitzahl mit ergänztem Ort, Adresse und Zeitfenster zur Anfrage |
-| 05 | Anfrage | `/anfragen/:id` | angemeldet | Kategorie, Status, Dringlichkeit, Ort, Suchradius, Beschreibung, kostenlos oder kostenpflichtig mit Preishinweis; Hinweis «erfasst und offen» oder «Passende Helfende sind gefunden»; Vorschläge mit Stand, Begründung, Entfernung, Punktzahl, Teilpunkten als Balken und aufklappbar, Preisangaben; «Diese Person anfragen», «Dringend: alle gleichzeitig anfragen», «Suche erweitern»; nach der Zusage die Kontaktdaten der zusagenden Person; Verlauf des Status und «Anfrage abbrechen» mit Rückfrage ([vermittlung.md](vermittlung.md)); Chat mit der zusagenden Person ([chat.md](chat.md)); nach dem Abschluss der gemeldete Auftragswert mit «Betrag beanstanden» und «Einsatz bewerten» mit 1 bis 5 Sternen und freiwilliger Anmerkung ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)) |
-| 06 | Meine Anfragen | `/anfragen` | angemeldet | eigene Anfragen, neueste zuerst |
+| 04 | Wo und wann? | `/anfrage/erfassen` | Hilfesuchende | beim Freitext die erkannte Kategorie mit Begründung, änderbar oder bei Unsicherheit aus den ähnlichsten zu wählen; Preishinweis vor der Zusage oder «kostenlos»; Postleitzahl mit ergänztem Ort, Adresse und Zeitfenster zur Anfrage |
+| 05 | Anfrage | `/anfragen/:id` | Hilfesuchende | Kategorie, Status, Dringlichkeit, Ort, Suchradius, Beschreibung, kostenlos oder kostenpflichtig mit Preishinweis; Hinweis «erfasst und offen» oder «Passende Helfende sind gefunden»; Vorschläge mit Stand, Begründung, Entfernung, Punktzahl, Teilpunkten als Balken und aufklappbar, Preisangaben; «Diese Person anfragen», «Dringend: alle gleichzeitig anfragen», «Suche erweitern»; nach der Zusage die Kontaktdaten der zusagenden Person; Verlauf des Status und «Anfrage abbrechen» mit Rückfrage ([vermittlung.md](vermittlung.md)); Chat mit der zusagenden Person ([chat.md](chat.md)); nach dem Abschluss der gemeldete Auftragswert mit «Betrag beanstanden» und «Einsatz bewerten» mit 1 bis 5 Sternen und freiwilliger Anmerkung ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)) |
+| 06 | Meine Anfragen | `/anfragen` | Hilfesuchende | eigene Anfragen, neueste zuerst |
 | 07 | So funktioniert es | `/so-funktioniert-es` | offen | Ablauf in vier Schritten und Abgrenzung |
 | 08 | Notfall | `/notfall` | offen | Notfall-Stopp: «Bitte sofort 144 anrufen», Anrufknopf und Abgrenzung |
 | 09 | Helferprofil | `/helfen/profil` | Helfende | Typ, Betriebsname, Postleitzahl und Ort, Adresse, Radius, Fähigkeiten, Preisangaben mit Vorschau des Richtpreises; Nachweise einreichen, Stand der Verifizierung und eingereichte Nachweise mit Bemerkung der Koordination |
-| 10 | Koordination | `/koordination` | Koordination | offene Verifizierungen der Region mit Profilangaben, Bemerkung, «Freigeben» und «Ablehnen»; Protokoll der Region |
+| 10 | Koordination | `/koordination` | Koordination | Kennzahlen; Handlungsbedarf mit Anfragen bei der Koordination und beanstandeten Beträgen, je mit Anrufknöpfen und «Als geklärt markieren»; offene Anfragen ohne Zusage; offene Verifizierungen mit Bemerkung, «Freigeben» und «Ablehnen»; Helfende und Betriebe mit Suche, «Profil sperren» mit Grund und Rückfrage, «Sperre aufheben»; Protokoll der Region ([koordination.md](koordination.md)) |
 | 11 | Sprachen | `/sprachen` | Plattformbetrieb | importierte Sprachen mit Anzahl Texte und Stand, «Einschalten», «Ausschalten», «Texte ersetzen» und «Löschen»; Sprachdatei importieren mit Prüfung im Browser und deutscher Vorlage ([mehrsprachigkeit.md](mehrsprachigkeit.md)) |
 | 12 | Vorschau | `/vorschau` | offen | «Wer könnte helfen?»: Postleitzahl und Ort, bis drei Helfende mit Begründung, Punktzahl und Preisangaben; ohne Anmeldung Name und Telefonnummer verdeckt, angemeldet mit Namen; «Konto erstellen und Angaben freischalten», «Anmelden» oder «Anfrage erfassen» ([matching.md](matching.md)) |
-| 13 | Helfen | `/helfen` | Helfende | Stand von Verfügbarkeit und Verifizierung; offene Anfragen ohne Namen, Adresse und Kontaktdaten der anfragenden Person mit «Annehmen» und «Ablehnen»; Einsätze nach der Zusage mit Kontaktdaten, Anrufknopf, «Ich bin unterwegs» und Chat mit der anfragenden Person; «Erledigt» mit Auftragswert und Vorschau der Vermittlungsgebühr, bei kostenlosen Kategorien ohne Betrag; danach Abrechnung, Beanstandung und Bewertung der anfragenden Person ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
+| 13 | Helfen | `/helfen` | Helfende | Stand von Verfügbarkeit und Verifizierung, bei einer Sperre der Grund; offene Anfragen ohne Namen, Adresse und Kontaktdaten der anfragenden Person mit «Annehmen» und «Ablehnen»; Einsätze nach der Zusage mit Kontaktdaten, Anrufknopf, «Ich bin unterwegs» und Chat mit der anfragenden Person; «Erledigt» mit Auftragswert und Vorschau der Vermittlungsgebühr, bei kostenlosen Kategorien ohne Betrag; danach Abrechnung, Beanstandung und Bewertung der anfragenden Person ([vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)) |
 
 ## Navigation
 

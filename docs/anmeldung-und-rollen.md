@@ -28,6 +28,7 @@
 | `GET`, `PUT /api/helferprofil`, `PUT /api/helferprofil/verfuegbarkeit` | nein | eigenes Profil | nein | nein | nein |
 | `POST /api/verifizierungen`, `GET /api/verifizierungen/meine` | nein | eigene Nachweise | nein | nein | nein |
 | `GET /api/verifizierungen/offen`, `POST /api/verifizierungen/{id}/entscheid` | nein | nein | eigene Region | nein | nein |
+| `GET /api/koordination/uebersicht`, `GET /api/koordination/helferprofile`, Sperre, Beanstandung geklärt ([koordination.md](koordination.md)) | nein | nein | eigene Region | nein | nein |
 | `GET /api/anfragen`, `GET /api/anfragen/{id}`, `GET /api/anfragen/{id}/vorschlaege` | eigene | nein | eigene Region | eigene Region | alle Regionen |
 | `POST /api/anfragen/vorschau` | ja, mit Namen | ja, mit Namen | ja, mit Namen | ja, mit Namen | ja, Region der Postleitzahl |
 | `GET /api/anfragen/{id}/kandidaten` | nein | nein | eigene Region | eigene Region | alle Regionen |
