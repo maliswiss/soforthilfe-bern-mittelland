@@ -101,6 +101,26 @@ sequenceDiagram
 | Ausland | liegt keine Ortschaft näher als 15 km, folgt `404` mit dem Hinweis, Postleitzahl und Ort einzutragen |
 | Sichere Verbindung | der Browser gibt den Standort nur über HTTPS oder `localhost` heraus |
 
+## Schutz der Standortdaten
+
+Die genaue Adresse einer Anfrage ist freiwillig. Wer sie wann sieht und wie lange sie gespeichert bleibt, ist gestaffelt:
+
+| Stufe | Sichtbar | Umsetzung |
+|---|---|---|
+| Vor der Zusage | Postleitzahl und Ort, Distanz zwischen den Punkten der Postleitzahlen | die angefragte Person sieht weder Adresse noch Namen oder Kontaktdaten ([vermittlung.md](vermittlung.md#regeln)); die Vorschau ohne Anmeldung nennt nur Orte |
+| Nach der Zusage | genaue Adresse und Kontaktdaten, nur für die beiden Beteiligten | die Koordination sieht keine Adresse; nach einem Abbruch keine Kontaktdaten mehr |
+| Nach dem Abschluss | Adresse und Kontaktdaten noch 7 Tage, für Rückfragen | `kontaktBis` nennt das Ende der Frist; die Oberfläche zeigt das Datum, danach einen Hinweis statt der Kontaktdaten |
+| Nach der Frist | Postleitzahl und Ort | die Bereinigung löscht die Adresse der Anfrage; nach einem Abbruch oder Notfall-Stopp sofort |
+
+Die Bereinigung läuft im Hintergrund jede Stunde, der erste Durchgang eine Stunde nach dem Start. Sie löscht je Region in einem bedingten Schritt und schreibt die Anzahl ohne Inhalte ins Protokoll (`Bereinigung.Ausgefuehrt`, «Adressen: 2»); mehrere Instanzen stören sich nicht. Der Plattformbetrieb kann sie mit `POST /api/aufbewahrung/bereinigung` sofort starten.
+
+| Einstellung | Standard | Wirkung |
+|---|---|---|
+| `Aufbewahrung__AdresseTage` | 7 | Tage nach dem Abschluss, in denen Adresse und Kontaktdaten sichtbar bleiben; mindestens 1 |
+| `Aufbewahrung__PruefintervallMinuten` | 60 | Takt der Bereinigung |
+
+Die Texte der Oberfläche nennen die Frist von 7 Tagen; wird sie geändert, sind die Texte in den Sprachdateien anzupassen. Das Helferprofil behält seine Adresse, solange es besteht; die anfragende Person sieht sie nach denselben Regeln.
+
 ## Neue Ausgabe
 
 swisstopo veröffentlicht das Verzeichnis regelmässig neu. Für eine neue Ausgabe die Datei im Ordner `Daten` ersetzen, die Tabelle leeren (`TRUNCATE "Ortschaften"`) und die Schnittstelle neu starten; das Verzeichnis wird dann neu eingelesen.
@@ -113,4 +133,7 @@ swisstopo veröffentlicht das Verzeichnis regelmässig neu. Für eine neue Ausga
 | CI, Schritt «Stammdaten und Testdaten prüfen» | 5718 Zeilen in `Ortschaften` und der Protokolleintrag nach dem Start |
 | Schnittstellentests `tests/api/orte.test.mjs` | Ort, Gemeinde, Kanton und Region zur Postleitzahl, mehrere Ortschaften, Hinweis «mehrere Gemeinden», Postleitzahlen ausserhalb der Regionen, ungültige Eingaben, Anfrage nur in der eigenen Region; Standort ergibt Postleitzahl ohne Koordinaten in der Antwort, auch in Biel/Seeland, Ausland, ungültige Koordinaten, keine Koordinaten in der Adresse; Standort weder gespeichert noch protokolliert |
 | Rauchtest | `GET /api/orte` mit Region, Hinweis, unbekannter und ungültiger Postleitzahl; Anfrage ausserhalb der Region; Standort Bundesplatz, Ausland, `405` mit Koordinaten in der Adresse |
+| Einheitentests `AufbewahrungsregelnTests` | Ende der Frist, Kontakt bis kurz davor, laufender Einsatz ohne Ende, Adresse nach Abbruch, Notfall-Stopp oder Ablauf löschen, offene und laufende Anfragen behalten sie, ungültige Einstellungen |
+| Schnittstellentests `tests/api/standortschutz.test.mjs` | Bereinigung nur für den Plattformbetrieb; vor der Zusage ohne Adresse und Kontakt; nach der Zusage Adresse für die Beteiligten, nicht für die Koordination; nach dem Abschluss 7 Tage mit `kontaktBis`; abgeschlossene Anfrage der Testdaten ohne Kontakt und ohne Adresse, Protokoll mit Anzahl; nach einem Abbruch Adresse gelöscht |
+| Oberflächentests `standortschutz.spec.mjs` | Einsatz nach der Frist ohne Name und Adresse, mit Hinweis; Hinweis zur Adresse beim Erfassen; Frist auf der Seite Datenschutz |
 | Oberflächentests | Quellenangabe «© swisstopo» in der Fusszeile, Ort ergänzt, Hinweis «mehrere Gemeinden», Region aus der Postleitzahl bei der Registrierung, Anmeldung ohne Regionswahl; «Standort verwenden» nur auf Klick, ein `POST` an die eigene Schnittstelle, keine fremden Ziele, nichts im Speicher des Browsers, Hinweis im Ausland und ohne Freigabe |

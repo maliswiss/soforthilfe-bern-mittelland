@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Dienste.Anfragen;
 using Soforthilfe.Dienste.Anfragestatus;
+using Soforthilfe.Dienste.Aufbewahrung;
 using Soforthilfe.Dienste.Auswertung;
 using Soforthilfe.Dienste.Chat;
 using Soforthilfe.Dienste.Helfende;
@@ -113,6 +114,14 @@ public static class DiensteErweiterungen
             TimeSpan.FromSeconds(konfiguration.GetValue("Vermittlung:AntwortfristSekunden:Niedrig", fristen.FristNiedrig.TotalSeconds)),
             TimeSpan.FromSeconds(konfiguration.GetValue("Vermittlung:PruefintervallSekunden", fristen.Pruefintervall.TotalSeconds))).Geprueft());
         dienste.AddHostedService<EskalationsPruefung>();
+
+        // Aufbewahrungsfristen aus «Aufbewahrung» und Takt der Bereinigung; ungültige Werte verhindern den Start.
+        var aufbewahrung = AufbewahrungEinstellungen.Standard;
+        dienste.AddSingleton(new AufbewahrungEinstellungen(
+            konfiguration.GetValue("Aufbewahrung:AdresseTage", aufbewahrung.AdresseTage),
+            TimeSpan.FromMinutes(konfiguration.GetValue("Aufbewahrung:PruefintervallMinuten", aufbewahrung.Pruefintervall.TotalMinutes))).Geprueft());
+        dienste.AddSingleton<IBereinigungDienst, BereinigungDienst>();
+        dienste.AddHostedService<AufbewahrungsPruefung>();
 
         // Der Klassifikator wird beim Start einmal trainiert und danach nur noch gelesen.
         dienste.AddSingleton<ITextKlassifikator, TfIdfKlassifikator>();

@@ -302,10 +302,11 @@ jobs:
           pruefe Skills 10
           pruefe Konten 8
           pruefe Helferprofile 3
-          pruefe Anfragen 2
-          # Die Testanfrage mit Kategorie erhält beim Laden wie jede Anfrage Vorschläge; beide beginnen im Verlauf mit «offen».
+          pruefe Anfragen 3
+          # Die offene Testanfrage mit Kategorie erhält beim Laden wie jede Anfrage Vorschläge; alle beginnen im Verlauf
+          # mit «offen», die abgeschlossene hat dazu Zusage und Abschluss.
           pruefe Vorschlaege 1
-          pruefe Statusverlauf 3
+          pruefe Statusverlauf 6
           # Nach dem Start stehen im Protokoll das Einlesen des Ortschaftenverzeichnisses und die Vorschläge der Testanfrage.
           pruefe Protokoll 2
           # Amtliches Ortschaftenverzeichnis von swisstopo, jede Zeile der Ausgabe.

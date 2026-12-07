@@ -56,6 +56,9 @@ public static class ProtokollAktionen
     public const string RegionEingeschaltet = "Region.Eingeschaltet";
     public const string RegionAusgeschaltet = "Region.Ausgeschaltet";
 
+    // Bereinigung nach den Aufbewahrungsfristen: je Region die Anzahl gelöschter Angaben, ohne Inhalte.
+    public const string BereinigungAusgefuehrt = "Bereinigung.Ausgefuehrt";
+
     public const string ObjektVerstaendnis = "Verstaendnis";
     public const string ObjektAnfrage = "Anfrage";
     public const string ObjektHelferprofil = "Helferprofil";

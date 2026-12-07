@@ -148,7 +148,8 @@ async function absenden() {
 
     <div>
       <label for="adresse" class="etikett">{{ t('erfassen.adresse') }}</label>
-      <input id="adresse" v-model="formular.adresse" class="feld" maxlength="250" autocomplete="street-address" />
+      <input id="adresse" v-model="formular.adresse" class="feld" maxlength="250" autocomplete="street-address" aria-describedby="adresse-hinweis" />
+      <p id="adresse-hinweis" class="mt-1 text-xs text-grau">{{ t('erfassen.adresseHinweis') }}</p>
     </div>
 
     <div>

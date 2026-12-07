@@ -31,7 +31,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | GET | `/api/vorschlaege/offen` | Helfende | Anfragen, zu denen die Person angefragt ist, ohne Namen und Kontaktdaten der anfragenden Person |
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; die erste Zusage gilt, danach `409` |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen |
-| GET | `/api/einsaetze` | Helfende | Anfragen mit eigener Zusage, mit Kontaktdaten der anfragenden Person |
+| GET | `/api/einsaetze` | Helfende | Anfragen mit eigener Zusage, mit Kontaktdaten der anfragenden Person bis `kontaktBis` ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)) |
 | GET | `/api/anfragen/{id}/verlauf` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Statusverlauf mit Zeitpunkt und auslösender Seite ([vermittlung.md](vermittlung.md#status-der-anfrage)) |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene) | Anfrage abbrechen, vor oder nach der Zusage, nicht nach dem Abschluss |
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden |
@@ -66,6 +66,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | PUT | `/api/sprachen/{code}` | Plattformbetrieb | Sprache importieren oder ihre Texte ersetzen; gilt sofort, ohne Deployment |
 | PUT | `/api/sprachen/{code}/aktiv` | Plattformbetrieb | Sprache ein- oder ausschalten |
 | DELETE | `/api/sprachen/{code}` | Plattformbetrieb | importierte Sprache löschen |
+| POST | `/api/aufbewahrung/bereinigung` | Plattformbetrieb | Bereinigung nach den Aufbewahrungsfristen sofort starten; Antwort: Anzahl gelöschter Angaben je Datenart ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)) |
 | GET | `/health/live` | intern | Prozess läuft |
 | GET | `/health/ready` | intern | Anwendung bereit, Datenbank erreichbar |
 
@@ -234,7 +235,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zusätzli
 | 6 | Keine Mehrwertnummern (Anforderung A10) | 0900, 0901 und 0906 auch als +41 oder 0041 und mit Trennzeichen abgelehnt, Feld `telefon` |
 | 7 | Kostenlos und kostenpflichtig getrennt (Anforderung A12) | jede Kategorie ist entweder kostenlos oder kostenpflichtig; die Anfrage meldet `bezahlpflichtig` |
 | 8 | Genaue Adresse getrennt | `adresse` getrennt von `plz` und `ort` gespeichert |
-| 9 | Kontaktdaten erst nach der Zusage | Name, Telefon, E-Mail-Adresse und Adresse nur für die beiden Beteiligten, nach einem Abbruch nicht mehr ([vermittlung.md](vermittlung.md)) |
+| 9 | Kontaktdaten erst nach der Zusage | Name, Telefon, E-Mail-Adresse und Adresse nur für die beiden Beteiligten, nach einem Abbruch nicht mehr, nach dem Abschluss noch 7 Tage (`kontaktBis`); danach löscht die Bereinigung die Adresse ([vermittlung.md](vermittlung.md)) |
 | 10 | Echtzeit nur für das eigene Konto, ohne Token in der Adresse | Anmeldung über ein Cookie, das nur für `/api/echtzeit` gilt (HttpOnly, Secure, SameSite=Strict, eine Minute); ein Token in der Adresse gilt nirgends; Verbindung endet mit dem Token; Hinweise ohne Personendaten |
 | 11 | Chat nur für die Beteiligten | nur zwischen Zusage und Abschluss, höchstens 20 Nachrichten je Minute, Text nie im Protokoll ([chat.md](chat.md)) |
 

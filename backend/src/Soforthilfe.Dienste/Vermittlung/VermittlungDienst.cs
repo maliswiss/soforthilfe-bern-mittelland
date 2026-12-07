@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Modell;
 using Soforthilfe.Dienste.Anfragestatus;
+using Soforthilfe.Dienste.Aufbewahrung;
 using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Protokoll;
@@ -18,7 +19,8 @@ public sealed class VermittlungDienst(
     IMatchingDienst matching,
     IProtokollDienst protokoll,
     IHinweisDienst hinweise,
-    AbrechnungEinstellungen abrechnung) : IVermittlungDienst
+    AbrechnungEinstellungen abrechnung,
+    AufbewahrungEinstellungen aufbewahrung) : IVermittlungDienst
 {
     public async Task<VermittlungFehler?> AnfragenAsync(Guid anfrageId, Guid vorschlagId, Guid kontoId, CancellationToken abbruch)
     {
@@ -355,8 +357,11 @@ public sealed class VermittlungDienst(
 
     private EinsatzInfo Einsatz(Anfrage anfrage)
     {
-        // Die Kontaktdaten der anfragenden Person gelten nur, solange der Einsatz nicht abgebrochen ist.
-        var kontakt = Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, Vorschlagsstatus.Angenommen) && anfrage.Konto is { } konto
+        // Die Kontaktdaten der anfragenden Person gelten nur, solange der Einsatz nicht abgebrochen ist, und nach dem
+        // Abschluss bis zum Ende der Frist für Adresse und Kontaktdaten.
+        var freigegeben = Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, Vorschlagsstatus.Angenommen);
+        var kontaktBis = Aufbewahrungsregeln.KontaktBis(anfrage.ErledigtAm, aufbewahrung.AdresseTage);
+        var kontakt = Aufbewahrungsregeln.KontaktSichtbar(freigegeben, kontaktBis, DateTimeOffset.UtcNow) && anfrage.Konto is { } konto
             ? new KontaktInfo(konto.Anzeigename, konto.Telefon, konto.EMail, anfrage.Adresse)
             : null;
 
@@ -373,6 +378,7 @@ public sealed class VermittlungDienst(
             anfrage.Kategorie?.Kostenpflichtig ?? false,
             anfrage.AngenommenAm,
             kontakt,
+            freigegeben ? kontaktBis : null,
             anfrage.ErledigtAm,
             anfrage.Auftragswert,
             anfrage.Vermittlungsgebuehr,

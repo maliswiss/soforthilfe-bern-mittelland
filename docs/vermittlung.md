@@ -44,6 +44,7 @@ Gespeichert wird der Name des Stands, an der Schnittstelle gilt die Zahl. Vorsch
 | 5 | Vor der Zusage nur das Nötige | Die angefragte Person sieht Kategorie, Freitext, Postleitzahl und Ort, Distanz, Dringlichkeit und Zeitfenster, aber weder Namen noch Adresse oder Kontaktdaten |
 | 6 | Kontaktdaten erst nach der Zusage | Beide Seiten sehen Name, Telefon, E-Mail-Adresse und Adresse der anderen Seite. Bei Betrieben gilt der Betriebsname |
 | 7 | Kontaktdaten nur für die Beteiligten | Die Koordination sieht den Stand der Vorschläge, aber keine Kontaktdaten. Nach einem Abbruch werden keine Kontaktdaten mehr ausgeliefert |
+| 8 | Kontaktdaten befristet | Nach dem Abschluss bleiben Kontaktdaten und Adresse 7 Tage sichtbar (`kontaktBis`), danach nicht mehr; die Adresse der Anfrage wird gelöscht ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)) |
 | 8 | Nachvollziehbar ohne Personendaten | Anfrage, Zusage und Absage stehen im Protokoll, nur mit Anfrage und festem Text |
 
 ## Suche erweitern
@@ -195,7 +196,7 @@ Anfrage nach Beanstandung und Bewertung (Auszug aus `GET /api/anfragen/{id}`):
 | GET | `/api/vorschlaege/offen` | Helfende | Anfragen, zu denen die Person angefragt ist und noch nicht geantwortet hat, dringende zuerst |
 | POST | `/api/vorschlaege/{id}/annehmen` | Helfende | zusagen; liefert den Einsatz mit den Kontaktdaten der anfragenden Person |
 | POST | `/api/vorschlaege/{id}/ablehnen` | Helfende | absagen; Antwort `204` |
-| GET | `/api/einsaetze` | Helfende | Anfragen, denen die Person zugesagt hat, mit den Kontaktdaten der anfragenden Person, nach dem Abschluss mit Auftragswert und Vermittlungsgebühr |
+| GET | `/api/einsaetze` | Helfende | Anfragen, denen die Person zugesagt hat, mit den Kontaktdaten der anfragenden Person bis `kontaktBis`, nach dem Abschluss mit Auftragswert und Vermittlungsgebühr |
 | POST | `/api/einsaetze/{anfrageId}/unterwegs` | Helfende (eigene Zusage) | «unterwegs» melden; Antwort `204` |
 | POST | `/api/einsaetze/{anfrageId}/erledigt` | Helfende (eigene Zusage) | abschliessen mit `{ "auftragswert": 180.00 }`, bei kostenlosen Kategorien ohne Wert; berechnet die Vermittlungsgebühr; Antwort `204` |
 | POST | `/api/anfragen/{id}/abbrechen` | Hilfesuchende (eigene Anfrage) | Anfrage abbrechen; Antwort `204` |

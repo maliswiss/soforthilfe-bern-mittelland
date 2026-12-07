@@ -8,7 +8,8 @@ namespace Soforthilfe.Dienste.Matching;
 /// Vorschlag zu einer Anfrage, wie ihn die anfragende Person und die Koordination sehen: ohne Telefonnummer und
 /// Adresse der helfenden Person, die Distanz zwischen den Punkten der Postleitzahlen, mit Begründung, Beitrag
 /// jedes Kriteriums und bei kostenpflichtigen Kategorien den Preisangaben. Dazu der Stand der Vermittlung; die
-/// Kontaktdaten erst nach der Zusage und nur für die anfragende Person.
+/// Kontaktdaten erst nach der Zusage und nur für die anfragende Person; KontaktBis nennt nach dem Abschluss das Ende
+/// der Frist, danach sind sie nicht mehr sichtbar.
 /// </summary>
 public sealed record VorschlagInfo(
     Guid Id,
@@ -35,4 +36,5 @@ public sealed record VorschlagInfo(
     Vorschlagsstatus Status,
     DateTimeOffset? AngefragtAm,
     DateTimeOffset? BeantwortetAm,
-    KontaktInfo? Kontakt);
+    KontaktInfo? Kontakt,
+    DateTimeOffset? KontaktBis);

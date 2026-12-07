@@ -1,6 +1,6 @@
 # Testdaten
 
-Testdaten machen die Plattform für Entwicklung, Tests und Vorführung sofort nutzbar: Konten aller Rollen in zwei Regionen, Helferprofile mit und ohne Preise, Nachweise in verschiedenen Ständen und zwei Anfragen. Alle Personen sind erfunden.
+Testdaten machen die Plattform für Entwicklung, Tests und Vorführung sofort nutzbar: Konten aller Rollen in zwei Regionen, Helferprofile mit und ohne Preise, Nachweise in verschiedenen Ständen, zwei offene und eine abgeschlossene Anfrage. Alle Personen sind erfunden.
 
 ## Laden
 
@@ -46,7 +46,7 @@ Die Konten haben keine Telefonnummer. Rollen und Berechtigungen: [anmeldung-und-
 | Clara Fiktiv | 3110 Münsingen | 5 km | Nachbarschaftshilfe; Begleitung und Orientierung | keine, kostenlose Kategorien | in Prüfung |
 | Fritz Platzhalter | 2502 Biel/Bienne | 20 km | IT- und Handy-Soforthilfe | Anfahrt 20, Stundenansatz 70, Wochenende 20 % | nicht verifiziert |
 
-Alle drei sind jetzt verfügbar, ohne Bewertungen und ohne Einsätze. Nur Bruno Muster ist verifiziert und damit Kandidat im [Matching](matching.md).
+Alle drei sind jetzt verfügbar und ohne Bewertungen; Clara Fiktiv hat einen abgeschlossenen Einsatz, die anderen keinen. Nur Bruno Muster ist verifiziert und damit Kandidat im [Matching](matching.md).
 
 | Nachweis | Profil | Stand |
 |---|---|---|
@@ -59,8 +59,9 @@ Alle drei sind jetzt verfügbar, ohne Bewertungen und ohne Einsätze. Nur Bruno 
 |---|---|---|---|---|---|
 | Anna Beispiel | 3011 Bern | Sanitär, Heizung, Elektro | Kategorieauswahl | mittel | «Der Wasserhahn in der Küche tropft stark.», heute zwischen 17 und 19 Uhr |
 | Emil Exempel | 2502 Biel/Bienne | keine | ohne Kategorie | tief | «Ich brauche Hilfe beim Einrichten meines neuen Smartphones.» |
+| Anna Beispiel | 3110 Münsingen, Beispielweg 7 | Nachbarschaftshilfe | Kategorieauswahl | tief | «Einkäufe für die Woche, die Tasche ist mir zu schwer.», vor 120 Tagen von Clara Fiktiv erledigt |
 
-Beide Anfragen beginnen im Verlauf mit «offen», ausgelöst von der anfragenden Person. Wie jede erfasste Anfrage erhält die Anfrage mit Kategorie beim Laden ihre Vorschläge, nachdem die Profile den Punkt ihrer Postleitzahl haben: Bruno Muster ist vorgeschlagen, die Anfrage hat den Status «Vorschläge vorhanden». Die Anfrage ohne Kategorie bleibt offen, bis Emil Exempel eine Kategorie wählt.
+Alle Anfragen beginnen im Verlauf mit «offen», ausgelöst von der anfragenden Person; die abgeschlossene hat dazu Zusage und Abschluss durch die helfende Person. Ihre Frist für Adresse und Kontaktdaten ist abgelaufen: Clara Fiktiv sieht keine Kontaktdaten mehr, und die Bereinigung löscht die Adresse ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)). Wie jede erfasste Anfrage erhält die offene Anfrage mit Kategorie beim Laden ihre Vorschläge, nachdem die Profile den Punkt ihrer Postleitzahl haben: Bruno Muster ist vorgeschlagen, die Anfrage hat den Status «Vorschläge vorhanden». Die Anfrage ohne Kategorie bleibt offen, bis Emil Exempel eine Kategorie wählt.
 
 ## Messdaten
 
@@ -79,7 +80,7 @@ Für die [Messung des Matchings](messung-matching.md) kommen 14 weitere fiktive 
 
 | Test | Prüft |
 |---|---|
-| CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 2 Anfragen, 1 Vorschlag, 3 Einträge im Statusverlauf, 2 Protokolleinträge (Ortschaftenverzeichnis und Vorschlag), 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
+| CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 3 Anfragen, 1 Vorschlag, 6 Einträge im Statusverlauf, 2 Protokolleinträge (Ortschaftenverzeichnis und Vorschlag), 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
 | Schnittstellentests [`tests/api`](../tests/api) | melden sich mit den Testkonten an; ohne `TESTDATEN_PASSWORT` überspringen sich die Tests, die eine Anmeldung brauchen |
 | Oberflächentests [`tests/oberflaeche`](../tests/oberflaeche) | Anmeldung, Vorschau mit Namen und Freigabe durch die Koordination mit den Testkonten |
 

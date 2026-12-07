@@ -42,7 +42,8 @@ public sealed record KandidatAntwort(
 /// <summary>
 /// Vorschlag des Smart-Matchings nach Rang mit Begründung und den Teilpunkten aller Kriterien. Name erst für
 /// angemeldete Personen. Status der Vermittlung: 0 vorgeschlagen, 1 angefragt, 2 zugesagt, 3 abgesagt, 4 nicht mehr
-/// aktuell. «kontakt» (Name, Telefon, E-Mail, Adresse) nur nach der Zusage und nur für die anfragende Person.
+/// aktuell. «kontakt» (Name, Telefon, E-Mail, Adresse) nur nach der Zusage und nur für die anfragende Person;
+/// «kontaktBis» nennt nach dem Abschluss das Ende der Frist, danach ist «kontakt» leer.
 /// </summary>
 public sealed record VorschlagAntwort(
     Guid Id,
@@ -66,13 +67,14 @@ public sealed record VorschlagAntwort(
     int Status,
     DateTimeOffset? AngefragtAm,
     DateTimeOffset? BeantwortetAm,
-    KontaktInfo? Kontakt)
+    KontaktInfo? Kontakt,
+    DateTimeOffset? KontaktBis)
 {
     public static VorschlagAntwort Aus(VorschlagInfo v) => new(
         v.Id, v.HelferprofilId, v.Rang, v.Punktzahl, v.DistanzMeter, v.Anzeigename, v.Typ, v.Betriebsname, v.Plz, v.Ort,
         v.JetztVerfuegbar, v.Bewertungsschnitt, v.AnzahlBewertungen, v.AnzahlEinsaetze, v.PartnerBevorzugt,
         v.Begruendung, v.Kriterien.Select(KriteriumAntwort.Aus).ToList(), v.Preis, (int)v.Status, v.AngefragtAm,
-        v.BeantwortetAm, v.Kontakt);
+        v.BeantwortetAm, v.Kontakt, v.KontaktBis);
 }
 
 /// <summary>

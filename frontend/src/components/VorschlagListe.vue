@@ -9,6 +9,7 @@ import PreisAngaben from './PreisAngaben.vue';
 import Ikone from './Ikone.vue';
 import { zahl, zahl2 } from '../api/betrag';
 import { anzeigen as telefonAnzeigen } from '../api/telefon';
+import { kultur } from '../i18n';
 
 defineProps({
   vorschlaege: { type: Array, required: true },
@@ -34,6 +35,9 @@ function abstand(meter) {
     ? t('anfrage.entfernungMeter', { meter: zahl(meter) })
     : t('anfrage.entfernungKm', { km: zahl(Math.round(meter / 100) / 10) });
 }
+
+// Ende der Frist für die Kontaktdaten nach dem Abschluss, als Datum
+const datum = (wert) => new Date(wert).toLocaleDateString(kultur(), { dateStyle: 'medium' });
 </script>
 
 <template>
@@ -102,7 +106,14 @@ function abstand(meter) {
           <a v-if="vorschlag.kontakt.telefon" :href="`tel:${vorschlag.kontakt.telefon}`" class="knopf mt-4">
             <Ikone name="phone" :groesse="18" />{{ t('vermittlung.anrufen') }}
           </a>
+          <p v-if="vorschlag.kontaktBis" class="mt-3 text-sm text-grau" data-test="kontakt-bis">
+            {{ t('vermittlung.kontaktBis', { datum: datum(vorschlag.kontaktBis) }) }}
+          </p>
         </div>
+        <!-- Nach dem Abschluss und dem Ende der Frist: keine Kontaktdaten mehr -->
+        <p v-else-if="vorschlag.kontaktBis" class="mt-4 flex items-center gap-1.5 border-t border-kiesel pt-4 text-sm text-grau" data-test="kontakt-bis">
+          <Ikone name="lock" :groesse="14" />{{ t('vermittlung.kontaktAbgelaufen', { datum: datum(vorschlag.kontaktBis) }) }}
+        </p>
         <p v-else class="mt-4 flex items-center gap-1.5 border-t border-kiesel pt-4 text-sm text-grau">
           <Ikone name="lock" :groesse="14" />{{ t('anfrage.telefonNachZusage') }}
         </p>

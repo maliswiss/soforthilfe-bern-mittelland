@@ -105,6 +105,7 @@ public static class TestdatenLader
             EinsatzradiusKm = 5,
             Skills = [skills["nachbarschaftshilfe"], skills["begleitung"]],
             Verifizierung = Verifizierungsstatus.InPruefung,
+            AnzahlEinsaetze = 1,
         };
 
         datenbank.Helferprofile.AddRange(
@@ -173,10 +174,34 @@ public static class TestdatenLader
             Prioritaet = Prioritaet.Niedrig,
             ErstelltAm = jetzt,
         };
-        datenbank.Anfragen.AddRange(anfrageAnna, anfrageEmil);
+
+        // Abgeschlossene Anfrage von vor vier Monaten: Clara Fiktiv hat Anna Beispiel beim Einkaufen geholfen. Die Frist
+        // für Adresse und Kontaktdaten ist abgelaufen; die Bereinigung löscht die Adresse.
+        var vorVierMonaten = jetzt.AddDays(-120);
+        var anfrageAbgeschlossen = new Anfrage
+        {
+            Id = Guid.NewGuid(),
+            RegionId = bern,
+            KontoId = anna.Id,
+            KategorieId = kategorien["nachbarschaftshilfe"].Id,
+            Erfassungsweg = Erfassungsweg.Kategorieauswahl,
+            EinordnungKonfidenz = 1.0,
+            Freitext = "Einkäufe für die Woche, die Tasche ist mir zu schwer.",
+            Postleitzahl = "3110",
+            Ort = "Münsingen",
+            Adresse = "Beispielweg 7",
+            Prioritaet = Prioritaet.Niedrig,
+            Status = AnfrageStatus.Erledigt,
+            ErstelltAm = vorVierMonaten,
+            AngenommenAm = vorVierMonaten.AddHours(1),
+            AngenommenVonHelferprofilId = profilClara.Id,
+            ErledigtAm = vorVierMonaten.AddDays(1),
+            Auftragswert = 0m,
+        };
+        datenbank.Anfragen.AddRange(anfrageAnna, anfrageEmil, anfrageAbgeschlossen);
 
         // Erster Eintrag im Verlauf wie bei jeder erfassten Anfrage: offen, ausgelöst von der anfragenden Person.
-        foreach (var anfrage in new[] { anfrageAnna, anfrageEmil })
+        foreach (var anfrage in new[] { anfrageAnna, anfrageEmil, anfrageAbgeschlossen })
         {
             datenbank.Statusverlauf.Add(new Statuseintrag
             {
@@ -184,8 +209,22 @@ public static class TestdatenLader
                 RegionId = anfrage.RegionId,
                 AnfrageId = anfrage.Id,
                 Status = AnfrageStatus.Offen,
-                Zeitpunkt = jetzt,
+                Zeitpunkt = anfrage.ErstelltAm,
                 Ausloeser = Statusausloeser.Anfragende,
+            });
+        }
+
+        // Zusage und Abschluss der abgeschlossenen Anfrage durch die helfende Person.
+        foreach (var (status, zeitpunkt) in new[] { (AnfrageStatus.Angenommen, anfrageAbgeschlossen.AngenommenAm!.Value), (AnfrageStatus.Erledigt, anfrageAbgeschlossen.ErledigtAm!.Value) })
+        {
+            datenbank.Statusverlauf.Add(new Statuseintrag
+            {
+                Id = Guid.NewGuid(),
+                RegionId = bern,
+                AnfrageId = anfrageAbgeschlossen.Id,
+                Status = status,
+                Zeitpunkt = zeitpunkt,
+                Ausloeser = Statusausloeser.Helfende,
             });
         }
 

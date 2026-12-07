@@ -25,7 +25,8 @@ public sealed record OffeneAnfrageInfo(
     DateTimeOffset ErstelltAm);
 
 /// <summary>
-/// Einsatz einer helfenden Person nach ihrer Zusage, mit den Kontaktdaten der anfragenden Person; nach dem
+/// Einsatz einer helfenden Person nach ihrer Zusage, mit den Kontaktdaten der anfragenden Person bis KontaktBis
+/// (nach dem Abschluss das Ende der Frist für Adresse und Kontaktdaten, vorher leer); nach dem
 /// Abschluss mit Zeitpunkt, gemeldetem Auftragswert und Vermittlungsgebühr. Gebuehrensatz ist bei kostenpflichtigen
 /// Kategorien vor dem Abschluss der heute gültige Satz (für die Vorschau), danach der beim Abschluss verwendete.
 /// Beanstandung und Bewertung der anfragenden Person sieht die zusagende Person ebenfalls.
@@ -43,6 +44,7 @@ public sealed record EinsatzInfo(
     bool Bezahlpflichtig,
     DateTimeOffset? AngenommenAm,
     KontaktInfo? Kontakt,
+    DateTimeOffset? KontaktBis,
     DateTimeOffset? ErledigtAm,
     decimal? Auftragswert,
     decimal? Vermittlungsgebuehr,

@@ -3,6 +3,7 @@ using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
 using Soforthilfe.Dienste.Anfragestatus;
+using Soforthilfe.Dienste.Aufbewahrung;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Orte;
 using Soforthilfe.Dienste.Preise;
@@ -23,7 +24,8 @@ public sealed class MatchingDienst(
     IProtokollDienst protokoll,
     IOrtDienst orte,
     IPreisrechner preise,
-    IMandantenKontext mandant) : IMatchingDienst
+    IMandantenKontext mandant,
+    AufbewahrungEinstellungen aufbewahrung) : IMatchingDienst
 {
     public async Task<int> VorschlaegeErzeugenAsync(Guid anfrageId, CancellationToken abbruch)
     {
@@ -97,12 +99,19 @@ public sealed class MatchingDienst(
             .ToListAsync(abbruch);
 
         // Preisangaben wie jetzt, damit der Preis vor der Zusage dem aktuellen Profil entspricht (Anforderung A9).
-        // Kontaktdaten der zusagenden Person nur für die anfragende Person selbst, nicht für Koordination und Verwaltung.
+        // Kontaktdaten der zusagenden Person nur für die anfragende Person selbst, nicht für Koordination und Verwaltung,
+        // und nach dem Abschluss nur bis zum Ende der Frist für Adresse und Kontaktdaten.
         var bezahlpflichtig = anfrage.Kategorie?.Kostenpflichtig ?? false;
         var jetzt = DateTimeOffset.UtcNow;
+        var kontaktBis = Aufbewahrungsregeln.KontaktBis(anfrage.ErledigtAm, aufbewahrung.AdresseTage);
         return vorschlaege
-            .Select(v => Info(v, preise.Berechnen(HelferprofilDienst.Preise(v.Helferprofil!), bezahlpflichtig, jetzt),
-                nurVon is not null && Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, v.Status) ? Kontakt(v.Helferprofil!) : null))
+            .Select(v =>
+            {
+                var freigegeben = nurVon is not null && Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, v.Status);
+                return Info(v, preise.Berechnen(HelferprofilDienst.Preise(v.Helferprofil!), bezahlpflichtig, jetzt),
+                    Aufbewahrungsregeln.KontaktSichtbar(freigegeben, kontaktBis, jetzt) ? Kontakt(v.Helferprofil!) : null,
+                    freigegeben ? kontaktBis : null);
+            })
             .ToList();
     }
 
@@ -180,7 +189,7 @@ public sealed class MatchingDienst(
         profil.Konto?.EMail ?? string.Empty,
         profil.Adresse);
 
-    private static VorschlagInfo Info(Vorschlag v, PreisInfo? preis, KontaktInfo? kontakt)
+    private static VorschlagInfo Info(Vorschlag v, PreisInfo? preis, KontaktInfo? kontakt, DateTimeOffset? kontaktBis = null)
     {
         var profil = v.Helferprofil!;
         var teilpunkte = new Teilpunkte(v.TeilpunkteDistanz, v.TeilpunkteFaehigkeit, v.TeilpunkteBewertung,
@@ -212,6 +221,7 @@ public sealed class MatchingDienst(
             v.Status,
             v.AngefragtAm,
             v.BeantwortetAm,
-            kontakt);
+            kontakt,
+            kontaktBis);
     }
 }

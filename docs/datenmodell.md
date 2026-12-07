@@ -270,6 +270,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 26 | `Anfragen.BeanstandetAm` und `Beanstandungsgrund` (höchstens 500 Zeichen) an der Anfrage | höchstens eine Beanstandung je Anfrage, bedingt gesetzt; die Koordination sieht Grund und Betrag an derselben Stelle |
 | 27 | Sperre am Helferprofil: `Sperrgrund` (höchstens 300 Zeichen), `GesperrtAm`, `GesperrtVonId` und `VerifizierungVorSperre`; der Stand der Prüfung wird «Gesperrt» | gesperrte Profile fallen aus jedem Vorschlag, weil das Matching nur verifizierte Profile nimmt; beim Aufheben gilt der gemerkte Stand wieder. Der Grund steht nur hier, nicht im Protokoll ([koordination.md](koordination.md)) |
 | 28 | `Anfragen.BeanstandungGeklaertAm` | die Koordination markiert eine Beanstandung einmal als geklärt; Auftragswert, Gebühr und Grund bleiben unverändert |
+| 29 | `Anfragen.Adresse` wird nach der Frist geleert, die Anfrage bleibt | Postleitzahl, Ort und der Ablauf bleiben für Verlauf und Auswertung erhalten; die genaue Adresse gibt es nur so lange, wie sie gebraucht wird ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)) |
 
 ## Testdaten
 

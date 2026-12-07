@@ -167,6 +167,8 @@ async function abschliessen(einsatz) {
 }
 
 const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' }) : '');
+// Ende der Frist für die Kontaktdaten nach dem Abschluss, als Datum
+const datum = (wert) => new Date(wert).toLocaleDateString(kultur(), { dateStyle: 'medium' });
 </script>
 
 <template>
@@ -284,6 +286,12 @@ const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateSty
           </div>
           <div v-if="einsatz.kontakt.adresse"><dt class="font-titel font-semibold text-tanne">{{ t('vermittlung.adresse') }}</dt><dd>{{ einsatz.kontakt.adresse }}</dd></div>
         </dl>
+        <!-- Nach dem Abschluss: Kontaktdaten und Adresse nur bis zum Ende der Frist -->
+        <p v-if="einsatz.kontaktBis" class="mt-2 flex items-center gap-1.5 text-sm text-grau" data-test="kontakt-bis">
+          <Ikone name="lock" :groesse="14" />{{ einsatz.kontakt
+            ? t('vermittlung.kontaktBis', { datum: datum(einsatz.kontaktBis) })
+            : t('vermittlung.kontaktAbgelaufen', { datum: datum(einsatz.kontaktBis) }) }}
+        </p>
         <p v-if="einsatz.freitext" class="mt-2.5 text-[15px] text-[#33403b] italic">«{{ einsatz.freitext }}»</p>
 
         <!-- Nach dem Abschluss: Abrechnung, Beanstandung und Bewertung der anfragenden Person -->
