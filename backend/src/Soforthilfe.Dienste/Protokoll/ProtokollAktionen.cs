@@ -52,6 +52,10 @@ public static class ProtokollAktionen
     // Plattformbetrieb und Mandantenadministration: Rolle eines Kontos geändert (alte und neue Rolle), Region angelegt,
     // ein- oder ausgeschaltet.
     public const string KontoRolleGeaendert = "Konto.RolleGeaendert";
+
+    // Rechte der betroffenen Person: Auskunft erstellt, Konto auf eigenen Wunsch gelöscht (nur Anzahlen).
+    public const string KontoAuskunft = "Konto.Auskunft";
+    public const string KontoGeloescht = "Konto.Geloescht";
     public const string RegionAngelegt = "Region.Angelegt";
     public const string RegionEingeschaltet = "Region.Eingeschaltet";
     public const string RegionAusgeschaltet = "Region.Ausgeschaltet";

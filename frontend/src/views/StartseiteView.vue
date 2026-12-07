@@ -1,7 +1,7 @@
 <script setup>
 import { kategorieName } from '../api/datentexte';
 import { nextTick, onMounted, ref } from 'vue';
-import { useRouter, RouterLink } from 'vue-router';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
 import { useAnfrageEntwurf } from '../stores/anfrage';
@@ -13,6 +13,7 @@ import bildHilfeSuchen from '../assets/bilder/hilfe-suchen.webp';
 import bildHilfeAnbieten from '../assets/bilder/hilfe-anbieten.webp';
 
 const router = useRouter();
+const route = useRoute();
 const { t } = useI18n();
 const entwurf = useAnfrageEntwurf();
 const konto = useKonto();
@@ -119,6 +120,9 @@ async function hilfeFinden() {
 </script>
 
 <template>
+  <!-- Nach der Löschung des eigenen Kontos -->
+  <HinweisFeld v-if="route.query.konto === 'geloescht'" :meldung="t('meineDaten.geloescht')" class="mt-4" />
+
   <!-- Einstieg auf dem Bild der Stadt Bern -->
   <section class="grid gap-10 pt-6 pb-12 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:pb-16">
     <div>

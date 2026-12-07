@@ -40,6 +40,7 @@ erDiagram
     text Telefon
     text PasswortHash
     text Rolle
+    timestamptz GeloeschtAm
   }
   KATEGORIE {
     uuid Id PK
@@ -271,6 +272,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 27 | Sperre am Helferprofil: `Sperrgrund` (höchstens 300 Zeichen), `GesperrtAm`, `GesperrtVonId` und `VerifizierungVorSperre`; der Stand der Prüfung wird «Gesperrt» | gesperrte Profile fallen aus jedem Vorschlag, weil das Matching nur verifizierte Profile nimmt; beim Aufheben gilt der gemerkte Stand wieder. Der Grund steht nur hier, nicht im Protokoll ([koordination.md](koordination.md)) |
 | 28 | `Anfragen.BeanstandungGeklaertAm` | die Koordination markiert eine Beanstandung einmal als geklärt; Auftragswert, Gebühr und Grund bleiben unverändert |
 | 29 | `Anfragen.Adresse` wird nach der Frist geleert, die Anfrage bleibt | Postleitzahl, Ort und der Ablauf bleiben für Verlauf und Auswertung erhalten; die genaue Adresse gibt es nur so lange, wie sie gebraucht wird ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)) |
+| 30 | `Konten.GeloeschtAm`; beim Löschen auf eigenen Wunsch werden Name, E-Mail-Adresse, Telefon und Passwort entfernt, die Zeile bleibt | abgeschlossene Anfragen behalten ihren Bezug, ohne Personendaten; Auftragswert und Gebühr bleiben für die Abrechnung; ein gelöschtes Konto meldet sich nicht mehr an ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
 
 ## Testdaten
 

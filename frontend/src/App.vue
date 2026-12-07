@@ -168,12 +168,19 @@ const navAktiv = 'bg-tanne-blass text-tanne';
             <SprachUmschalter />
           </div>
           <template v-if="konto.angemeldet">
-            <span class="flex items-center gap-2 font-semibold" :class="startseite ? 'text-tanne' : 'auf-foto'">
+            <!-- Der eigene Name führt zu «Meine Daten»: Auskunft und Löschung des Kontos -->
+            <RouterLink
+              :to="{ name: 'meine-daten' }"
+              class="flex items-center gap-2 rounded-full font-semibold underline-offset-4 hover:underline"
+              :class="startseite ? 'text-tanne' : 'auf-foto'"
+              :title="t('kopf.meineDaten')"
+              data-test="meine-daten"
+            >
               <span class="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-sm font-bold text-tanne [text-shadow:none]" aria-hidden="true">
                 {{ initialen }}
               </span>
-              {{ name }}
-            </span>
+              {{ name }}<span class="sr-only"> · {{ t('kopf.meineDaten') }}</span>
+            </RouterLink>
             <button type="button" class="knopf-leise px-4 py-2 text-sm" @click="abmelden">
               <Ikone name="log-out" :groesse="16" />{{ t('kopf.abmelden') }}
             </button>

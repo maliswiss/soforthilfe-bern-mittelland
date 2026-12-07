@@ -24,4 +24,8 @@ public sealed class Konto
     public Rolle Rolle { get; set; }
 
     public DateTimeOffset ErstelltAm { get; set; }
+
+    // Gelöscht auf eigenen Wunsch: Name, E-Mail-Adresse, Telefon und Passwort sind entfernt. Die leere Zeile bleibt,
+    // damit abgeschlossene Einsätze für die Abrechnung anonym erhalten bleiben; anmelden kann sich niemand mehr.
+    public DateTimeOffset? GeloeschtAm { get; set; }
 }

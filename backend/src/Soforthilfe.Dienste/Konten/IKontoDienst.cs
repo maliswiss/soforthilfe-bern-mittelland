@@ -19,4 +19,7 @@ public interface IKontoDienst
 
     // Setzt die Rolle eines Kontos der aktuellen Region; «ausfuehrend» ist das Konto, das die Änderung vornimmt.
     Task<RollenErgebnis> RolleSetzenAsync(Guid id, string rolle, Guid ausfuehrend, CancellationToken abbruch);
+
+    // Ob ein Konto besteht und nicht gelöscht ist, in jeder Region; für die Prüfung des Tokens.
+    Task<bool> BestehtAsync(Guid id, CancellationToken abbruch);
 }

@@ -51,6 +51,8 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | GET | `/api/auswertung` | Koordination, Plattformbetrieb | Bericht nach Zeitraum und Region ([auswertung.md](auswertung.md)) |
 | GET | `/api/konten` | Koordination, Mandantenadministration, Plattformbetrieb | Konten der Region, ohne Telefonnummern |
 | PUT | `/api/konten/{id}/rolle` | Mandantenadministration, Plattformbetrieb | Rolle eines Kontos ändern, nicht die eigene (`409`) ([mandanten.md](mandanten.md#konten-und-rollen)) |
+| GET | `/api/konten/ich/daten` | angemeldet | Auskunft über alle gespeicherten Angaben zum eigenen Konto ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
+| DELETE | `/api/konten/ich` | angemeldet, nicht Plattformbetrieb | eigenes Konto mit dem Passwort löschen; Antwort `204` |
 | GET | `/api/helferprofil` | Helfende | Eigenes Helferprofil |
 | PUT | `/api/helferprofil` | Helfende | Helferprofil anlegen oder ersetzen ([helferprofil.md](helferprofil.md)) |
 | PUT | `/api/helferprofil/verfuegbarkeit` | Helfende | «jetzt verfügbar» umschalten |
@@ -215,7 +217,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zusätzli
 | `403` | Rolle fehlt oder Kopf `X-Region` passt nicht zum Konto |
 | `404` | nicht vorhanden, auch für Daten einer fremden Region |
 | `405` | Methode nicht erlaubt, zum Beispiel Koordinaten per `GET` |
-| `409` | E-Mail-Adresse oder Region besteht bereits, eigene Rolle, letzte aktive Region; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen, Suche bereits auf 50 km erweitert |
+| `409` | E-Mail-Adresse oder Region besteht bereits, eigene Rolle, letzte aktive Region, Löschung mit laufendem Einsatz oder des Plattformbetriebs; in der Vermittlung: Person bereits angefragt, Anfrage bereits vergeben, Vorschlag nicht mehr offen, Suche bereits auf 50 km erweitert |
 | `413` | Anfrage zu gross, zum Beispiel eine Sprachdatei über 1 MB |
 | `415` | Medientyp nicht unterstützt, zum Beispiel ein Upload statt JSON |
 | `429` | zu viele Fehlversuche bei der Anmeldung mit derselben Adresse; der Kopf `Retry-After` nennt die Wartezeit in Sekunden |
@@ -238,6 +240,7 @@ Jeder Fehler ist ein Problem-Dokument (`application/problem+json`) mit zusätzli
 | 9 | Kontaktdaten erst nach der Zusage | Name, Telefon, E-Mail-Adresse und Adresse nur für die beiden Beteiligten, nach einem Abbruch nicht mehr, nach dem Abschluss noch 7 Tage (`kontaktBis`); danach löscht die Bereinigung die Adresse ([vermittlung.md](vermittlung.md)) |
 | 10 | Echtzeit nur für das eigene Konto, ohne Token in der Adresse | Anmeldung über ein Cookie, das nur für `/api/echtzeit` gilt (HttpOnly, Secure, SameSite=Strict, eine Minute); ein Token in der Adresse gilt nirgends; Verbindung endet mit dem Token; Hinweise ohne Personendaten |
 | 11 | Chat nur für die Beteiligten | nur zwischen Zusage und Abschluss, höchstens 20 Nachrichten je Minute, Text nie im Protokoll ([chat.md](chat.md)) |
+| 12 | Gelöschtes Konto | ein noch gültiges Token eines gelöschten Kontos gilt nicht mehr (`401`); die Löschung verlangt das Passwort |
 
 ## Prüfung
 

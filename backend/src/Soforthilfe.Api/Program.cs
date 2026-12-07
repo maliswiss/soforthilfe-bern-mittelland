@@ -12,6 +12,7 @@ using Soforthilfe.Dienste;
 using Soforthilfe.Dienste.Chat;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Hinweise;
+using Soforthilfe.Dienste.Konten;
 using Soforthilfe.Dienste.Orte;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -75,6 +76,17 @@ builder.Services
                 }
 
                 return Task.CompletedTask;
+            },
+
+            // Ein gelöschtes Konto meldet sich nicht mehr an, auch nicht mit einem noch gültigen Token.
+            OnTokenValidated = async kontext =>
+            {
+                var konten = kontext.HttpContext.RequestServices.GetRequiredService<IKontoDienst>();
+                if (!Guid.TryParse(kontext.Principal?.FindFirst("sub")?.Value, out var kontoId)
+                    || !await konten.BestehtAsync(kontoId, kontext.HttpContext.RequestAborted))
+                {
+                    kontext.Fail("Das Konto besteht nicht mehr.");
+                }
             },
         };
     });

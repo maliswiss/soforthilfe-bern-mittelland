@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { supportAdresse } from '../api/kontakt';
 
 const { t } = useI18n();
-const punkte = ['sparsam', 'kontakt', 'standort', 'befristung', 'ausweis', 'protokoll', 'koordination', 'auswertung'];
+const punkte = ['sparsam', 'kontakt', 'standort', 'befristung', 'auskunft', 'ausweis', 'protokoll', 'koordination', 'auswertung'];
 </script>
 
 <template>

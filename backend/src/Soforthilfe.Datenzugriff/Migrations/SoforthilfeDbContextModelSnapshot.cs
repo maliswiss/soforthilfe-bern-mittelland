@@ -441,6 +441,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                     b.Property<DateTimeOffset>("ErstelltAm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("GeloeschtAm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("PasswortHash")
                         .HasColumnType("text");
 

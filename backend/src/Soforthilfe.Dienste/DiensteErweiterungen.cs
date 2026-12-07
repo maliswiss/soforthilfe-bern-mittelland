@@ -7,6 +7,7 @@ using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Aufbewahrung;
 using Soforthilfe.Dienste.Auswertung;
 using Soforthilfe.Dienste.Chat;
+using Soforthilfe.Dienste.Datenschutz;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Info;
 using Soforthilfe.Dienste.Kategorien;
@@ -105,6 +106,9 @@ public static class DiensteErweiterungen
 
         // Chat je Anfrage zwischen den beiden Beteiligten.
         dienste.AddScoped<IChatDienst, ChatDienst>();
+
+        // Auskunft über die eigenen Daten und Löschung des eigenen Kontos.
+        dienste.AddScoped<IDatenschutzDienst, DatenschutzDienst>();
 
         // Antwortfristen aus «Vermittlung:AntwortfristSekunden» und Takt der Prüfung; ungültige Werte verhindern den Start.
         var fristen = VermittlungEinstellungen.Standard;

@@ -29,6 +29,7 @@ sequenceDiagram
 | 5 | Begrenzung | höchstens 20 Nachrichten je Minute und Absender, danach `429` |
 | 6 | Datensparsam | gespeichert werden Seite, Absender, Text und Zeitpunkt; der Text erscheint weder im Protokoll noch in Hinweisen; die Oberfläche zeigt ihn als Text, nie als HTML |
 | 7 | Zustellung | erst nach dem Speichern an alle offenen Verbindungen beider Konten; ohne Verbindung bleibt die Nachricht im Verlauf |
+| 8 | Löschung | löscht eine der beiden Personen ihr Konto, wird der Chat der gemeinsamen Anfrage für beide Seiten gelöscht ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
 
 ## Nachricht
 

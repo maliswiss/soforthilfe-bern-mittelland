@@ -70,6 +70,13 @@ const routen = [
     component: () => import('../views/RegionenView.vue'),
     meta: { anmeldung: true, rolle: 'Plattformbetrieb' }
   },
+  {
+    path: '/meine-daten',
+    name: 'meine-daten',
+    component: () => import('../views/MeineDatenView.vue'),
+    // Auskunft und Löschung des eigenen Kontos, in jeder Rolle
+    meta: { anmeldung: true }
+  },
   { path: '/so-funktioniert-es', name: 'ablauf', component: () => import('../views/AblaufView.vue') },
   // Rechtliches, ohne Anmeldung
   { path: '/impressum', name: 'impressum', component: () => import('../views/ImpressumView.vue') },

@@ -71,6 +71,7 @@ Nach der Anmeldung landen Helfende in «Helfen» (ohne Profil mit dem Hinweis, e
 | 17 | Impressum | `/impressum` | offen | Betreiberin, Kontakt mit Platzhaltern, Rolle der Plattform, Haftung, Quellen und Lizenzen (© swisstopo, Fotos, Ikonen, MIT-Lizenz) |
 | 18 | Nutzungsbedingungen | `/nutzungsbedingungen` | offen | acht Regeln: Vermittlung, kein Notfalldienst, Preise vor der Zusage, Vermittlungsgebühr, Beanstandung, Bewertungen, Sperre, Daten |
 | 19 | Datenschutz | `/datenschutz` | offen | Grundsätze der Datenbearbeitung in Kürze |
+| 20 | Meine Daten | `/meine-daten` | angemeldet, über den eigenen Namen in der Kopfzeile | Konto und Umfang der gespeicherten Angaben, «Alle Daten herunterladen (JSON)»; «Konto löschen» mit Folgen, Passwort und Bestätigung, danach Startseite mit Hinweis; für den Plattformbetrieb ohne Löschung ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
 
 ## Navigation
 

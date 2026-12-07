@@ -18,6 +18,7 @@
 | Fehlversuche | Gleiche Meldung für unbekannte Adresse, falsches Passwort und fremde Region; auch ohne Konto wird ein Hash geprüft, damit die Antwortzeit nichts verrät |
 | Anmeldeschutz | Nach 5 Fehlversuchen mit derselben E-Mail-Adresse innerhalb von 15 Minuten ist die Anmeldung mit dieser Adresse bis zum Ablauf des Fensters gesperrt (`429`, Kopf `Retry-After`); gezählt wird je Adresse, nicht je IP-Adresse, weil hinter dem Lastverteiler alle Anfragen von derselben Adresse kommen; im Arbeitsspeicher steht nur ein Hash der Adresse, jede Instanz zählt für sich |
 | Region | Angemeldet gilt die Region aus dem Token; ein abweichender Kopf `X-Region` wird mit `403` abgewiesen |
+| Gelöschtes Konto | Jedes Token wird zusätzlich gegen das Konto geprüft; nach der Löschung gilt auch ein noch nicht abgelaufenes Token nicht mehr (`401`) |
 
 ## Rollen und Berechtigungen
 
@@ -39,6 +40,7 @@
 | `PUT /api/konten/{id}/rolle` (nicht das eigene Konto) | nein | nein | nein | eigene Region | alle Regionen |
 | `POST /api/mandanten`, `GET /api/mandanten/verwaltung`, `PUT /api/mandanten/{schluessel}/aktiv` | nein | nein | nein | nein | ja |
 | `GET /api/sprachen`, `GET /api/sprachen/{code}/texte` | ja | ja | ja | ja | ja |
+| `GET /api/konten/ich/daten`, `DELETE /api/konten/ich` | eigenes Konto | eigenes Konto | eigenes Konto | eigenes Konto | Auskunft; Löschung nicht über die Oberfläche (`409`) |
 | `GET /api/sprachen/verwaltung`, `PUT`, `DELETE /api/sprachen/{code}`, `PUT /api/sprachen/{code}/aktiv` | nein | nein | nein | nein | ja |
 
 | Regel | Umsetzung |
@@ -50,3 +52,25 @@
 | Seiten nach Rolle | Die Oberfläche öffnet Seiten nur mit der passenden Rolle, sonst führt sie zur Startseite; die Seiten der Anfragenden nur für Hilfesuchende. Nach der Anmeldung landet jede Rolle auf ihrer Arbeitsseite: Meine Anfragen, Helfen, Koordination, Konten und Rollen oder Regionen |
 | Plattformbetrieb | Arbeitet regionsübergreifend; ein Kopf `X-Region` wird dann nicht ausgewertet |
 | Testkonten | Die fiktiven Testkonten erhalten nur ein Passwort, wenn `TESTDATEN_PASSWORT` in der Umgebung gesetzt ist |
+
+## Auskunft und Löschung
+
+Jede angemeldete Person sieht unter «Meine Daten» (`/meine-daten`, über den eigenen Namen in der Kopfzeile), was die Plattform zu ihrem Konto speichert, und kann es als JSON-Datei herunterladen. Sie kann ihr Konto dort selbst löschen.
+
+| Thema | Umsetzung |
+|---|---|
+| Auskunft | `GET /api/konten/ich/daten`: Konto, Helferprofil mit Fähigkeiten und Preisen, Nachweise, eigene Anfragen mit Bewertung, Einsätze, eigene Chatnachrichten und erhaltene Bewertungen; Daten der Gegenseite stehen nicht darin. Das Protokoll enthält keine Personendaten und gehört nicht dazu |
+| Bestätigung | `DELETE /api/konten/ich` mit dem eigenen Passwort; falsches Passwort `400` mit `"feld": "passwort"`; die Oberfläche verlangt zusätzlich ein Häkchen |
+| Laufender Einsatz | Solange ein zugesagter Einsatz läuft (zugesagt oder unterwegs), auf welcher Seite auch immer, `409`; zuerst abschliessen oder abbrechen |
+| Offene Anfragen | werden mit Vorschlägen, Verlauf und Chat ganz gelöscht |
+| Abgeschlossene Anfragen | bleiben ohne Personendaten: Text, Adresse, Zeitfenster, Grund einer Beanstandung, Text der Bewertung und Chat werden gelöscht; Kategorie, Ort, Ablauf, Auftragswert und Vermittlungsgebühr bleiben für Abrechnung und Auswertung |
+| Helferprofil | wird mit Nachweisen, Vorschlägen und erhaltenen Bewertungen gelöscht; abgeschlossene Einsätze behalten Betrag und Gebühr ohne Bezug zum Profil |
+| Konto | Name, E-Mail-Adresse, Telefonnummer und Passwort werden entfernt; zurück bleibt eine leere Zeile mit dem Zeitpunkt der Löschung, damit die abgeschlossenen Anfragen anonym bestehen bleiben. Die E-Mail-Adresse ist danach wieder frei |
+| Plattformbetrieb | wird nicht über die Oberfläche gelöscht (`409`), damit die Plattform verwaltbar bleibt |
+| Protokoll | `Konto.Auskunft` und `Konto.Geloescht` mit der Kennung des Kontos und Anzahlen, ohne Inhalte |
+
+| Test | Prüft |
+|---|---|
+| Einheitentests [`LoeschregelnTests.cs`](../backend/tests/Soforthilfe.Tests/LoeschregelnTests.cs) | laufende Einsätze verhindern das Löschen, offene Anfragen ganz löschen, abgeschlossene behalten, Adresse des gelöschten Kontos |
+| Schnittstellentests [`auskunft.test.mjs`](../tests/api/auskunft.test.mjs) | nur angemeldet; Auskunft mit eigenen Angaben ohne die der Gegenseite, auf beiden Seiten; Protokoll ohne Inhalt; falsches Passwort, laufender Einsatz; danach altes Token `401`, keine Anmeldung, Adresse frei, Einsatz mit Betrag ohne Text und Kontakt, Chat gelöscht; Helfende löschen; Plattformbetrieb `409` |
+| Oberflächentests [`meinedaten.spec.mjs`](../tests/oberflaeche/meinedaten.spec.mjs) | Weg über den eigenen Namen, Angaben auf der Seite, JSON-Datei, Bestätigung und Passwort, Hinweis nach dem Löschen, keine Anmeldung mehr |

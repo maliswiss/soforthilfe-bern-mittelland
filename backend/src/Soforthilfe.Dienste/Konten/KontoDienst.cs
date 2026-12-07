@@ -109,11 +109,11 @@ public sealed class KontoDienst(
 
     public async Task<KontoInfo?> LiesAsync(Guid id, CancellationToken abbruch)
     {
-        // Mit Regionsfilter: Ein Konto einer fremden Region wird nicht gefunden.
+        // Mit Regionsfilter: Ein Konto einer fremden Region wird nicht gefunden, ein gelöschtes auch nicht.
         var konto = await datenbank.Konten
             .Include(k => k.Region)
             .AsNoTracking()
-            .FirstOrDefaultAsync(k => k.Id == id, abbruch);
+            .FirstOrDefaultAsync(k => k.Id == id && k.GeloeschtAm == null, abbruch);
 
         if (konto is null)
         {
@@ -126,10 +126,11 @@ public sealed class KontoDienst(
 
     public async Task<IReadOnlyList<KontoInfo>> ListeAsync(CancellationToken abbruch)
     {
-        // Der Regionsfilter sorgt dafür, dass nur Konten der eigenen Region erscheinen.
+        // Der Regionsfilter sorgt dafür, dass nur Konten der eigenen Region erscheinen; gelöschte erscheinen nicht.
         var liste = await datenbank.Konten
             .Include(k => k.Region)
             .AsNoTracking()
+            .Where(k => k.GeloeschtAm == null)
             .OrderBy(k => k.Anzeigename)
             .ToListAsync(abbruch);
 
@@ -149,8 +150,8 @@ public sealed class KontoDienst(
             return RollenErgebnis.EigenesKonto;
         }
 
-        // Mit Regionsfilter: Konten einer fremden Region gelten als nicht vorhanden.
-        var konto = await datenbank.Konten.FirstOrDefaultAsync(k => k.Id == id, abbruch);
+        // Mit Regionsfilter: Konten einer fremden Region und gelöschte Konten gelten als nicht vorhanden.
+        var konto = await datenbank.Konten.FirstOrDefaultAsync(k => k.Id == id && k.GeloeschtAm == null, abbruch);
         if (konto is null)
         {
             return RollenErgebnis.NichtGefunden;
@@ -175,6 +176,10 @@ public sealed class KontoDienst(
 
         return RollenErgebnis.Gesetzt;
     }
+
+    public Task<bool> BestehtAsync(Guid id, CancellationToken abbruch) =>
+        // Ohne Regionsfilter: Beim Prüfen des Tokens steht die Region noch nicht fest.
+        datenbank.Konten.IgnoreQueryFilters().AnyAsync(k => k.Id == id && k.GeloeschtAm == null, abbruch);
 
     private static KontoInfo Info(Konto konto, bool hatProfil) => new(
         konto.Id,

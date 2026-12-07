@@ -361,7 +361,7 @@ public sealed class VermittlungDienst(
         // Abschluss bis zum Ende der Frist für Adresse und Kontaktdaten.
         var freigegeben = Vermittlungsregeln.KontaktFreigegeben(anfrage.Status, Vorschlagsstatus.Angenommen);
         var kontaktBis = Aufbewahrungsregeln.KontaktBis(anfrage.ErledigtAm, aufbewahrung.AdresseTage);
-        var kontakt = Aufbewahrungsregeln.KontaktSichtbar(freigegeben, kontaktBis, DateTimeOffset.UtcNow) && anfrage.Konto is { } konto
+        var kontakt = Aufbewahrungsregeln.KontaktSichtbar(freigegeben, kontaktBis, DateTimeOffset.UtcNow) && anfrage.Konto is { GeloeschtAm: null } konto
             ? new KontaktInfo(konto.Anzeigename, konto.Telefon, konto.EMail, anfrage.Adresse)
             : null;
 

@@ -120,7 +120,7 @@ export async function helferprofil({ plz, ort, radiusKm = 10, skills, preise = {
   }
 
   resteMerken({ eMail: konto.adresse, passwort: konto.passwort });
-  return { token: konto.token, profil: gespeichert.inhalt, eMail: konto.adresse };
+  return { token: konto.token, profil: gespeichert.inhalt, eMail: konto.adresse, passwort: konto.passwort };
 }
 
 /**
