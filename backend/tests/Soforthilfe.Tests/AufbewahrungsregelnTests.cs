@@ -5,7 +5,7 @@ namespace Soforthilfe.Tests;
 
 /// <summary>
 /// Befristung der Standortdaten: Adresse und Kontaktdaten bis zum Ende der Frist nach dem Abschluss, danach wird die
-/// Adresse gelöscht; nach Abbruch oder Notfall-Stopp sofort.
+/// Adresse gelöscht; nach Abbruch oder Notfall-Stopp sofort. Dazu die übrigen Aufbewahrungsfristen.
 /// </summary>
 public sealed class AufbewahrungsregelnTests
 {
@@ -56,17 +56,74 @@ public sealed class AufbewahrungsregelnTests
         Assert.True(Aufbewahrungsregeln.AdresseLoeschen(AnfrageStatus.Erledigt, Erledigt, Erledigt.AddDays(7), 7));
     }
 
+    [Theory]
+    [InlineData(AnfrageStatus.Erledigt, true)]
+    [InlineData(AnfrageStatus.Abgebrochen, true)]
+    [InlineData(AnfrageStatus.Notfallgestoppt, true)]
+    [InlineData(AnfrageStatus.Offen, false)]
+    [InlineData(AnfrageStatus.Vorgeschlagen, false)]
+    [InlineData(AnfrageStatus.Angenommen, false)]
+    [InlineData(AnfrageStatus.Unterwegs, false)]
+    public void Nur_beendete_Anfragen_verlieren_Inhalte(AnfrageStatus status, bool beendet) =>
+        Assert.Equal(beendet, Aufbewahrungsregeln.InhaltLoeschen(status, null, Erledigt, Erledigt.AddYears(1), 90));
+
     [Fact]
-    public void Standard_sieben_Tage_und_stuendlich()
+    public void Inhalte_nach_90_Tagen_ab_dem_Abschluss()
     {
-        Assert.Equal(7, AufbewahrungEinstellungen.Standard.AdresseTage);
-        Assert.Equal(TimeSpan.FromHours(1), AufbewahrungEinstellungen.Standard.Pruefintervall);
+        var erstellt = Erledigt.AddDays(-30);
+        Assert.False(Aufbewahrungsregeln.InhaltLoeschen(AnfrageStatus.Erledigt, Erledigt, erstellt, Erledigt.AddDays(89), 90));
+        Assert.True(Aufbewahrungsregeln.InhaltLoeschen(AnfrageStatus.Erledigt, Erledigt, erstellt, Erledigt.AddDays(90), 90));
+    }
+
+    [Fact]
+    public void Ohne_Abschluss_zaehlt_die_Erfassung()
+    {
+        Assert.Equal(Erledigt, Aufbewahrungsregeln.Bezugszeitpunkt(null, Erledigt));
+        Assert.True(Aufbewahrungsregeln.InhaltLoeschen(AnfrageStatus.Abgebrochen, null, Erledigt, Erledigt.AddDays(90), 90));
+    }
+
+    [Fact]
+    public void Abrechnung_zehn_Jahre_danach_die_ganze_Anfrage()
+    {
+        Assert.False(Aufbewahrungsregeln.AnfrageLoeschen(AnfrageStatus.Erledigt, Erledigt, Erledigt, Erledigt.AddYears(10).AddDays(-1), 10));
+        Assert.True(Aufbewahrungsregeln.AnfrageLoeschen(AnfrageStatus.Erledigt, Erledigt, Erledigt, Erledigt.AddYears(10), 10));
+        Assert.False(Aufbewahrungsregeln.AnfrageLoeschen(AnfrageStatus.Offen, null, Erledigt, Erledigt.AddYears(20), 10));
+    }
+
+    [Fact]
+    public void Nur_abgelehnte_Nachweise_nach_der_Frist_loeschen()
+    {
+        Assert.True(Aufbewahrungsregeln.NachweisLoeschen(Verifizierungsstatus.Abgelehnt, Erledigt, Erledigt.AddDays(90), 90));
+        Assert.False(Aufbewahrungsregeln.NachweisLoeschen(Verifizierungsstatus.Abgelehnt, Erledigt, Erledigt.AddDays(89), 90));
+        Assert.False(Aufbewahrungsregeln.NachweisLoeschen(Verifizierungsstatus.Verifiziert, Erledigt, Erledigt.AddYears(5), 90));
+        Assert.False(Aufbewahrungsregeln.NachweisLoeschen(Verifizierungsstatus.InPruefung, null, Erledigt.AddYears(5), 90));
+    }
+
+    [Fact]
+    public void Standardfristen()
+    {
+        var standard = AufbewahrungEinstellungen.Standard;
+        Assert.Equal((7, 90, 90, 365, 10), (standard.AdresseTage, standard.InhaltTage, standard.NachweisTage, standard.ProtokollTage, standard.AbrechnungJahre));
+        Assert.Equal(TimeSpan.FromHours(1), standard.Pruefintervall);
+        Assert.Same(standard, standard.Geprueft());
     }
 
     [Theory]
-    [InlineData(0, 60)]
-    [InlineData(7, 0)]
-    public void Ungueltige_Einstellungen_verhindern_den_Start(int tage, int minuten) =>
+    [InlineData(0, 90, 90, 365, 10, 60)]
+    [InlineData(7, 5, 90, 365, 10, 60)]
+    [InlineData(7, 90, 0, 365, 10, 60)]
+    [InlineData(7, 90, 90, 0, 10, 60)]
+    [InlineData(7, 90, 90, 365, 0, 60)]
+    [InlineData(7, 90, 90, 365, 10, 0)]
+    public void Ungueltige_Einstellungen_verhindern_den_Start(int adresse, int inhalt, int nachweis, int protokoll, int jahre, int minuten) =>
         Assert.Throws<InvalidOperationException>(() =>
-            new AufbewahrungEinstellungen(tage, TimeSpan.FromMinutes(minuten)).Geprueft());
+            new AufbewahrungEinstellungen(adresse, inhalt, nachweis, protokoll, jahre, TimeSpan.FromMinutes(minuten)).Geprueft());
+
+    [Fact]
+    public void Protokoll_nennt_nur_Anzahlen_mit_Loeschungen()
+    {
+        var ergebnis = new BereinigungErgebnis(1, 2, 3, 0, 0, 0, 0) + new BereinigungErgebnis(0, 0, 0, 0, 1, 0, 0);
+        Assert.Equal("Adressen: 1, Inhalte: 2, Nachrichten: 3, Nachweise: 1", ergebnis.Detail());
+        Assert.Equal(7, ergebnis.Gesamt);
+    }
 }

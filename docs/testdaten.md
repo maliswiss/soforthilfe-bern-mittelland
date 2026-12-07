@@ -52,6 +52,9 @@ Alle drei sind jetzt verfügbar und ohne Bewertungen; Clara Fiktiv hat einen abg
 |---|---|---|
 | E-Mail-Adresse des Kontos | Bruno Muster | freigegeben durch Dora Probe (Koordination) |
 | Referenz «Kirchgemeinde Münsingen, Frau Beispiel» | Clara Fiktiv | offen, wartet auf die Koordination |
+| Telefonnummer «031 000 00 01» | Clara Fiktiv | vor vier Monaten abgelehnt; nach der Frist von 90 Tagen löscht die Bereinigung den Nachweis |
+
+Dazu kommt ein Protokolleintrag «Region.Eingeschaltet» von vor 400 Tagen; auch seine Frist ist abgelaufen.
 
 ## Anfragen
 
@@ -61,7 +64,7 @@ Alle drei sind jetzt verfügbar und ohne Bewertungen; Clara Fiktiv hat einen abg
 | Emil Exempel | 2502 Biel/Bienne | keine | ohne Kategorie | tief | «Ich brauche Hilfe beim Einrichten meines neuen Smartphones.» |
 | Anna Beispiel | 3110 Münsingen, Beispielweg 7 | Nachbarschaftshilfe | Kategorieauswahl | tief | «Einkäufe für die Woche, die Tasche ist mir zu schwer.», vor 120 Tagen von Clara Fiktiv erledigt |
 
-Alle Anfragen beginnen im Verlauf mit «offen», ausgelöst von der anfragenden Person; die abgeschlossene hat dazu Zusage und Abschluss durch die helfende Person. Ihre Frist für Adresse und Kontaktdaten ist abgelaufen: Clara Fiktiv sieht keine Kontaktdaten mehr, und die Bereinigung löscht die Adresse ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)). Wie jede erfasste Anfrage erhält die offene Anfrage mit Kategorie beim Laden ihre Vorschläge, nachdem die Profile den Punkt ihrer Postleitzahl haben: Bruno Muster ist vorgeschlagen, die Anfrage hat den Status «Vorschläge vorhanden». Die Anfrage ohne Kategorie bleibt offen, bis Emil Exempel eine Kategorie wählt.
+Alle Anfragen beginnen im Verlauf mit «offen», ausgelöst von der anfragenden Person; die abgeschlossene hat dazu Zusage und Abschluss durch die helfende Person. Ihre Fristen sind abgelaufen: Clara Fiktiv sieht keine Kontaktdaten mehr, und die Bereinigung löscht Adresse, Text, Zeitfenster und die Chatnachricht von Anna Beispiel ([datenschutz.md](datenschutz.md)). Wie jede erfasste Anfrage erhält die offene Anfrage mit Kategorie beim Laden ihre Vorschläge, nachdem die Profile den Punkt ihrer Postleitzahl haben: Bruno Muster ist vorgeschlagen, die Anfrage hat den Status «Vorschläge vorhanden». Die Anfrage ohne Kategorie bleibt offen, bis Emil Exempel eine Kategorie wählt.
 
 ## Messdaten
 
@@ -80,7 +83,7 @@ Für die [Messung des Matchings](messung-matching.md) kommen 14 weitere fiktive 
 
 | Test | Prüft |
 |---|---|
-| CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 3 Anfragen, 1 Vorschlag, 6 Einträge im Statusverlauf, 2 Protokolleinträge (Ortschaftenverzeichnis und Vorschlag), 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
+| CI, Schritt «Stammdaten und Testdaten prüfen» | 2 Regionen, 10 Kategorien, 10 Fähigkeiten, 8 Konten, 3 Helferprofile, 3 Anfragen, 1 Vorschlag, 6 Einträge im Statusverlauf, 3 Protokolleinträge (Ortschaftenverzeichnis, Vorschlag und der alte Eintrag der Testdaten), 5718 Ortschaften, nur Adressen auf `beispiel.invalid` |
 | Schnittstellentests [`tests/api`](../tests/api) | melden sich mit den Testkonten an; ohne `TESTDATEN_PASSWORT` überspringen sich die Tests, die eine Anmeldung brauchen |
 | Oberflächentests [`tests/oberflaeche`](../tests/oberflaeche) | Anmeldung, Vorschau mit Namen und Freigabe durch die Koordination mit den Testkonten |
 

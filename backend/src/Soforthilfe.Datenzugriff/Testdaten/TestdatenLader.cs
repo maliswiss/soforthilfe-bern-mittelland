@@ -175,8 +175,8 @@ public static class TestdatenLader
             ErstelltAm = jetzt,
         };
 
-        // Abgeschlossene Anfrage von vor vier Monaten: Clara Fiktiv hat Anna Beispiel beim Einkaufen geholfen. Die Frist
-        // für Adresse und Kontaktdaten ist abgelaufen; die Bereinigung löscht die Adresse.
+        // Abgeschlossene Anfrage von vor vier Monaten: Clara Fiktiv hat Anna Beispiel beim Einkaufen geholfen. Die Fristen
+        // für Adresse, Text und Chat sind abgelaufen; die Bereinigung löscht sie.
         var vorVierMonaten = jetzt.AddDays(-120);
         var anfrageAbgeschlossen = new Anfrage
         {
@@ -213,6 +213,41 @@ public static class TestdatenLader
                 Ausloeser = Statusausloeser.Anfragende,
             });
         }
+
+        datenbank.Nachrichten.Add(new Nachricht
+        {
+            Id = Guid.NewGuid(),
+            RegionId = bern,
+            AnfrageId = anfrageAbgeschlossen.Id,
+            Seite = Chatseite.Anfragende,
+            AbsenderKontoId = anna.Id,
+            Text = "Die Haustür ist offen, bitte einfach klingeln.",
+            GesendetAm = vorVierMonaten.AddHours(2),
+        });
+
+        // Abgelehnter Nachweis von Clara Fiktiv und ein Protokolleintrag von vor über einem Jahr: Auch ihre Fristen
+        // sind abgelaufen.
+        datenbank.Verifizierungen.Add(new Verifizierung
+        {
+            Id = Guid.NewGuid(),
+            RegionId = bern,
+            HelferprofilId = profilClara.Id,
+            Art = Nachweisart.TelefonBestaetigt,
+            Nachweiswert = "031 000 00 01",
+            Status = Verifizierungsstatus.Abgelehnt,
+            Bemerkung = "Rückruf nicht erreicht",
+            GeprueftVonId = dora.Id,
+            EingereichtAm = vorVierMonaten,
+            GeprueftAm = vorVierMonaten.AddDays(1),
+        });
+        datenbank.Protokoll.Add(new Protokolleintrag
+        {
+            RegionId = bern,
+            Aktion = "Region.Eingeschaltet",
+            Objekt = "Region",
+            ObjektId = "bern-mittelland",
+            Zeitpunkt = jetzt.AddDays(-400),
+        });
 
         // Zusage und Abschluss der abgeschlossenen Anfrage durch die helfende Person.
         foreach (var (status, zeitpunkt) in new[] { (AnfrageStatus.Angenommen, anfrageAbgeschlossen.AngenommenAm!.Value), (AnfrageStatus.Erledigt, anfrageAbgeschlossen.ErledigtAm!.Value) })

@@ -68,7 +68,8 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | PUT | `/api/sprachen/{code}` | Plattformbetrieb | Sprache importieren oder ihre Texte ersetzen; gilt sofort, ohne Deployment |
 | PUT | `/api/sprachen/{code}/aktiv` | Plattformbetrieb | Sprache ein- oder ausschalten |
 | DELETE | `/api/sprachen/{code}` | Plattformbetrieb | importierte Sprache löschen |
-| POST | `/api/aufbewahrung/bereinigung` | Plattformbetrieb | Bereinigung nach den Aufbewahrungsfristen sofort starten; Antwort: Anzahl gelöschter Angaben je Datenart ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten)) |
+| GET | `/api/aufbewahrung/fristen` | offen | Aufbewahrungsfristen in Tagen beziehungsweise Jahren und Takt der Bereinigung ([datenschutz.md](datenschutz.md)) |
+| POST | `/api/aufbewahrung/bereinigung` | Plattformbetrieb | Bereinigung nach den Aufbewahrungsfristen sofort starten; Antwort: Anzahl gelöschter Angaben je Datenart |
 | GET | `/health/live` | intern | Prozess läuft |
 | GET | `/health/ready` | intern | Anwendung bereit, Datenbank erreichbar |
 

@@ -44,7 +44,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Chat je Anfrage | R3 | umgesetzt ([docs/chat.md](docs/chat.md)) |
 | Abschluss, Vermittlungsgebühr, Bewertung und Auswertung | R3 | umgesetzt ([docs/vermittlung.md](docs/vermittlung.md#abschluss-und-vermittlungsgebühr), [docs/auswertung.md](docs/auswertung.md)) |
 | Arbeitsplatz der Koordination: Handlungsbedarf, Beanstandungen klären, Profile sperren | R3 | umgesetzt ([docs/koordination.md](docs/koordination.md)) |
-| Datenschutz: gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | geplant |
+| Datenschutz: gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | umgesetzt ([docs/datenschutz.md](docs/datenschutz.md), [docs/anmeldung-und-rollen.md](docs/anmeldung-und-rollen.md#auskunft-und-löschung)) |
 | Redundanz mit zwei API-Instanzen, Sicherung, Überwachung, Alarmierung per Telegram | R3 | geplant |
 | Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | geplant |
 
@@ -54,14 +54,7 @@ Der Stand der einzelnen Aufgaben steht im [Kanban](https://github.com/users/mali
 
 Die Oberfläche ist eine Progressive Web App mit Vue 3 und ruft die Schnittstelle unter `/api` auf. In der Containerplattform nimmt Traefik alle Anfragen über HTTPS entgegen. Das Backend ist eine ASP.NET Core Web API in drei Schichten; jede Schicht ist ein eigenes Projekt und kennt nur die Schicht darunter.
 
-```mermaid
-flowchart LR
-  Lv["Lastverteiler<br/>Traefik, HTTPS"] -- "/" --> Ui["Oberfläche<br/>Vue 3, PWA, nginx"]
-  Lv -- "/api" --> Api["Soforthilfe.Api<br/>Controller"]
-  Api --> Dienste["Soforthilfe.Dienste<br/>Fachlogik"]
-  Dienste --> Daten["Soforthilfe.Datenzugriff<br/>Datenzugriff"]
-  Daten --> Db[("PostgreSQL<br/>mit PostGIS")]
-```
+![Architektur: Browser, Lastverteiler, Oberfläche und die drei Schichten des Backends bis zur Datenbank](docs/bilder/architektur.png)
 
 Jede Region ist ein Mandant: Der Datenzugriff liest und schreibt nur Daten der Region der laufenden Anfrage. Details: [docs/mandanten.md](docs/mandanten.md).
 
@@ -71,36 +64,13 @@ Der vollständige Architektur- und Codeplan steht in [docs/architektur.md](docs/
 
 Jede Anfrage durchläuft zuerst die Notfallprüfung, danach ordnen bis zu vier Stufen sie einer Kategorie zu. Die erste Stufe mit einem sicheren Ergebnis entscheidet; die Anfrage speichert den Weg, und das Protokoll hält ihn ohne Freitext fest.
 
-```mermaid
-flowchart TD
-  E["Kategorie und/oder Freitext"] --> N{"Akuter gesundheitlicher<br/>Hinweis?"}
-  N -- "ja" --> S["Notfall-Stopp:<br/>«Bitte sofort 144 anrufen»"]
-  N -- "nein" --> K{"Kategorie gewählt?"}
-  K -- "ja" --> W0["Kategorieauswahl"]
-  K -- "nein" --> R{"Eindeutiges<br/>Schlüsselwort?"}
-  R -- "ja" --> W1["Regeln"]
-  R -- "nein" --> M{"TF-IDF sicher?"}
-  M -- "ja" --> W2["Maschinelles Lernen"]
-  M -- "nein" --> L{"Lokales Sprachmodell<br/>im Zeitlimit?"}
-  L -- "ja" --> W3["Sprachmodell"]
-  L -- "nein" --> A["Auswahl aus den<br/>drei ähnlichsten Kategorien"]
-```
+![Verständniskette: Notfallprüfung, danach bis zu vier Stufen bis zur Kategorie](docs/bilder/verstaendniskette.png)
 
 Die Dringlichkeit folgt aus Signalwörtern im Text und aus der Kategorie. Details, Schwellen und Messwerte des Kalibrierungssatzes: [docs/verstaendniskette.md](docs/verstaendniskette.md).
 
 ## Datenmodell
 
-```mermaid
-erDiagram
-  REGION |o--o{ KONTO : "gehört zu"
-  REGION ||--o{ HELFERPROFIL : "gehört zu"
-  REGION ||--o{ ANFRAGE : "gehört zu"
-  KONTO ||--o| HELFERPROFIL : hat
-  KONTO ||--o{ ANFRAGE : stellt
-  KATEGORIE ||--o{ SKILL : umfasst
-  KATEGORIE |o--o{ ANFRAGE : ordnet
-  HELFERPROFIL }o--o{ SKILL : bietet
-```
+![Datenmodell: Region, Konto, Helferprofil, Anfrage, Kategorie und Skill mit ihren Beziehungen](docs/bilder/datenmodell.png)
 
 Jede Region ist ein Mandant; Konten, Helferprofile, Verifizierungen und Anfragen gehören zu genau einer Region, nur der Plattformbetrieb arbeitet regionsübergreifend. Die Region Bern/Mittelland, zehn Kategorien und ihre Fähigkeiten kommen als Stammdaten mit den Migrationen; weitere Regionen entstehen im laufenden Betrieb. Kategorien sind entweder kostenlos oder kostenpflichtig. Eine Anfrage hält Postleitzahl und Ort getrennt von der genauen Adresse. Tabellen, Stammdaten und Entscheide: [docs/datenmodell.md](docs/datenmodell.md). Orte und Postleitzahlen kommen aus dem amtlichen Ortschaftenverzeichnis von swisstopo, das beim ersten Start eingelesen wird: [docs/orte-und-standort.md](docs/orte-und-standort.md).
 

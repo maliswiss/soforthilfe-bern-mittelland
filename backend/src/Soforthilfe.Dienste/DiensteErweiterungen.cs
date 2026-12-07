@@ -123,6 +123,10 @@ public static class DiensteErweiterungen
         var aufbewahrung = AufbewahrungEinstellungen.Standard;
         dienste.AddSingleton(new AufbewahrungEinstellungen(
             konfiguration.GetValue("Aufbewahrung:AdresseTage", aufbewahrung.AdresseTage),
+            konfiguration.GetValue("Aufbewahrung:InhaltTage", aufbewahrung.InhaltTage),
+            konfiguration.GetValue("Aufbewahrung:NachweisTage", aufbewahrung.NachweisTage),
+            konfiguration.GetValue("Aufbewahrung:ProtokollTage", aufbewahrung.ProtokollTage),
+            konfiguration.GetValue("Aufbewahrung:AbrechnungJahre", aufbewahrung.AbrechnungJahre),
             TimeSpan.FromMinutes(konfiguration.GetValue("Aufbewahrung:PruefintervallMinuten", aufbewahrung.Pruefintervall.TotalMinutes))).Geprueft());
         dienste.AddSingleton<IBereinigungDienst, BereinigungDienst>();
         dienste.AddHostedService<AufbewahrungsPruefung>();

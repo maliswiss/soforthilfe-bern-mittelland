@@ -913,7 +913,20 @@
     "protokoll": "Le journal des opérations de sécurité ne contient ni noms, ni adresses, ni saisies.",
     "koordination": "La coordination de la région ne voit les noms et numéros de téléphone que si elle doit clarifier un cas.",
     "auswertung": "Les évaluations ne contiennent aucune donnée des personnes demandeuses.",
-    "ergaenzung": "La déclaration de protection des données détaillée selon la nLPD, avec renseignement, suppression et délais de conservation, complète cette page.",
+    "fristenTitel": "Délais de conservation",
+    "fristenEinleitung": "La plateforme supprime automatiquement les données dès que leur délai est écoulé. Le nettoyage a lieu toutes les heures.",
+    "spalteDaten": "Données",
+    "spalteFrist": "Délai",
+    "fristen": {
+      "adresse": "Adresse exacte et coordonnées après la clôture",
+      "inhalt": "Texte, créneau, chat et propositions des demandes terminées",
+      "nachweis": "Justificatifs refusés, à partir de la décision",
+      "protokoll": "Journal des opérations de sécurité, sans données personnelles",
+      "abrechnung": "Montant de la commande et frais de mise en relation sans données personnelles, pour la comptabilité"
+    },
+    "tage": "{anzahl} jour | {anzahl} jours",
+    "jahre": "{anzahl} an | {anzahl} ans",
+    "ergaenzung": "La déclaration de protection des données détaillée selon la nLPD complète cette page.",
     "fragen": "Questions sur la protection des données :"
   },
   "meineDaten": {

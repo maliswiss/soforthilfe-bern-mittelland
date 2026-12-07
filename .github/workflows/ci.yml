@@ -307,8 +307,9 @@ jobs:
           # mit «offen», die abgeschlossene hat dazu Zusage und Abschluss.
           pruefe Vorschlaege 1
           pruefe Statusverlauf 6
-          # Nach dem Start stehen im Protokoll das Einlesen des Ortschaftenverzeichnisses und die Vorschläge der Testanfrage.
-          pruefe Protokoll 2
+          # Nach dem Start stehen im Protokoll das Einlesen des Ortschaftenverzeichnisses, die Vorschläge der Testanfrage und
+          # ein Eintrag der Testdaten von vor über einem Jahr für die Aufbewahrungsfrist.
+          pruefe Protokoll 3
           # Amtliches Ortschaftenverzeichnis von swisstopo, jede Zeile der Ausgabe.
           pruefe Ortschaften 5718
           # Alle Testpersonen sind fiktiv: Ihre Adressen enden auf «.invalid».

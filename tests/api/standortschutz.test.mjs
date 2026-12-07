@@ -52,8 +52,9 @@ test('Bereinigung startet nur der Plattformbetrieb', { skip: OHNE_TESTPASSWORT }
 test('Testdaten: Nach Ablauf der Frist kein Kontakt mehr, die Bereinigung löscht die Adresse', { skip: OHNE_TESTPASSWORT }, async () => {
   await bereinigen();
   const anna = await testkonto('anna.beispiel@beispiel.invalid');
+  // Die abgeschlossene Anfrage in 3110 Münsingen; ihr Text ist nach der Frist für Inhalte ebenfalls gelöscht
   const alt = (await aufruf('GET', '/api/anfragen/meine', { token: anna })).inhalt
-    .find((a) => a.freitext === 'Einkäufe für die Woche, die Tasche ist mir zu schwer.');
+    .find((a) => a.plz === '3110' && a.status === 5);
   assert.ok(alt, 'abgeschlossene Anfrage der Testdaten');
   assert.equal(alt.adresse, null, 'Adresse gelöscht');
   assert.equal(alt.plz, '3110');
@@ -65,7 +66,7 @@ test('Testdaten: Nach Ablauf der Frist kein Kontakt mehr, die Bereinigung lösch
   assert.ok(Date.parse(einsatz.kontaktBis) < Date.now());
 
   const protokoll = (await aufruf('GET', '/api/protokoll?aktion=Bereinigung.Ausgefuehrt&anzahl=500', { token: await betrieb() })).inhalt;
-  assert.ok(protokoll.some((e) => e.region === 'bern-mittelland' && e.objektId === 'bern-mittelland' && /^Adressen: \d+$/.test(e.detail)));
+  assert.ok(protokoll.some((e) => e.region === 'bern-mittelland' && e.objektId === 'bern-mittelland' && /(^|, )Adressen: \d+/.test(e.detail)));
 });
 
 test('Nach der Zusage Adresse und Kontakt, nach dem Abschluss noch 7 Tage', { skip: OHNE_TESTPASSWORT }, async (t) => {

@@ -112,14 +112,7 @@ Die genaue Adresse einer Anfrage ist freiwillig. Wer sie wann sieht und wie lang
 | Nach dem Abschluss | Adresse und Kontaktdaten noch 7 Tage, für Rückfragen | `kontaktBis` nennt das Ende der Frist; die Oberfläche zeigt das Datum, danach einen Hinweis statt der Kontaktdaten |
 | Nach der Frist | Postleitzahl und Ort | die Bereinigung löscht die Adresse der Anfrage; nach einem Abbruch oder Notfall-Stopp sofort |
 
-Die Bereinigung läuft im Hintergrund jede Stunde, der erste Durchgang eine Stunde nach dem Start. Sie löscht je Region in einem bedingten Schritt und schreibt die Anzahl ohne Inhalte ins Protokoll (`Bereinigung.Ausgefuehrt`, «Adressen: 2»); mehrere Instanzen stören sich nicht. Der Plattformbetrieb kann sie mit `POST /api/aufbewahrung/bereinigung` sofort starten.
-
-| Einstellung | Standard | Wirkung |
-|---|---|---|
-| `Aufbewahrung__AdresseTage` | 7 | Tage nach dem Abschluss, in denen Adresse und Kontaktdaten sichtbar bleiben; mindestens 1 |
-| `Aufbewahrung__PruefintervallMinuten` | 60 | Takt der Bereinigung |
-
-Die Texte der Oberfläche nennen die Frist von 7 Tagen; wird sie geändert, sind die Texte in den Sprachdateien anzupassen. Das Helferprofil behält seine Adresse, solange es besteht; die anfragende Person sieht sie nach denselben Regeln.
+Die Bereinigung läuft im Hintergrund jede Stunde und schreibt nur Anzahlen ins Protokoll; die Frist ist mit `Aufbewahrung__AdresseTage` einstellbar. Bereinigung, alle Aufbewahrungsfristen und ihre Einstellungen: [datenschutz.md](datenschutz.md). Das Helferprofil behält seine Adresse, solange es besteht; die anfragende Person sieht sie nach denselben Regeln.
 
 ## Neue Ausgabe
 

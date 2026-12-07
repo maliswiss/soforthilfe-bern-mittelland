@@ -913,7 +913,20 @@
     "protokoll": "Das Protokoll sicherheitsrelevanter Vorgänge enthält keine Namen, Adressen oder Eingaben.",
     "koordination": "Die Koordination der Region sieht Namen und Telefonnummern nur, wenn sie einen Fall klären muss.",
     "auswertung": "Auswertungen enthalten keine Daten der anfragenden Personen.",
-    "ergaenzung": "Die ausführliche Datenschutzerklärung nach revDSG mit Auskunft, Löschung und Aufbewahrungsfristen ergänzt diese Seite.",
+    "fristenTitel": "Aufbewahrungsfristen",
+    "fristenEinleitung": "Die Plattform löscht Daten automatisch, sobald ihre Frist abgelaufen ist. Die Bereinigung läuft jede Stunde.",
+    "spalteDaten": "Daten",
+    "spalteFrist": "Frist",
+    "fristen": {
+      "adresse": "Genaue Adresse und Kontaktdaten nach dem Abschluss",
+      "inhalt": "Text, Zeitfenster, Chat und Vorschläge beendeter Anfragen",
+      "nachweis": "Abgelehnte Nachweise, ab dem Entscheid",
+      "protokoll": "Protokoll sicherheitsrelevanter Vorgänge, ohne Personendaten",
+      "abrechnung": "Auftragswert und Vermittlungsgebühr ohne Personendaten, für die Buchhaltung"
+    },
+    "tage": "{anzahl} Tag | {anzahl} Tage",
+    "jahre": "{anzahl} Jahr | {anzahl} Jahre",
+    "ergaenzung": "Die ausführliche Datenschutzerklärung nach revDSG ergänzt diese Seite.",
     "fragen": "Fragen zum Datenschutz:"
   },
   "meineDaten": {
