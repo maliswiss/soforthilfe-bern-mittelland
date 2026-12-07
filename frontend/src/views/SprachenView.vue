@@ -1,7 +1,7 @@
 <script setup>
 /// Sprachverwaltung für den Plattformbetrieb: importierte Sprachen ansehen, ein- und ausschalten, löschen und
 /// neue Sprachdateien importieren. Änderungen gelten sofort, ohne neues Deployment.
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { importierteSprachenLaden, kultur } from '../i18n';
 import { holen, senden } from '../api/klient';
@@ -47,11 +47,14 @@ async function laden() {
 
 onMounted(laden);
 
-// Nach jeder Änderung Liste und Umschalter neu laden, damit die Wirkung gleich sichtbar ist
-async function nachAenderung(text) {
-  meldung.value = text;
+// Nach jeder Änderung Liste und Umschalter neu laden, damit die Wirkung gleich sichtbar ist. Die Meldung erscheint
+// erst danach: Fällt die Oberfläche dabei auf Deutsch zurück, würde der Sprachwechsel eine frühere Meldung
+// ausblenden; so steht sie in der Sprache, die danach gilt.
+async function nachAenderung(schluessel, werte) {
   await laden();
   await importierteSprachenLaden({ neu: true });
+  await nextTick();
+  meldung.value = t(schluessel, werte);
 }
 
 function zuruecksetzen() {
@@ -125,7 +128,7 @@ async function importieren() {
     if (dateifeld.value) {
       dateifeld.value.value = '';
     }
-    await nachAenderung(t('sprachverwaltung.importiert', { name: ergebnis.name, anzahl: ergebnis.anzahlTexte }));
+    await nachAenderung('sprachverwaltung.importiert', { name: ergebnis.name, anzahl: ergebnis.anzahlTexte });
   } catch (problem) {
     if (problem.feld) {
       feldfehler.value = { [problem.feld === 'texte' ? 'datei' : problem.feld]: problem.message };
@@ -141,7 +144,7 @@ async function schalten(eintrag) {
   zuruecksetzen();
   try {
     const neu = await senden(`/sprachen/${eintrag.code}/aktiv`, { aktiv: !eintrag.aktiv }, konto.token, 'PUT');
-    await nachAenderung(t(neu.aktiv ? 'sprachverwaltung.eingeschaltet' : 'sprachverwaltung.ausgeschaltet', { name: neu.name }));
+    await nachAenderung(neu.aktiv ? 'sprachverwaltung.eingeschaltet' : 'sprachverwaltung.ausgeschaltet', { name: neu.name });
   } catch (problem) {
     fehler.value = problem.message;
   }
@@ -152,7 +155,7 @@ async function loeschen(eintrag) {
   loeschenFrage.value = null;
   try {
     await senden(`/sprachen/${eintrag.code}`, undefined, konto.token, 'DELETE');
-    await nachAenderung(t('sprachverwaltung.geloescht', { name: eintrag.name }));
+    await nachAenderung('sprachverwaltung.geloescht', { name: eintrag.name });
   } catch (problem) {
     fehler.value = problem.message;
   }
