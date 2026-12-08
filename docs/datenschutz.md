@@ -1,6 +1,49 @@
-# Datenschutz
+# Datenschutzkonzept
 
-Die Plattform bearbeitet nur die Daten, die sie für die Vermittlung braucht, und bewahrt sie nur so lange auf, wie sie gebraucht werden. Dieses Dokument beschreibt die Aufbewahrungsfristen und die automatische Bereinigung. Wer die genaue Adresse wann sieht, steht in [orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten); Auskunft und Löschung des eigenen Kontos in [anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung).
+Die Plattform bearbeitet nur die Daten, die sie für die Vermittlung braucht, zeigt sie nur den Personen, die sie für ihre Aufgabe brauchen, und bewahrt sie nur so lange auf, wie sie gebraucht werden. Grundlage ist das Datenschutzgesetz (DSG, in Kraft seit 1. September 2023). Dieses Dokument beschreibt Datenkategorien, Zwecke, Zugriff, Fristen, Rechte und technische Schutzmassnahmen. Für Nutzende fasst die [Datenschutzerklärung](#datenschutzerklärung) dasselbe auf Deutsch und Französisch zusammen.
+
+## Grundsätze
+
+| Grundsatz | Umsetzung |
+|---|---|
+| Datensparsamkeit | Telefonnummer und Adresse sind für Hilfesuchende freiwillig; keine Ausweisdokumente für die Verifizierung ([verifizierung.md](verifizierung.md)); der Standort im Browser wird in Postleitzahl und Ort umgewandelt und nicht gespeichert ([orte-und-standort.md](orte-und-standort.md)) |
+| Zweckbindung | jede Datenkategorie hat einen Zweck (Tabelle unten); keine Werbung, kein Verkauf, keine Weitergabe an Dritte |
+| Gestaffelte Preisgabe | ohne Anmeldung keine Namen, vor der Zusage keine Adresse und keine Kontaktdaten, nach der Zusage nur für die beiden Beteiligten ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten), [vermittlung.md](vermittlung.md)) |
+| Befristung | Fristen je Datenart, automatische Bereinigung jede Stunde ([Aufbewahrungsfristen](#aufbewahrungsfristen)) |
+| Bearbeitung im eigenen Betrieb | Verständniskette mit Regeln, eigenem Lernverfahren und lokalem Sprachmodell; das Ortschaftenverzeichnis liegt als Datei bei; kein Aufruf externer Dienste mit Personendaten ([verstaendniskette.md](verstaendniskette.md)) |
+| Trennung | Rollen und Regionen trennen die Daten in der Datenbank selbst ([anmeldung-und-rollen.md](anmeldung-und-rollen.md), [mandanten.md](mandanten.md)) |
+| Transparenz | Datenschutzerklärung in der Oberfläche, Auskunft und Löschung durch die Person selbst |
+
+## Datenkategorien
+
+| Kategorie | Daten | Herkunft | Zweck |
+|---|---|---|---|
+| Konto | Name, E-Mail-Adresse, Rolle, Region, Passwort als Hash; Telefonnummer (für Hilfesuchende freiwillig) | Registrierung | Anmeldung, Kontakt nach der Zusage |
+| Anfrage | Kategorie oder Freitext, Postleitzahl und Ort, Dringlichkeit, Weg der Einordnung; freiwillig genaue Adresse und Zeitfenster | Erfassung durch die hilfesuchende Person | Vermittlung, Einsatz vor Ort |
+| Helferprofil | Name oder Betriebsname, Beschreibung, Postleitzahl und Ort mit Punkt der Postleitzahl, Fähigkeiten, Einsatzradius, Preisangaben, Einsatzbereitschaft; bei Betrieben auf Wunsch die Adresse | helfende Person | Vorschläge und Preisangaben |
+| Nachweise | UID-Nummer, Handelsregister, bestätigte Telefonnummer oder E-Mail-Adresse, Referenz; Entscheid der Koordination | helfende Person, Koordination | Verifizierung |
+| Vorschläge | Rang, Punktzahl, Teilpunkte und Begründung, Zeitpunkte der Anfrage und Antwort | Matching | nachvollziehbare Vorschläge, Ablauf der Vermittlung |
+| Chat | Nachrichten zwischen den beiden Beteiligten einer Anfrage | Beteiligte | Absprache zum Einsatz ([chat.md](chat.md)) |
+| Abschluss | Auftragswert, Vermittlungsgebühr, Grund einer Beanstandung, Bewertung mit Sternen und Text | Beteiligte | Abrechnung, Klärung, Reihenfolge der Vorschläge |
+| Sperre | Grund und Zeitpunkt der Sperre eines Helferprofils | Koordination | Schutz vor Missbrauch ([koordination.md](koordination.md)) |
+| Protokoll | Vorgang, Objekt, Kennung und fester Text, ohne Namen, Adressen und Eingaben | Plattform | Nachvollziehbarkeit, Sicherheit |
+| Auswertung | Anzahl, Beträge und Gebühren je Kategorie und Region, ohne Daten der anfragenden Personen | Plattform | Bericht der Koordination und des Plattformbetriebs ([auswertung.md](auswertung.md)) |
+
+## Zugriff
+
+Die Matrix je Schnittstelle steht in [anmeldung-und-rollen.md](anmeldung-und-rollen.md); hier je Datenart. Jede Rolle der Region sieht nur Daten ihrer Region; der Plattformbetrieb ist an keine Region gebunden.
+
+| Daten | Sichtbar für | Nicht sichtbar für |
+|---|---|---|
+| Anfrage vor der Zusage | anfragende Person; angefragte Helfende nur Postleitzahl, Ort, Kategorie, Text, Zeitfenster und Dringlichkeit; Koordination, Mandantenadministration und Plattformbetrieb ohne Adresse | nicht angefragte Helfende |
+| Genaue Adresse der Anfrage | anfragende Person; die zusagende Person bis 7 Tage nach dem Abschluss | Koordination, Mandantenadministration, Plattformbetrieb, alle übrigen Helfenden |
+| Kontaktdaten beider Seiten | die beiden Beteiligten nach der Zusage bis 7 Tage nach dem Abschluss | alle übrigen, auch die Koordination |
+| Vorschläge und Vorschau | angemeldet mit Name, Begründung, Bewertung, Distanz und Preisen; ohne Anmeldung ohne Namen, nur Art (Betrieb oder Privatperson), Begründung und Preise | Telefonnummern vor der Zusage, für alle |
+| Chat | die beiden Beteiligten | Koordination, Mandantenadministration, Plattformbetrieb |
+| Konten der Region | Koordination, Mandantenadministration; Plattformbetrieb für alle Regionen | Hilfesuchende, Helfende |
+| Helferprofile und Nachweise | die helfende Person; die Koordination der Region für Freigabe und Sperre | übrige Rollen |
+| Auftragswert und Gebühr | die Beteiligten; Koordination der Region und Plattformbetrieb in der Auswertung | Helfende anderer Einsätze |
+| Protokoll | Koordination und Mandantenadministration der Region, Plattformbetrieb | Hilfesuchende, Helfende |
 
 ## Aufbewahrungsfristen
 
@@ -46,6 +89,35 @@ Die Bereinigung läuft im Hintergrund jede Stunde, der erste Durchgang eine Stun
 | `Aufbewahrung__PruefintervallMinuten` | 60 | Takt der Bereinigung |
 
 Ungültige Werte verhindern den Start der Schnittstelle. Die Texte der Oberfläche zur Adresse nennen 7 Tage; wird diese Frist geändert, sind sie in den Sprachdateien anzupassen.
+
+## Rechte der betroffenen Personen
+
+| Recht | Umsetzung |
+|---|---|
+| Information | Datenschutzerklärung unter `/datenschutz`, auf Deutsch und Französisch |
+| Auskunft und Herausgabe | Seite «Meine Daten» und `GET /api/konten/ich/daten` mit allen eigenen Angaben als JSON zum Herunterladen, nie mit Angaben der Gegenseite ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
+| Berichtigung | Helferprofil durch die Person selbst; übrige Angaben über den Support |
+| Löschung | Konto selbst löschen nach Bestätigung mit dem Passwort; offene Anfragen werden gelöscht, abgeschlossene bleiben ohne Personendaten; ein laufender Einsatz verhindert die Löschung |
+| Fragen und Einwände | Support-Adresse in der Datenschutzerklärung; Hinweis auf den EDÖB |
+
+## Technische und organisatorische Massnahmen
+
+| Massnahme | Umsetzung |
+|---|---|
+| Verschlüsselte Verbindung | nur HTTPS über Traefik, Umleitung von HTTP, HSTS ([containerplattform.md](containerplattform.md)) |
+| Sicherheitsköpfe | `Content-Security-Policy` nur für den eigenen Ursprung, `Permissions-Policy` mit Standort nur für die eigene Seite |
+| Passwörter | Hash mit dem `PasswordHasher` von ASP.NET Core; gleiche Meldung bei unbekannter Adresse und falschem Passwort; Anmeldeschutz nach 5 Fehlversuchen |
+| Sitzung | JWT 60 Minuten gültig; ein gelöschtes Konto wird bei jeder Anfrage abgewiesen; für die Echtzeit ein Cookie mit `HttpOnly`, `Secure`, `SameSite=Strict`, 1 Minute gültig |
+| Trennung der Regionen | globale Abfragefilter in der Datenbank; eine fremde Anfrage gilt als nicht vorhanden ([mandanten.md](mandanten.md)) |
+| Protokoll ohne Personendaten | nur Vorgang, Kennung und feste Texte oder Anzahlen, nie Eingaben wie Text, Grund oder Bewertung |
+| Befristung | automatische Bereinigung jede Stunde ([Bereinigung](#bereinigung)) |
+| Geheimnisse | Gitleaks in der CI und vor jedem Commit, Push-Schutz von GitHub; Zugangsdaten nur in der `.env`, nie im Repository |
+| Testdaten | nur erfundene Personen mit Adressen auf `beispiel.invalid`, von der CI geprüft ([testdaten.md](testdaten.md)) |
+| Prüfung | automatische Tests bei jedem Push ([Tests](#tests)) |
+
+## Datenschutzerklärung
+
+Die Seite `/datenschutz` ([`DatenschutzView.vue`](../frontend/src/views/DatenschutzView.vue)) enthält die Grundsätze in Kürze, die verantwortliche Stelle, Daten, Zwecke, Empfänger, Speicherung im Browser, die Fristen aus `GET /api/aufbewahrung/fristen`, die Rechte und die Schutzmassnahmen. Die Texte stehen unter `datenschutz` in den Sprachdateien ([mehrsprachigkeit.md](mehrsprachigkeit.md)); die Angaben zur Betreiberin kommen aus dem Impressum und sind Platzhalter, solange die Plattform nicht im Betrieb ist. Ändert sich eine Bearbeitung, werden dieses Konzept und die Erklärung im selben Commit nachgeführt.
 
 ## Tests
 
