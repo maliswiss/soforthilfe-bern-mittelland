@@ -121,9 +121,26 @@ Die Seite `/datenschutz` ([`DatenschutzView.vue`](../frontend/src/views/Datensch
 
 ## Tests
 
+Jeder Kontrollpunkt des Konzepts ist mit automatischen Tests belegt, die bei jedem Push in der CI laufen.
+
+| Kontrollpunkt | Tests |
+|---|---|
+| Ohne Anmeldung keine Namen und Kontaktdaten; öffentliche Schnittstellen ohne Personendaten | [`vorschau.test.mjs`](../tests/api/vorschau.test.mjs), [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs) |
+| Vor der Zusage keine Adresse, keinen Namen und keine Kontaktdaten der anfragenden Person | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs), [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs) |
+| Nach der Zusage Kontaktdaten nur für die beiden Beteiligten, nach dem Abschluss noch 7 Tage, nach einem Abbruch keine | [`vermittlung.test.mjs`](../tests/api/vermittlung.test.mjs), [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs), [`standortschutz.spec.mjs`](../tests/oberflaeche/standortschutz.spec.mjs) |
+| Genaue Adresse nur für die anfragende Person und die zusagende Person, nicht für Koordination, Mandantenadministration und Plattformbetrieb | [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs), [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs) |
+| Trennung der Regionen | [`mandantentrennung.test.mjs`](../tests/api/mandantentrennung.test.mjs), [`rollen.test.mjs`](../tests/api/rollen.test.mjs) |
+| Auskunft mit allen eigenen Angaben, ohne Angaben der Gegenseite | [`auskunft.test.mjs`](../tests/api/auskunft.test.mjs), [`meinedaten.spec.mjs`](../tests/oberflaeche/meinedaten.spec.mjs) |
+| Löschung nach Bestätigung; abgeschlossene Einsätze ohne Personendaten; altes Token ungültig | [`auskunft.test.mjs`](../tests/api/auskunft.test.mjs), [`LoeschregelnTests.cs`](../backend/tests/Soforthilfe.Tests/LoeschregelnTests.cs), [`meinedaten.spec.mjs`](../tests/oberflaeche/meinedaten.spec.mjs) |
+| Fristen und Bereinigung | [`AufbewahrungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AufbewahrungsregelnTests.cs), [`aufbewahrung.test.mjs`](../tests/api/aufbewahrung.test.mjs), [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs) |
+| Protokoll ohne Personendaten über einen ganzen Ablauf, vom Erfassen bis zur Löschung | [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs), [`protokoll.test.mjs`](../tests/api/protokoll.test.mjs) |
+| Datenschutzerklärung auf Deutsch und Französisch mit Fristen aus der Schnittstelle | [`datenschutz.spec.mjs`](../tests/oberflaeche/datenschutz.spec.mjs), [`standortschutz.spec.mjs`](../tests/oberflaeche/standortschutz.spec.mjs) |
+
 | Test | Prüft |
 |---|---|
 | Einheitentests [`AufbewahrungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AufbewahrungsregelnTests.cs) | jede Frist an ihrer Grenze, nur beendete Anfragen, Bezugszeitpunkt ohne Abschluss, nur abgelehnte Nachweise, Standardwerte, ungültige Einstellungen, Text für das Protokoll |
 | Schnittstellentests [`aufbewahrung.test.mjs`](../tests/api/aufbewahrung.test.mjs) | Fristen öffentlich; abgeschlossene Anfrage der Testdaten ohne Text, Zeitfenster, Adresse und Chat, Ort und Kategorie bleiben; abgelehnter Nachweis gelöscht, offener bleibt; kein Protokolleintrag älter als ein Jahr; Protokoll nur mit Anzahlen; ein zweiter Durchgang findet nichts Neues |
 | Schnittstellentests [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs) | Bereinigung nur für den Plattformbetrieb, Adresse nach Abschluss und Abbruch |
+| Schnittstellentests [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs) | öffentliche Schnittstellen und Vorschau ohne Namen, E-Mail-Adressen, Telefonnummern und Adressen; Anfrage für Koordination, Mandantenadministration und Plattformbetrieb ohne Adresse, einzeln und in der Liste; Chat, Abschluss, Beanstandung, Bewertung, Sperre, Auskunft und Löschung hinterlassen im Protokoll keine Namen, Kontaktdaten oder Eingaben |
 | Oberflächentests [`standortschutz.spec.mjs`](../tests/oberflaeche/standortschutz.spec.mjs) | Fristen auf der Seite Datenschutz |
+| Oberflächentests [`datenschutz.spec.mjs`](../tests/oberflaeche/datenschutz.spec.mjs) | alle Abschnitte der Datenschutzerklärung auf Deutsch und Französisch, Fristen in der gewählten Sprache, Verweise zum Impressum und zu «Meine Daten» |

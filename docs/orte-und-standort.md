@@ -108,7 +108,7 @@ Die genaue Adresse einer Anfrage ist freiwillig. Wer sie wann sieht und wie lang
 | Stufe | Sichtbar | Umsetzung |
 |---|---|---|
 | Vor der Zusage | Postleitzahl und Ort, Distanz zwischen den Punkten der Postleitzahlen | die angefragte Person sieht weder Adresse noch Namen oder Kontaktdaten ([vermittlung.md](vermittlung.md#regeln)); die Vorschau ohne Anmeldung nennt nur Orte |
-| Nach der Zusage | genaue Adresse und Kontaktdaten, nur für die beiden Beteiligten | die Koordination sieht keine Adresse; nach einem Abbruch keine Kontaktdaten mehr |
+| Nach der Zusage | genaue Adresse und Kontaktdaten, nur für die beiden Beteiligten | Koordination, Mandantenadministration und Plattformbetrieb sehen keine Adresse, auch nicht über `GET /api/anfragen`; nach einem Abbruch keine Kontaktdaten mehr |
 | Nach dem Abschluss | Adresse und Kontaktdaten noch 7 Tage, für Rückfragen | `kontaktBis` nennt das Ende der Frist; die Oberfläche zeigt das Datum, danach einen Hinweis statt der Kontaktdaten |
 | Nach der Frist | Postleitzahl und Ort | die Bereinigung löscht die Adresse der Anfrage; nach einem Abbruch oder Notfall-Stopp sofort |
 

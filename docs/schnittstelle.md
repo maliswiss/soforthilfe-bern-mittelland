@@ -21,7 +21,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 | POST | `/api/anfragen/verstehen` | offen | Verständnis-Schritt vor dem Erfassen: zuerst immer die Notfallprüfung, danach die Einordnung in eine Kategorie ([verstaendniskette.md](verstaendniskette.md)) |
 | POST | `/api/anfragen` | Hilfesuchende | Anfrage erfassen; bei einem gesundheitlichen Notfall `451` statt Speicherung |
 | GET | `/api/anfragen/meine` | Hilfesuchende | eigene Anfragen, neueste zuerst |
-| GET | `/api/anfragen` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Anfragen der Region |
+| GET | `/api/anfragen` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Anfragen der Region; die genaue Adresse nur in den eigenen Anfragen |
 | GET | `/api/anfragen/{id}` | wie oben | einzelne Anfrage; fremde Anfragen liefern `404` |
 | POST | `/api/anfragen/vorschau` | offen | Unverbindliche Vorschau zu Kategorie und Postleitzahl: bis drei Helfende mit Begründung und Preisangaben; Namen nur angemeldet, Telefonnummern nie ([matching.md](matching.md)) |
 | GET | `/api/anfragen/{id}/vorschlaege` | Hilfesuchende (eigene), Koordination, Mandantenadministration, Plattformbetrieb | Vorschläge des Smart-Matchings nach Rang mit Punktzahl, Begründung, Teilpunkten aller Kriterien und bei kostenpflichtigen Kategorien den Preisangaben ([matching.md](matching.md)) |

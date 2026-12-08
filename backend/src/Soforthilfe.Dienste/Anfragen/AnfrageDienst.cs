@@ -134,13 +134,14 @@ public sealed partial class AnfrageDienst(
             .OrderByDescending(a => a.ErstelltAm)
             .ToListAsync(abbruch);
 
-        return liste.Select(Info).ToList();
+        // Die genaue Adresse sieht nur die anfragende Person selbst, nie die Koordination oder die Verwaltung.
+        return liste.Select(a => Info(a, mitAdresse: nurVon is not null)).ToList();
     }
 
     public async Task<AnfrageInfo?> LiesAsync(Guid id, Guid? nurVon, CancellationToken abbruch)
     {
         var anfrage = await Abfrage(nurVon).FirstOrDefaultAsync(a => a.Id == id, abbruch);
-        return anfrage is null ? null : Info(anfrage);
+        return anfrage is null ? null : Info(anfrage, mitAdresse: nurVon is not null);
     }
 
     public async Task<KategorieWahlErgebnis> KategorieWaehlenAsync(Guid id, Guid kontoId, Guid kategorieId, CancellationToken abbruch)
@@ -181,14 +182,15 @@ public sealed partial class AnfrageDienst(
 
     private static string? Leer(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    private static AnfrageInfo Info(Anfrage anfrage) => new(
+    // mitAdresse nur für die eigene Anfrage; die zusagende Person erhält die Adresse über ihren Einsatz.
+    private static AnfrageInfo Info(Anfrage anfrage, bool mitAdresse = true) => new(
         anfrage.Id,
         anfrage.KategorieId,
         anfrage.Kategorie?.Bezeichnung,
         anfrage.Freitext,
         anfrage.Postleitzahl,
         anfrage.Ort,
-        anfrage.Adresse,
+        mitAdresse ? anfrage.Adresse : null,
         anfrage.Zeitfenster,
         (int)anfrage.Prioritaet,
         (int)anfrage.Status,

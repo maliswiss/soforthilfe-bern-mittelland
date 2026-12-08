@@ -8,7 +8,7 @@ public interface IAnfrageDienst
 {
     Task<AnfrageErgebnis> ErfassenAsync(AnfrageDaten daten, CancellationToken abbruch);
 
-    // nurVon gesetzt: nur Anfragen dieses Kontos; sonst alle Anfragen der aktuellen Region.
+    // nurVon gesetzt: nur Anfragen dieses Kontos; sonst alle Anfragen der aktuellen Region, dann ohne genaue Adresse.
     Task<IReadOnlyList<AnfrageInfo>> ListeAsync(Guid? nurVon, CancellationToken abbruch);
 
     Task<AnfrageInfo?> LiesAsync(Guid id, Guid? nurVon, CancellationToken abbruch);
