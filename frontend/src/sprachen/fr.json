@@ -902,8 +902,10 @@
     "daten": "Le nom, le numéro de téléphone et l’adresse ne sont transmis à l’autre partie qu’après une acceptation. Plus d’informations sous Protection des données."
   },
   "datenschutz": {
-    "titel": "Protection des données",
-    "einleitung": "La plateforme ne traite que les données nécessaires à la mise en relation. Ces principes s’appliquent :",
+    "titel": "Déclaration de protection des données",
+    "stand": "État : décembre 2026",
+    "einleitung": "La plateforme ne traite que les données nécessaires à la mise en relation. Cette déclaration indique de quelles données il s’agit, à quoi elles servent, qui les voit et quels sont vos droits.",
+    "kurzTitel": "En bref",
     "sparsam": "Le numéro de téléphone et l’adresse sont facultatifs pour les personnes demandeuses.",
     "kontakt": "L’autre partie ne voit le nom, le numéro de téléphone et l’adresse qu’après une acceptation, et seules les deux parties concernées.",
     "standort": "La position n’est utilisée qu’après votre autorisation dans le navigateur, convertie en NPA et localité, et n’est pas enregistrée.",
@@ -911,7 +913,7 @@
     "auskunft": "Sous « Mes données », vous voyez toutes les informations enregistrées, pouvez les télécharger et supprimer vous-même votre compte.",
     "ausweis": "Aucune pièce d’identité n’est téléchargée ni enregistrée pour la vérification des personnes aidantes.",
     "protokoll": "Le journal des opérations de sécurité ne contient ni noms, ni adresses, ni saisies.",
-    "koordination": "La coordination de la région ne voit les noms et numéros de téléphone que si elle doit clarifier un cas.",
+    "koordination": "La coordination ne voit que les comptes et les cas de sa région, et aucune adresse de demande.",
     "auswertung": "Les évaluations ne contiennent aucune donnée des personnes demandeuses.",
     "fristenTitel": "Délais de conservation",
     "fristenEinleitung": "La plateforme supprime automatiquement les données dès que leur délai est écoulé. Le nettoyage a lieu toutes les heures.",
@@ -926,8 +928,79 @@
     },
     "tage": "{anzahl} jour | {anzahl} jours",
     "jahre": "{anzahl} an | {anzahl} ans",
-    "ergaenzung": "La déclaration de protection des données détaillée selon la nLPD complète cette page.",
-    "fragen": "Questions sur la protection des données :"
+    "abschnitte": {
+      "verantwortlich": {
+        "titel": "Responsable du traitement",
+        "text": "Le traitement de vos données relève de l’exploitante de la plateforme : {betreiber}, {adresse}.",
+        "kontakt": "Questions sur la protection des données :",
+        "impressum": "Autres informations dans les mentions légales"
+      },
+      "daten": {
+        "titel": "Données traitées par la plateforme",
+        "punkte": {
+          "konto": "Compte : nom, adresse e-mail, rôle et région ; le mot de passe uniquement sous forme de valeur de hachage. Le numéro de téléphone est facultatif pour les personnes demandeuses.",
+          "anfrage": "Demande : catégorie ou description dans vos propres mots, NPA et localité, urgence ; l’adresse exacte et le créneau sont facultatifs.",
+          "helferprofil": "Profil d’aide : nom ou nom de l’entreprise, description, numéro de téléphone, NPA et localité, compétences, rayon d’intervention, indications de prix et disponibilité ; pour les entreprises, l’adresse si elles le souhaitent.",
+          "nachweise": "Justificatifs pour la vérification : numéro IDE, registre du commerce, numéro de téléphone ou adresse e-mail confirmés, référence. Aucune pièce d’identité n’est demandée.",
+          "einsatz": "Intervention : messages du chat, montant de la commande et frais de mise en relation, une éventuelle contestation et l’évaluation.",
+          "protokoll": "Journal : opérations de sécurité telles qu’acceptation, blocage ou suppression, sans noms, adresses ni saisies."
+        }
+      },
+      "zwecke": {
+        "titel": "À quoi servent les données",
+        "punkte": {
+          "vermittlung": "proposer des personnes aidantes adaptées et mettre les demandes en relation",
+          "kontakt": "établir le contact entre les personnes concernées après une acceptation",
+          "abrechnung": "calculer les frais de mise en relation et les enregistrer pour la comptabilité",
+          "klaerung": "permettre à la coordination de la région de valider les personnes aidantes, de clarifier les contestations et de prévenir les abus",
+          "sicherheit": "exploiter la plateforme de manière sûre et retracer les incidents"
+        }
+      },
+      "freitext": {
+        "titel": "Description dans vos propres mots",
+        "text": "Si vous décrivez votre besoin dans vos propres mots, la plateforme analyse le texte sur son propre serveur : avec des règles fixes, avec son propre procédé d’apprentissage et, si les deux sont incertains, avec un modèle de langage qui fonctionne lui aussi sur le propre serveur. Le texte n’est transmis à aucun service externe. S’il indique une urgence médicale, la plateforme s’arrête et renvoie au 144."
+      },
+      "weitergabe": {
+        "titel": "Qui voit vos données",
+        "punkte": {
+          "vorschau": "Sans connexion, l’aperçu n’affiche aucun nom. Les personnes demandeuses connectées voient les noms et les évaluations des personnes aidantes proposées, mais pas leurs numéros de téléphone.",
+          "vorZusage": "Avant l’acceptation, la personne sollicitée ne voit que le NPA, la localité, la catégorie et la description de la demande.",
+          "gegenseite": "Après l’acceptation, les deux personnes concernées voient mutuellement le nom, le numéro de téléphone, l’adresse e-mail et l’adresse, jusqu’à 7 jours après la clôture.",
+          "koordination": "La coordination de votre région voit les comptes de la région avec nom, adresse e-mail et numéro de téléphone ainsi que les profils d’aide, afin de valider les personnes aidantes, de clarifier les contestations et de prévenir les abus. Elle ne voit pas les adresses des demandes.",
+          "mandant": "L’administration du mandant de votre région voit les comptes de la région avec nom, adresse e-mail, numéro de téléphone et rôle, afin d’attribuer les rôles.",
+          "betrieb": "L’exploitation de la plateforme s’occupe de la plateforme et voit pour cela les comptes de toutes les régions."
+        },
+        "nachsatz": "Vos données ne sont ni transmises à des tiers, ni vendues, ni utilisées à des fins publicitaires. La plateforme les traite sur l’infrastructure propre de l’exploitante et ne les communique pas à l’étranger."
+      },
+      "browser": {
+        "titel": "Dans le navigateur",
+        "text": "La plateforme n’utilise pas de cookies d’analyse ou de publicité et n’intègre aucun service de tiers. Dans le navigateur, elle enregistre uniquement votre connexion jusqu’à son expiration ou à la déconnexion, la langue et la région choisies ainsi que, pour les notifications en temps réel, un cookie techniquement nécessaire qui expire après une minute. Elle n’utilise votre position qu’après votre autorisation, la convertit en NPA et localité et ne l’enregistre pas."
+      },
+      "rechte": {
+        "titel": "Vos droits",
+        "punkte": {
+          "auskunft": "Accès et remise : sous « Mes données », vous voyez toutes les informations enregistrées et pouvez les télécharger sous forme de fichier.",
+          "berichtigung": "Rectification : vous modifiez vous-même les indications du profil d’aide ; pour les autres indications, adressez-vous au support.",
+          "loeschung": "Suppression : sous « Mes données », vous supprimez vous-même votre compte. Les interventions terminées sont conservées pour la comptabilité sans lien avec votre personne ; une intervention en cours doit d’abord être terminée.",
+          "fragen": "Adressez vos questions et objections au support. Vous pouvez en outre vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT)."
+        },
+        "meineDaten": "Vers « Mes données »"
+      },
+      "sicherheit": {
+        "titel": "Comment vos données sont protégées",
+        "punkte": {
+          "verbindung": "La connexion à la plateforme est chiffrée (HTTPS).",
+          "passwort": "Les mots de passe ne sont enregistrés que sous forme de valeur de hachage.",
+          "trennung": "Les rôles et les régions sont séparés : chaque personne ne voit que ce dont elle a besoin pour sa tâche.",
+          "bereinigung": "La plateforme supprime automatiquement les données dont le délai est écoulé.",
+          "tests": "Des tests automatiques vérifient la protection des données à chaque modification."
+        }
+      },
+      "aenderungen": {
+        "titel": "Modifications",
+        "text": "Si le traitement change, cette déclaration est adaptée. La version publiée ici fait foi."
+      }
+    }
   },
   "meineDaten": {
     "titel": "Mes données",

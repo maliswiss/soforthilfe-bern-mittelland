@@ -902,8 +902,10 @@
     "daten": "Name, Telefonnummer und Adresse werden erst nach einer Zusage an die andere Seite weitergegeben. Mehr dazu im Datenschutz."
   },
   "datenschutz": {
-    "titel": "Datenschutz",
-    "einleitung": "Die Plattform bearbeitet nur die Daten, die sie für die Vermittlung braucht. Diese Grundsätze gelten:",
+    "titel": "Datenschutzerklärung",
+    "stand": "Stand: Dezember 2026",
+    "einleitung": "Die Plattform bearbeitet nur die Daten, die sie für die Vermittlung braucht. Diese Erklärung beschreibt, welche Daten das sind, wofür sie gebraucht werden, wer sie sieht und welche Rechte Sie haben.",
+    "kurzTitel": "In Kürze",
     "sparsam": "Telefonnummer und Adresse sind für Hilfesuchende freiwillig.",
     "kontakt": "Name, Telefonnummer und Adresse sieht die andere Seite erst nach einer Zusage, und nur die beiden Beteiligten.",
     "standort": "Der Standort wird nur nach Ihrer Freigabe im Browser verwendet, in Postleitzahl und Ort umgewandelt und nicht gespeichert.",
@@ -911,7 +913,7 @@
     "auskunft": "Unter «Meine Daten» sehen Sie alle gespeicherten Angaben, laden sie herunter und können Ihr Konto selbst löschen.",
     "ausweis": "Für die Verifizierung von Helfenden werden keine Ausweisdokumente hochgeladen oder gespeichert.",
     "protokoll": "Das Protokoll sicherheitsrelevanter Vorgänge enthält keine Namen, Adressen oder Eingaben.",
-    "koordination": "Die Koordination der Region sieht Namen und Telefonnummern nur, wenn sie einen Fall klären muss.",
+    "koordination": "Die Koordination sieht nur Konten und Fälle ihrer Region und keine Adressen von Anfragen.",
     "auswertung": "Auswertungen enthalten keine Daten der anfragenden Personen.",
     "fristenTitel": "Aufbewahrungsfristen",
     "fristenEinleitung": "Die Plattform löscht Daten automatisch, sobald ihre Frist abgelaufen ist. Die Bereinigung läuft jede Stunde.",
@@ -926,8 +928,79 @@
     },
     "tage": "{anzahl} Tag | {anzahl} Tage",
     "jahre": "{anzahl} Jahr | {anzahl} Jahre",
-    "ergaenzung": "Die ausführliche Datenschutzerklärung nach revDSG ergänzt diese Seite.",
-    "fragen": "Fragen zum Datenschutz:"
+    "abschnitte": {
+      "verantwortlich": {
+        "titel": "Verantwortliche Stelle",
+        "text": "Verantwortlich für die Bearbeitung Ihrer Daten ist die Betreiberin der Plattform: {betreiber}, {adresse}.",
+        "kontakt": "Fragen zum Datenschutz:",
+        "impressum": "Weitere Angaben im Impressum"
+      },
+      "daten": {
+        "titel": "Welche Daten die Plattform bearbeitet",
+        "punkte": {
+          "konto": "Konto: Name, E-Mail-Adresse, Rolle und Region; das Passwort nur als Hashwert. Die Telefonnummer ist für Hilfesuchende freiwillig.",
+          "anfrage": "Anfrage: Kategorie oder Beschreibung in eigenen Worten, Postleitzahl und Ort, Dringlichkeit; genaue Adresse und Zeitfenster sind freiwillig.",
+          "helferprofil": "Helferprofil: Name oder Name des Betriebs, Beschreibung, Telefonnummer, Postleitzahl und Ort, Fähigkeiten, Einsatzradius, Preisangaben und Einsatzbereitschaft; bei Betrieben auf Wunsch die Adresse.",
+          "nachweise": "Nachweise für die Verifizierung: UID-Nummer, Handelsregister, bestätigte Telefonnummer oder E-Mail-Adresse, Referenz. Ausweisdokumente werden nicht verlangt.",
+          "einsatz": "Einsatz: Nachrichten im Chat, Auftragswert und Vermittlungsgebühr, eine allfällige Beanstandung und die Bewertung.",
+          "protokoll": "Protokoll: sicherheitsrelevante Vorgänge wie Zusage, Sperre oder Löschung, ohne Namen, Adressen und Eingaben."
+        }
+      },
+      "zwecke": {
+        "titel": "Wofür die Daten gebraucht werden",
+        "punkte": {
+          "vermittlung": "um passende Helfende vorzuschlagen und Anfragen zu vermitteln",
+          "kontakt": "um nach einer Zusage den Kontakt zwischen den Beteiligten herzustellen",
+          "abrechnung": "um die Vermittlungsgebühr zu berechnen und für die Buchhaltung festzuhalten",
+          "klaerung": "damit die Koordination der Region Helfende freigeben, Beanstandungen klären und Missbrauch verhindern kann",
+          "sicherheit": "um die Plattform sicher zu betreiben und Vorfälle nachzuvollziehen"
+        }
+      },
+      "freitext": {
+        "titel": "Beschreibung in eigenen Worten",
+        "text": "Beschreiben Sie Ihr Anliegen in eigenen Worten, wertet die Plattform den Text auf ihrem eigenen Server aus: mit festen Regeln, mit einem eigenen Lernverfahren und, wenn beides unsicher ist, mit einem Sprachmodell, das ebenfalls auf dem eigenen Server läuft. Der Text geht an keinen externen Dienst. Deutet er auf einen medizinischen Notfall hin, stoppt die Plattform und verweist auf 144."
+      },
+      "weitergabe": {
+        "titel": "Wer Ihre Daten sieht",
+        "punkte": {
+          "vorschau": "Ohne Anmeldung zeigt die Vorschau keine Namen. Angemeldete Hilfesuchende sehen Namen und Bewertungen der vorgeschlagenen Helfenden, aber keine Telefonnummern.",
+          "vorZusage": "Vor der Zusage sieht die angefragte Person nur Postleitzahl, Ort, Kategorie und die Beschreibung der Anfrage.",
+          "gegenseite": "Nach der Zusage sehen die beiden Beteiligten gegenseitig Name, Telefonnummer, E-Mail-Adresse und Adresse, bis 7 Tage nach dem Abschluss.",
+          "koordination": "Die Koordination Ihrer Region sieht die Konten der Region mit Name, E-Mail-Adresse und Telefonnummer sowie die Helferprofile, um Helfende freizugeben, Beanstandungen zu klären und Missbrauch zu verhindern. Adressen von Anfragen sieht sie nicht.",
+          "mandant": "Die Mandantenadministration Ihrer Region sieht die Konten der Region mit Name, E-Mail-Adresse, Telefonnummer und Rolle, um Rollen zu vergeben.",
+          "betrieb": "Der Plattformbetrieb betreut die Plattform und sieht dafür die Konten aller Regionen."
+        },
+        "nachsatz": "Ihre Daten werden nicht an Dritte weitergegeben, nicht verkauft und nicht für Werbung verwendet. Die Plattform bearbeitet sie auf der eigenen Infrastruktur der Betreiberin und gibt sie nicht ins Ausland bekannt."
+      },
+      "browser": {
+        "titel": "Im Browser",
+        "text": "Die Plattform setzt keine Cookies für Analyse oder Werbung und bindet keine Dienste Dritter ein. Im Browser speichert sie nur Ihre Anmeldung bis zum Ablauf oder zur Abmeldung, die gewählte Sprache und Region sowie für die Echtzeit-Hinweise ein technisch notwendiges Cookie, das nach einer Minute abläuft. Ihren Standort verwendet sie nur nach Ihrer Freigabe, wandelt ihn in Postleitzahl und Ort um und speichert ihn nicht."
+      },
+      "rechte": {
+        "titel": "Ihre Rechte",
+        "punkte": {
+          "auskunft": "Auskunft und Herausgabe: Unter «Meine Daten» sehen Sie alle gespeicherten Angaben und laden sie als Datei herunter.",
+          "berichtigung": "Berichtigung: Angaben im Helferprofil ändern Sie selbst; für andere Angaben wenden Sie sich an den Support.",
+          "loeschung": "Löschung: Unter «Meine Daten» löschen Sie Ihr Konto selbst. Abgeschlossene Einsätze bleiben ohne Bezug zu Ihrer Person für die Buchhaltung erhalten; ein laufender Einsatz muss zuerst abgeschlossen werden.",
+          "fragen": "Fragen und Einwände richten Sie an den Support. Sie können sich zudem an den Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) wenden."
+        },
+        "meineDaten": "Zu «Meine Daten»"
+      },
+      "sicherheit": {
+        "titel": "Wie Ihre Daten geschützt werden",
+        "punkte": {
+          "verbindung": "Die Verbindung zur Plattform ist verschlüsselt (HTTPS).",
+          "passwort": "Passwörter werden nur als Hashwert gespeichert.",
+          "trennung": "Rollen und Regionen sind getrennt: Jede Person sieht nur, was sie für ihre Aufgabe braucht.",
+          "bereinigung": "Daten, deren Frist abgelaufen ist, löscht die Plattform automatisch.",
+          "tests": "Automatische Tests prüfen den Schutz der Daten bei jeder Änderung."
+        }
+      },
+      "aenderungen": {
+        "titel": "Änderungen",
+        "text": "Ändert sich die Bearbeitung, wird diese Erklärung angepasst. Es gilt die hier veröffentlichte Fassung."
+      }
+    }
   },
   "meineDaten": {
     "titel": "Meine Daten",

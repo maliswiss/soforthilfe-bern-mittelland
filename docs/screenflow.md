@@ -70,7 +70,7 @@ Nach der Anmeldung landen Helfende in «Helfen» (ohne Profil mit dem Hinweis, e
 | 16 | Regionen | `/regionen` | Plattformbetrieb | Regionen mit Stand und Anzahlen, «Einschalten» und «Ausschalten», neue Region mit Kennung, Name und Gemeinden ([mandanten.md](mandanten.md#regionen-verwalten)) |
 | 17 | Impressum | `/impressum` | offen | Betreiberin, Kontakt mit Platzhaltern, Rolle der Plattform, Haftung, Quellen und Lizenzen (© swisstopo, Fotos, Ikonen, MIT-Lizenz) |
 | 18 | Nutzungsbedingungen | `/nutzungsbedingungen` | offen | acht Regeln: Vermittlung, kein Notfalldienst, Preise vor der Zusage, Vermittlungsgebühr, Beanstandung, Bewertungen, Sperre, Daten |
-| 19 | Datenschutz | `/datenschutz` | offen | Grundsätze der Datenbearbeitung in Kürze |
+| 19 | Datenschutzerklärung | `/datenschutz` | offen | Datenschutzerklärung nach revDSG auf Deutsch und Französisch: Grundsätze in Kürze, verantwortliche Stelle, Daten, Zwecke, Empfänger, Fristen, Rechte, Schutzmassnahmen |
 | 20 | Meine Daten | `/meine-daten` | angemeldet, über den eigenen Namen in der Kopfzeile | Konto und Umfang der gespeicherten Angaben, «Alle Daten herunterladen (JSON)»; «Konto löschen» mit Folgen, Passwort und Bestätigung, danach Startseite mit Hinweis; für den Plattformbetrieb ohne Löschung ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
 
 ## Navigation

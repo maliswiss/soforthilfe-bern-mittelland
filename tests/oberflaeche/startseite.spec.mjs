@@ -78,7 +78,7 @@ test('Fusszeile: Support mit Platzhaltern, Notfall-Support getrennt von 144, Rec
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nutzungsbedingungen');
   await expect(page.locator('[data-test=nutzungsbedingungen]')).toContainText('Vermittlungsgebühr von 10 Prozent');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Datenschutz' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutzerklärung');
 });
 
 test('Passwort mit Auge-Knopf ein- und ausblenden', async ({ page }) => {
