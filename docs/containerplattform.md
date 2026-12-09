@@ -38,7 +38,34 @@ Die Schnittstelle läuft als `api-1` und `api-2` aus demselben Image und mit der
 { "name": "Soforthilfe Bern/Mittelland", "version": "…", "instanz": "api-2" }
 ```
 
-Beide Instanzen sind zustandslos: Das Token trägt die Anmeldung, alle Daten liegen in der Datenbank. Darum kann jede Anfrage an jede Instanz gehen, ohne feste Zuordnung (Sticky Session). Die Echtzeitverbindung läuft nur über WebSocket ohne Aushandlung und bleibt bei der Instanz, bei der sie aufgebaut wurde. Hinweise und Chat in Echtzeit erreichen bis zur Verteilung über PostgreSQL nur Verbindungen derselben Instanz. Bis zur Datenbanksperre beim Start migriert und lädt nur `api-1`.
+Beide Instanzen sind zustandslos: Das Token trägt die Anmeldung, alle Daten liegen in der Datenbank. Darum kann jede Anfrage an jede Instanz gehen, ohne feste Zuordnung (Sticky Session). Die Echtzeitverbindung läuft nur über WebSocket ohne Aushandlung und bleibt bei der Instanz, bei der sie aufgebaut wurde. Wie Hinweise und Chat trotzdem jede Verbindung erreichen, beschreibt der nächste Abschnitt. Bis zur Datenbanksperre beim Start migriert und lädt nur `api-1`.
+
+## Echtzeit zwischen den Instanzen
+
+Ein Hinweis oder eine Chat-Nachricht entsteht in der Instanz, die die Anfrage bearbeitet; die Verbindung der empfangenden Person kann an der anderen Instanz hängen. PostgreSQL verteilt darum jede Sendung über den Kanal `echtzeit` (NOTIFY und LISTEN), ohne weiteren Dienst:
+
+```mermaid
+sequenceDiagram
+  participant A as api-1
+  participant P as PostgreSQL
+  participant B as api-2
+  participant O as Oberfläche
+  A->>P: pg_notify('echtzeit', Sendung)
+  P-->>A: Sendung
+  P-->>B: Sendung
+  B->>O: Hinweis oder Nachricht über WebSocket
+```
+
+| Punkt | Umsetzung |
+|---|---|
+| Senden | `EchtzeitVerteilung` veröffentlicht jede Sendung mit `pg_notify`, der Inhalt geht als Parameter ([`Soforthilfe.Dienste/Echtzeit`](../backend/src/Soforthilfe.Dienste/Echtzeit)) |
+| Empfangen | `EchtzeitEmpfang` hält je Instanz eine eigene Verbindung mit `LISTEN echtzeit` und stellt jede Sendung den eigenen Verbindungen zu (`EchtzeitZustellung`); jede Instanz erhält auch ihre eigenen Sendungen, darum kommt alles genau einmal an |
+| Inhalt | nur Kennungen: Art, Anfrage, Vorschlag, Konten oder Region und Zeitpunkt; eine Chat-Nachricht nur mit ihrer Kennung, den Text liest die zustellende Instanz selbst aus der Datenbank. Namen und Texte gehen nie über den Kanal |
+| Grösse | PostgreSQL begrenzt eine Meldung auf 8000 Bytes; Sendungen an mehr als 100 Konten werden aufgeteilt |
+| Fremde Inhalte | Sendungen mit unbekanntem Typ, unbekannter Art oder ohne Empfänger werden verworfen |
+| Ausfall | Bricht die Verbindung des Empfangs ab, baut er sie nach 2 Sekunden neu auf; bis dahin stellt die Instanz ihre eigenen Sendungen direkt zu. Ist der Kanal nicht erreichbar, erreicht eine Sendung nur die Verbindungen der eigenen Instanz. Verpasste Hinweise bleiben über die Schnittstelle abrufbar |
+
+Geprüft wird das mit dem Schnittstellentest [`instanzen.test.mjs`](../tests/api/instanzen.test.mjs): Die Handlungen gehen an die erste Instanz, die Verbindungen hängen an der zweiten; Hinweise und Chat kommen dort je genau einmal an. Die CI startet dafür im Job «Backend bauen und testen» eine zweite Instanz an derselben Datenbank (`ZWEITE_API_URL`).
 
 Der Anmeldeschutz zählt Fehlversuche je Instanz im Arbeitsspeicher ([anmeldung-und-rollen.md](anmeldung-und-rollen.md)); mit zwei Instanzen sind darum höchstens doppelt so viele Fehlversuche möglich, bevor beide sperren.
 

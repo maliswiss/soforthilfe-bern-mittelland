@@ -276,6 +276,7 @@ jobs:
         env:
           ASPNETCORE_URLS: http://localhost:5000
           Testdaten__Laden: "true"
+          INSTANZ: api-1
           OLLAMA_BASE_URL: http://localhost:11434
           # Kurze Antwortfrist für tiefe Dringlichkeit, damit der Schnittstellentest die Eskalation in Sekunden prüft.
           Vermittlung__AntwortfristSekunden__Niedrig: "2"
@@ -332,6 +333,27 @@ jobs:
           pruefe_fiktiv=$(psql -h localhost -U soforthilfe -d soforthilfe -tAc "SELECT COUNT(*) FROM \"Konten\" WHERE \"EMail\" NOT LIKE '%@beispiel.invalid'")
           test "$pruefe_fiktiv" = "0"
 
+      # Wie auf der Plattform eine zweite Instanz an derselben Datenbank; der Schnittstellentest «instanzen» prüft,
+      # dass Hinweise und Chat über PostgreSQL auch Verbindungen an der anderen Instanz erreichen.
+      - name: Zweite Instanz der Schnittstelle starten
+        env:
+          ASPNETCORE_URLS: http://localhost:5001
+          INSTANZ: api-2
+          OLLAMA_BASE_URL: http://localhost:11434
+          Vermittlung__AntwortfristSekunden__Niedrig: "2"
+          Vermittlung__PruefintervallSekunden: "1"
+        run: |
+          nohup dotnet run --project src/Soforthilfe.Api --configuration Release --no-build --no-launch-profile > api-2.log 2>&1 &
+          for versuch in $(seq 1 30); do
+            if curl -fsS http://localhost:5001/health/live > /dev/null 2>&1; then
+              curl -fsS http://localhost:5001/api/info; echo
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Zweite Instanz startet nicht."
+          exit 1
+
       - name: Rauchtest der Schnittstelle
         working-directory: .
         env:
@@ -345,6 +367,7 @@ jobs:
         working-directory: .
         env:
           API_URL: http://localhost:5000
+          ZWEITE_API_URL: http://localhost:5001
           SPRACHMODELL_ATTRAPPE: http://localhost:11434
           ANTWORTFRIST_SEKUNDEN: "2"
         run: |
@@ -395,3 +418,7 @@ jobs:
       - name: Protokoll der Schnittstelle
         if: always()
         run: cat api.log || true
+
+      - name: Protokoll der zweiten Instanz
+        if: always()
+        run: cat api-2.log || true

@@ -134,6 +134,7 @@ Jeder Kontrollpunkt des Konzepts ist mit automatischen Tests belegt, die bei jed
 | Löschung nach Bestätigung; abgeschlossene Einsätze ohne Personendaten; altes Token ungültig | [`auskunft.test.mjs`](../tests/api/auskunft.test.mjs), [`LoeschregelnTests.cs`](../backend/tests/Soforthilfe.Tests/LoeschregelnTests.cs), [`meinedaten.spec.mjs`](../tests/oberflaeche/meinedaten.spec.mjs) |
 | Fristen und Bereinigung | [`AufbewahrungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AufbewahrungsregelnTests.cs), [`aufbewahrung.test.mjs`](../tests/api/aufbewahrung.test.mjs), [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs) |
 | Protokoll ohne Personendaten über einen ganzen Ablauf, vom Erfassen bis zur Löschung | [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs), [`protokoll.test.mjs`](../tests/api/protokoll.test.mjs) |
+| Zwischen den Instanzen der Schnittstelle nur Kennungen, keine Namen und keine Texte; fremde Inhalte verworfen | [`EchtzeitkanalTests.cs`](../backend/tests/Soforthilfe.Tests/EchtzeitkanalTests.cs), [`instanzen.test.mjs`](../tests/api/instanzen.test.mjs) |
 | Datenschutzerklärung auf Deutsch und Französisch mit Fristen aus der Schnittstelle | [`datenschutz.spec.mjs`](../tests/oberflaeche/datenschutz.spec.mjs), [`standortschutz.spec.mjs`](../tests/oberflaeche/standortschutz.spec.mjs) |
 
 | Test | Prüft |

@@ -9,9 +9,8 @@ using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Api.Konfiguration;
 using Soforthilfe.Api.Mandanten;
 using Soforthilfe.Dienste;
-using Soforthilfe.Dienste.Chat;
+using Soforthilfe.Dienste.Echtzeit;
 using Soforthilfe.Dienste.Helfende;
-using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Konten;
 using Soforthilfe.Dienste.Orte;
 
@@ -104,11 +103,11 @@ builder.Services.AddHealthChecks();
 builder.Services.AddDienste(builder.Configuration);
 
 // Hinweise und Chat in Echtzeit (SignalR): Verbindungen gehören zum Konto aus dem Token; die Dienste senden über
-// IHinweisDienst und INachrichtenVersand.
+// IHinweisDienst und INachrichtenVersand. PostgreSQL verteilt jede Sendung an alle Instanzen (NOTIFY und LISTEN),
+// jede Instanz stellt sie ihren eigenen Verbindungen zu.
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, KontoKennung>();
-builder.Services.AddSingleton<IHinweisDienst, EchtzeitHinweise>();
-builder.Services.AddSingleton<INachrichtenVersand, EchtzeitNachrichten>();
+builder.Services.AddEchtzeit<EchtzeitZustellung>();
 
 var app = builder.Build();
 

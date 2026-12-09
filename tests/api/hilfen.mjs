@@ -197,8 +197,8 @@ async function bisGefunden(liste, bedingung, ms) {
  * Cookie für die Echtzeit, wie es der Browser erhält: Aufruf mit dem Token im Kopf Authorization.
  * @returns {Promise<{ status: number, setzen: string, cookie: string }>}
  */
-export async function echtzeitAnmelden(token) {
-  const antwort = await fetch(`${BASIS}/api/echtzeit-anmeldung`, {
+export async function echtzeitAnmelden(token, basis = BASIS) {
+  const antwort = await fetch(`${basis}/api/echtzeit-anmeldung`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
@@ -208,12 +208,13 @@ export async function echtzeitAnmelden(token) {
 
 /**
  * Verbindet sich wie der Browser: zuerst das Cookie holen, dann die WebSocket-Verbindung ohne Token in der Adresse.
- * Mit «adresse» oder «cookie» lassen sich andere Wege prüfen. Lehnt ab, wenn die Schnittstelle die Verbindung abweist.
+ * Mit «adresse» oder «cookie» lassen sich andere Wege prüfen, mit «basis» eine andere Instanz der Schnittstelle.
+ * Lehnt ab, wenn die Schnittstelle die Verbindung abweist.
  * @returns {Promise<{ hinweise: any[], nachrichten: any[], erwarte: Function, erwarteNachricht: Function, schliessen: () => void }>}
  */
-export async function verbinden(token, { adresse = '/api/echtzeit', cookie } = {}) {
-  const kopf = cookie ?? (token ? (await echtzeitAnmelden(token)).cookie : undefined);
-  const ws = new WebSocket(`${BASIS.replace(/^http/, 'ws')}${adresse}`, kopf ? { headers: { Cookie: kopf } } : undefined);
+export async function verbinden(token, { adresse = '/api/echtzeit', cookie, basis = BASIS } = {}) {
+  const kopf = cookie ?? (token ? (await echtzeitAnmelden(token, basis)).cookie : undefined);
+  const ws = new WebSocket(`${basis.replace(/^http/, 'ws')}${adresse}`, kopf ? { headers: { Cookie: kopf } } : undefined);
   const hinweise = [];
   const nachrichten = [];
 
@@ -246,8 +247,8 @@ export async function verbinden(token, { adresse = '/api/echtzeit', cookie } = {
 }
 
 /** Wie verbinden; die Verbindung schliesst am Ende des Tests. */
-export async function verbunden(t, token) {
-  const verbindung = await verbinden(token);
+export async function verbunden(t, token, basis = BASIS) {
+  const verbindung = await verbinden(token, { basis });
   t.after(() => verbindung.schliessen());
   return verbindung;
 }
