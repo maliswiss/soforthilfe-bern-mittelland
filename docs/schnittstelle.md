@@ -6,7 +6,7 @@ Stand Release 2, ergänzt um die Vermittlung aus Release 3. Die Schnittstelle is
 
 | Methode | Pfad | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/api/info` | offen | Name und Version |
+| GET | `/api/info` | offen | Name, Version und antwortende Instanz (`instanz`, sonst `null`) |
 | GET | `/api/mandanten` | offen | aktive Regionen für Anmeldung und Registrierung |
 | POST | `/api/mandanten` | Plattformbetrieb | neue Region im laufenden Betrieb anlegen |
 | GET | `/api/mandanten/verwaltung` | Plattformbetrieb | alle Regionen mit Stand und Anzahl Gemeinden, Konten, Profile und Anfragen ([mandanten.md](mandanten.md#regionen-verwalten)) |

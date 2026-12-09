@@ -3,7 +3,7 @@
 # Entwicklung (Schnittstelle mit «dotnet run», Oberfläche mit «npm run dev»):
 #   docker compose up -d datenbank
 #
-# Containerplattform (Lastverteiler, Schnittstelle, Oberfläche, Datenbank) mit einem Befehl:
+# Containerplattform (Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank) mit einem Befehl:
 #   docker compose --profile plattform up -d --build
 #   Aufruf: https://localhost  (lokales Zertifikat, Warnung im Browser einmal bestätigen)
 #   Übersicht Lastverteiler: http://localhost:8081
@@ -36,7 +36,9 @@ services:
       timeout: 5s
       retries: 20
 
-  api:
+  # Zwei Instanzen der Schnittstelle mit derselben Einstellung (Vorlage «&schnittstelle»); der Lastverteiler
+  # verteilt die Anfragen abwechselnd auf beide. Fällt eine Instanz aus, antwortet die andere weiter.
+  api-1: &schnittstelle
     build:
       context: ./backend
     image: soforthilfe-api:lokal
@@ -45,9 +47,11 @@ services:
     depends_on:
       datenbank:
         condition: service_healthy
-    environment:
+    environment: &schnittstelle-umgebung
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_HTTP_PORTS: "8080"
+      # Name der Instanz, sichtbar unter /api/info.
+      INSTANZ: api-1
       # Im Container ist die Datenbank über ihren Dienstnamen und den internen Port erreichbar.
       POSTGRES_HOST: datenbank
       POSTGRES_PORT: "5432"
@@ -65,6 +69,15 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODELL: ${OLLAMA_MODELL:-llama3.2:3b}
       OLLAMA_ZEITLIMIT_SEKUNDEN: ${OLLAMA_ZEITLIMIT_SEKUNDEN:-7}
+
+  api-2:
+    <<: *schnittstelle
+    environment:
+      <<: *schnittstelle-umgebung
+      INSTANZ: api-2
+      # Bis zur Datenbanksperre beim Start migriert und lädt nur api-1.
+      Datenbank__MigrationBeimStart: "false"
+      Testdaten__Laden: "false"
 
   ollama:
     image: ollama/ollama:0.40.16
@@ -95,7 +108,8 @@ services:
     volumes:
       - ./deploy/traefik:/etc/traefik:ro
     depends_on:
-      - api
+      - api-1
+      - api-2
       - frontend
 
 volumes:

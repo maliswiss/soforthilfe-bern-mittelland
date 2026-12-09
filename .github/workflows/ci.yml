@@ -156,6 +156,22 @@ jobs:
           status=$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)
           test "$status" = "301" -o "$status" = "308"
 
+      - name: Beide Instanzen der Schnittstelle antworten über den Lastverteiler
+        run: |
+          # Traefik verteilt abwechselnd; /api/info nennt die antwortende Instanz.
+          gesehen=""
+          for versuch in $(seq 1 60); do
+            instanz=$(curl -ksf https://localhost/api/info | grep -o '"instanz":"[^"]*"' || true)
+            gesehen="${gesehen} ${instanz}"
+            if echo "$gesehen" | grep -q '"api-1"' && echo "$gesehen" | grep -q '"api-2"'; then
+              echo "Beide Instanzen antworten."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Nicht beide Instanzen gesehen:${gesehen}"
+          exit 1
+
       - name: Protokolle der Container
         if: always()
         run: docker compose --profile plattform logs --no-color

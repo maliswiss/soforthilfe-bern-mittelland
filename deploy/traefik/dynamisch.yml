@@ -1,5 +1,6 @@
 # Lastverteiler (Traefik), Routen und Dienste.
 # /api geht an die Schnittstelle, alles andere an die Oberfläche.
+# Die Schnittstelle läuft zweimal; Traefik verteilt die Anfragen abwechselnd (Round Robin) auf beide Instanzen.
 
 http:
   routers:
@@ -22,7 +23,8 @@ http:
     api:
       loadBalancer:
         servers:
-          - url: "http://api:8080"
+          - url: "http://api-1:8080"
+          - url: "http://api-2:8080"
 
     frontend:
       loadBalancer:

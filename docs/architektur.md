@@ -27,7 +27,7 @@ flowchart LR
   Alertmanager --> Telegram["Telegram"]
 ```
 
-Bis Release 2 läuft eine API-Instanz. Zwei Instanzen hinter dem Lastverteiler, Sicherung und Überwachung kommen mit Release 3.
+Bis Release 2 läuft eine API-Instanz. Mit Release 3 laufen zwei Instanzen hinter dem Lastverteiler ([containerplattform.md](containerplattform.md#zwei-instanzen)); Sicherung und Überwachung folgen.
 
 Die Containerplattform mit Lastverteiler, Schnittstelle, Oberfläche und Datenbank startet mit `docker compose --profile plattform up -d --build`. Aufbau, Profile und Sicherheitsköpfe: [containerplattform.md](containerplattform.md).
 
