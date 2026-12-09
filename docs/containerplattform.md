@@ -105,4 +105,4 @@ Lokal verwendet Traefik ein selbst erzeugtes Zertifikat, das beim Start im Conta
 
 ## Prüfung in der CI
 
-Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).
+Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl, wartet, bis die Zustandsprüfung viermal nacheinander antwortet (also beide Instanzen bereit sind), und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).

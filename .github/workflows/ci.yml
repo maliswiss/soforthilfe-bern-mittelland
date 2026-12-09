@@ -137,11 +137,18 @@ jobs:
 
       - name: Oberfläche und Schnittstelle über den Lastverteiler prüfen
         run: |
-          for versuch in $(seq 1 60); do
+          # Zwei Instanzen: Die zweite wartet beim Start auf die Startsperre der ersten. Bis die Zustandsprüfung im
+          # Lastverteiler folgt, kann eine Anfrage an eine noch startende Instanz gehen; darum warten, bis vier
+          # Aufrufe nacheinander gelingen, abwechselnd verteilt also je zwei an jede Instanz.
+          nacheinander=0
+          for versuch in $(seq 1 90); do
             if curl -ksf https://localhost/health/ready > /dev/null; then
-              break
+              nacheinander=$((nacheinander + 1))
+              [ "$nacheinander" -ge 4 ] && break
+            else
+              nacheinander=0
+              sleep 2
             fi
-            sleep 2
           done
           curl -ksf https://localhost/health/ready; echo
           curl -ksf https://localhost/api/info; echo
