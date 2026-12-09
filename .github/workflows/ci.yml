@@ -374,6 +374,14 @@ jobs:
           set -o pipefail
           node --test "tests/api/*.test.mjs" 2>&1 | tee testlauf/api.log
 
+      # Eigene, leere Datenbank: Zwei Instanzen starten gleichzeitig mit Migration und Testdaten; die Startsperre lässt
+      # nur eine arbeiten, danach ist jede Zeile genau einmal vorhanden.
+      - name: Gleichzeitiger Start zweier Instanzen
+        working-directory: .
+        run: |
+          set -o pipefail
+          bash tests/start/zwei-instanzen.sh 2>&1 | tee testlauf/start.log
+
       - name: Oberfläche bauen und als Vorschau starten
         working-directory: frontend
         env:
@@ -422,3 +430,8 @@ jobs:
       - name: Protokoll der zweiten Instanz
         if: always()
         run: cat api-2.log || true
+
+      - name: Protokolle des gleichzeitigen Starts
+        if: always()
+        working-directory: .
+        run: cat start-start-1.log start-start-2.log || true

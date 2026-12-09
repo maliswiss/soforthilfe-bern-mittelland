@@ -18,7 +18,7 @@ flowchart LR
 |---|---|---|---|
 | `datenbank` | `postgis/postgis:16-3.4` | PostgreSQL mit PostGIS | `127.0.0.1:${POSTGRES_PORT}` |
 | `api-1` | `soforthilfe-api:lokal` aus `backend/Dockerfile` | Schnittstelle, migriert das Schema beim Start | nur im Containernetz, Port 8080 |
-| `api-2` | dasselbe Image | zweite Instanz der Schnittstelle | nur im Containernetz, Port 8080 |
+| `api-2` | dasselbe Image | zweite Instanz der Schnittstelle, gleiche Einstellung | nur im Containernetz, Port 8080 |
 | `frontend` | `soforthilfe-frontend:lokal` aus `frontend/Dockerfile` | Oberfläche als statische Dateien über nginx | nur im Containernetz, Port 8080 |
 | `lastverteiler` | `traefik:v3.7` | HTTPS, Weiterleitung von HTTP auf HTTPS, Routen | Ports 80 und 443, Übersicht `127.0.0.1:8081` |
 
@@ -38,7 +38,9 @@ Die Schnittstelle läuft als `api-1` und `api-2` aus demselben Image und mit der
 { "name": "Soforthilfe Bern/Mittelland", "version": "…", "instanz": "api-2" }
 ```
 
-Beide Instanzen sind zustandslos: Das Token trägt die Anmeldung, alle Daten liegen in der Datenbank. Darum kann jede Anfrage an jede Instanz gehen, ohne feste Zuordnung (Sticky Session). Die Echtzeitverbindung läuft nur über WebSocket ohne Aushandlung und bleibt bei der Instanz, bei der sie aufgebaut wurde. Wie Hinweise und Chat trotzdem jede Verbindung erreichen, beschreibt der nächste Abschnitt. Bis zur Datenbanksperre beim Start migriert und lädt nur `api-1`.
+Beide Instanzen sind zustandslos: Das Token trägt die Anmeldung, alle Daten liegen in der Datenbank. Darum kann jede Anfrage an jede Instanz gehen, ohne feste Zuordnung (Sticky Session). Die Echtzeitverbindung läuft nur über WebSocket ohne Aushandlung und bleibt bei der Instanz, bei der sie aufgebaut wurde. Wie Hinweise und Chat trotzdem jede Verbindung erreichen, beschreibt der nächste Abschnitt.
+
+Der Anmeldeschutz zählt Fehlversuche je Instanz im Arbeitsspeicher ([anmeldung-und-rollen.md](anmeldung-und-rollen.md)); mit zwei Instanzen sind darum höchstens doppelt so viele Fehlversuche möglich, bevor beide sperren.
 
 ## Echtzeit zwischen den Instanzen
 
@@ -67,7 +69,20 @@ sequenceDiagram
 
 Geprüft wird das mit dem Schnittstellentest [`instanzen.test.mjs`](../tests/api/instanzen.test.mjs): Die Handlungen gehen an die erste Instanz, die Verbindungen hängen an der zweiten; Hinweise und Chat kommen dort je genau einmal an. Die CI startet dafür im Job «Backend bauen und testen» eine zweite Instanz an derselben Datenbank (`ZWEITE_API_URL`).
 
-Der Anmeldeschutz zählt Fehlversuche je Instanz im Arbeitsspeicher ([anmeldung-und-rollen.md](anmeldung-und-rollen.md)); mit zwei Instanzen sind darum höchstens doppelt so viele Fehlversuche möglich, bevor beide sperren.
+## Start mit Datenbanksperre
+
+Beide Instanzen starten gleichzeitig und haben dieselbe Einstellung, auch `Datenbank__MigrationBeimStart=true`. Damit nicht zwei Instanzen zugleich migrieren, das Ortschaftenverzeichnis einlesen oder Testdaten laden, nimmt jede beim Start zuerst die Sperre `pg_advisory_lock(262027)` in PostgreSQL ([`Startsperre.cs`](../backend/src/Soforthilfe.Dienste/Startsperre.cs)):
+
+| Schritt unter der Sperre | Bei der zweiten Instanz |
+|---|---|
+| Migrationen anwenden | nichts mehr offen |
+| Ortschaftenverzeichnis einlesen | schon vorhanden |
+| Testdaten laden, falls eingeschaltet | schon vorhanden, keine zweiten Vorschläge |
+| Standorte der Helferprofile ergänzen | nichts mehr offen |
+
+Die Sperre gehört zur Sitzung einer eigenen Verbindung: Endet die Verbindung, auch bei einem Absturz während des Starts, gibt PostgreSQL die Sperre frei. Eine Instanz wartet höchstens 5 Minuten. Ist die Datenbank beim Start nicht erreichbar, startet die Instanz ohne Sperre weiter; die Migration meldet den Fehler dann selbst. Im Protokoll steht je Instanz, nach wie vielen Millisekunden sie die Sperre erhalten hat.
+
+Geprüft wird der Start mit [`tests/start/zwei-instanzen.sh`](../tests/start/zwei-instanzen.sh) im Job «Backend bauen und testen»: Zwei Instanzen starten gleichzeitig an einer leeren Datenbank, beide mit Migration und Testdaten. Danach sind beide bereit, und Migrationen, Regionen, Konten, Anfragen, Vorschläge und Ortschaften sind je genau einmal vorhanden.
 
 ## Konfiguration
 
@@ -90,4 +105,4 @@ Lokal verwendet Traefik ein selbst erzeugtes Zertifikat, das beim Start im Conta
 
 ## Prüfung in der CI
 
-Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben.
+Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).

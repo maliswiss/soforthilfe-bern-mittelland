@@ -61,7 +61,8 @@ services:
       JWT_KEY: ${JWT_KEY:?JWT_KEY in der .env setzen}
       JWT_ISSUER: ${JWT_ISSUER:-soforthilfe}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-soforthilfe}
-      # Das Schema entsteht beim Start aus den Migrationen.
+      # Das Schema entsteht beim Start aus den Migrationen; die Startsperre in PostgreSQL lässt immer nur eine
+      # Instanz migrieren und Testdaten laden.
       Datenbank__MigrationBeimStart: "true"
       Testdaten__Laden: ${Testdaten__Laden:-false}
       TESTDATEN_PASSWORT: ${TESTDATEN_PASSWORT:-}
@@ -75,9 +76,6 @@ services:
     environment:
       <<: *schnittstelle-umgebung
       INSTANZ: api-2
-      # Bis zur Datenbanksperre beim Start migriert und lädt nur api-1.
-      Datenbank__MigrationBeimStart: "false"
-      Testdaten__Laden: "false"
 
   ollama:
     image: ollama/ollama:0.40.16

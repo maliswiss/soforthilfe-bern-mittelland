@@ -138,26 +138,31 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 // Ist die Anwendung bereit? Führt alle Prüfungen mit dem Tag «bereit» aus.
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = eintrag => eintrag.Tags.Contains("bereit") });
 
-// Im Container entsteht das Schema beim Start aus den Migrationen (Datenbank__MigrationBeimStart=true).
-if (app.Configuration.GetValue<bool>("Datenbank:MigrationBeimStart"))
+// Mehrere Instanzen starten gleichzeitig: Die Startsperre in PostgreSQL lässt die folgenden Arbeiten immer nur eine
+// Instanz ausführen; die anderen warten und finden danach Schema, Verzeichnis und Testdaten vor.
+await using (await app.Services.StartsperreAsync(app.Configuration))
 {
-    await app.Services.MigriereDatenbankAsync();
-}
+    // Im Container entsteht das Schema beim Start aus den Migrationen (Datenbank__MigrationBeimStart=true).
+    if (app.Configuration.GetValue<bool>("Datenbank:MigrationBeimStart"))
+    {
+        await app.Services.MigriereDatenbankAsync();
+    }
 
-// Amtliches Ortschaftenverzeichnis (swisstopo): Referenzdaten, in jeder Umgebung einmal eingelesen.
-await app.Services.LeseOrtschaftenEinAsync(app.Configuration);
+    // Amtliches Ortschaftenverzeichnis (swisstopo): Referenzdaten, in jeder Umgebung einmal eingelesen.
+    await app.Services.LeseOrtschaftenEinAsync(app.Configuration);
 
-// Testdaten mit fiktiven Personen nur auf ausdrücklichen Wunsch laden (Testdaten__Laden=true).
-var testdatenGeladen = app.Configuration.GetValue<bool>("Testdaten:Laden")
-    && await app.Services.LadeTestdatenAsync(app.Configuration["TESTDATEN_PASSWORT"]);
+    // Testdaten mit fiktiven Personen nur auf ausdrücklichen Wunsch laden (Testdaten__Laden=true).
+    var testdatenGeladen = app.Configuration.GetValue<bool>("Testdaten:Laden")
+        && await app.Services.LadeTestdatenAsync(app.Configuration["TESTDATEN_PASSWORT"]);
 
-// Helferprofile ohne Standort erhalten den Punkt ihrer Postleitzahl, damit die Kandidatensuche sie findet.
-await app.Services.ErgaenzeStandorteAsync();
+    // Helferprofile ohne Standort erhalten den Punkt ihrer Postleitzahl, damit die Kandidatensuche sie findet.
+    await app.Services.ErgaenzeStandorteAsync();
 
-// Neu geladene Testanfragen erhalten danach ihre Vorschläge wie jede erfasste Anfrage.
-if (testdatenGeladen)
-{
-    await app.Services.ErzeugeTestvorschlaegeAsync();
+    // Neu geladene Testanfragen erhalten danach ihre Vorschläge wie jede erfasste Anfrage.
+    if (testdatenGeladen)
+    {
+        await app.Services.ErzeugeTestvorschlaegeAsync();
+    }
 }
 
 await app.RunAsync();
