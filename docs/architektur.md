@@ -126,7 +126,7 @@ Vue 3 mit Vite, Tailwind CSS und PWA, Zustand mit Pinia, Texte über vue-i18n. A
 
 ## Betrieb
 
-- Docker Compose mit Profilen, Traefik als Lastverteiler mit Zustandsprüfung und Wiederholung
+- Docker Compose mit Profilen, Traefik als Lastverteiler mit Zustandsprüfung und Wiederholung ([containerplattform.md](containerplattform.md#zustandsprüfung-und-wiederholung)); Anleitung für den Betrieb: [betrieb.md](betrieb.md)
 - Migration beim Start mit Datenbanksperre ([containerplattform.md](containerplattform.md#start-mit-datenbanksperre))
 - Tägliche Sicherung mit automatischer Wiederherstellungsprobe
 - Prometheus und Alertmanager mit Alarmierung per Telegram, Kennzahlen ohne Personendaten

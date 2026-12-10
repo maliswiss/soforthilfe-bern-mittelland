@@ -84,6 +84,19 @@ Die Sperre gehört zur Sitzung einer eigenen Verbindung: Endet die Verbindung, a
 
 Geprüft wird der Start mit [`tests/start/zwei-instanzen.sh`](../tests/start/zwei-instanzen.sh) im Job «Backend bauen und testen»: Zwei Instanzen starten gleichzeitig an einer leeren Datenbank, beide mit Migration und Testdaten. Danach sind beide bereit, und Migrationen, Regionen, Konten, Anfragen, Vorschläge und Ortschaften sind je genau einmal vorhanden.
 
+## Zustandsprüfung und Wiederholung
+
+Traefik prüft jede Instanz selbst und schickt Anfragen nur an Instanzen, die bereit sind ([`deploy/traefik/dynamisch.yml`](../deploy/traefik/dynamisch.yml)):
+
+| Punkt | Einstellung | Wirkung |
+|---|---|---|
+| Zustandsprüfung | `GET /health/ready` alle 5 Sekunden, Antwort innert 3 Sekunden | `/health/ready` meldet bereit, wenn Schnittstelle und Datenbank antworten; sonst gilt die Instanz als ausgefallen und erhält keinen Verkehr |
+| Rückkehr | ausgefallene Instanzen alle 2 Sekunden | sobald die Prüfung wieder gelingt, verteilt Traefik wieder auf beide |
+| Wiederholung | Middleware `wiederholung`, höchstens 3 Versuche, Abstand ab 100 Millisekunden | kommt keine Verbindung zustande oder bricht sie vor der Antwort ab, geht die Anfrage an die andere Instanz; eine Antwort der Schnittstelle, auch eine Fehlermeldung, wird nie wiederholt |
+| Beide ausgefallen | | Traefik antwortet mit `503 Service Unavailable` |
+
+Die Zustandsprüfung erkennt eine ausgefallene Instanz spätestens nach einer Runde (5 Sekunden plus 3 Sekunden Wartezeit); in dieser Zeit fängt die Wiederholung Anfragen an eine nicht erreichbare Instanz ab. Den Zustand jeder Instanz zeigt die Übersicht von Traefik unter `http://localhost:8081` (Dienst `api@file`, Spalte «Status»). Was im Betrieb bei einem Ausfall zu tun ist, steht in [betrieb.md](betrieb.md#ausfall-einer-instanz).
+
 ## Konfiguration
 
 Alle Werte kommen aus der lokalen `.env` (Vorlage [`.env.example`](../.env.example)). Ohne `POSTGRES_PASSWORD` und `JWT_KEY` startet die Plattform nicht. Innerhalb des Containernetzes erreicht die Schnittstelle die Datenbank unter `datenbank:5432`, unabhängig vom lokalen `POSTGRES_PORT`. Die Schnittstelle läuft im Container in der Umgebung `Production` und liest keine `.env`-Datei.
@@ -105,4 +118,4 @@ Lokal verwendet Traefik ein selbst erzeugtes Zertifikat, das beim Start im Conta
 
 ## Prüfung in der CI
 
-Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl, wartet, bis die Zustandsprüfung viermal nacheinander antwortet (also beide Instanzen bereit sind), und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).
+Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl, wartet, bis die Zustandsprüfung viermal nacheinander antwortet, und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Zum Schluss hält er `api-2` an: Traefik muss sie als ausgefallen melden, 20 Anfragen nacheinander beantwortet `api-1`; nach dem Neustart erhält `api-2` wieder Verkehr. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).

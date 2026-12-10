@@ -1,6 +1,8 @@
 # Lastverteiler (Traefik), Routen und Dienste.
 # /api geht an die Schnittstelle, alles andere an die Oberfläche.
 # Die Schnittstelle läuft zweimal; Traefik verteilt die Anfragen abwechselnd (Round Robin) auf beide Instanzen.
+# Eine Instanz, deren Zustandsprüfung fehlschlägt, erhält keinen Verkehr, bis sie wieder bereit ist. Ist eine Instanz
+# gar nicht erreichbar, wiederholt Traefik die Anfrage bei der anderen.
 
 http:
   routers:
@@ -8,7 +10,7 @@ http:
       rule: "PathPrefix(`/api`) || PathPrefix(`/health`)"
       entryPoints: [websecure]
       service: api
-      middlewares: [sicherheitskopf]
+      middlewares: [sicherheitskopf, wiederholung]
       tls: {}
 
     frontend:
@@ -22,6 +24,14 @@ http:
   services:
     api:
       loadBalancer:
+        # Alle 5 Sekunden /health/ready (Schnittstelle und Datenbank); ohne Antwort innert 3 Sekunden gilt die
+        # Instanz als ausgefallen. Eine ausgefallene Instanz wird alle 2 Sekunden geprüft und kommt zurück, sobald
+        # sie wieder antwortet.
+        healthCheck:
+          path: /health/ready
+          interval: 5s
+          unhealthyInterval: 2s
+          timeout: 3s
         servers:
           - url: "http://api-1:8080"
           - url: "http://api-2:8080"
@@ -32,6 +42,13 @@ http:
           - url: "http://frontend:8080"
 
   middlewares:
+    # Nur wenn keine Verbindung zur Instanz zustande kommt oder sie vor der Antwort abbricht, höchstens drei
+    # Versuche; eine Antwort der Schnittstelle, auch eine Fehlermeldung, wird nie wiederholt.
+    wiederholung:
+      retry:
+        attempts: 3
+        initialInterval: 100ms
+
     sicherheitskopf:
       headers:
         stsSeconds: 31536000

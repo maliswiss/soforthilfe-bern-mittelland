@@ -137,9 +137,9 @@ jobs:
 
       - name: Oberfläche und Schnittstelle über den Lastverteiler prüfen
         run: |
-          # Zwei Instanzen: Die zweite wartet beim Start auf die Startsperre der ersten. Bis die Zustandsprüfung im
-          # Lastverteiler folgt, kann eine Anfrage an eine noch startende Instanz gehen; darum warten, bis vier
-          # Aufrufe nacheinander gelingen, abwechselnd verteilt also je zwei an jede Instanz.
+          # Zwei Instanzen: Die zweite wartet beim Start auf die Startsperre der ersten. Warten, bis vier Aufrufe
+          # nacheinander gelingen; eine noch startende Instanz übergeht der Lastverteiler (Wiederholung und
+          # Zustandsprüfung).
           nacheinander=0
           for versuch in $(seq 1 90); do
             if curl -ksf https://localhost/health/ready > /dev/null; then
@@ -178,6 +178,40 @@ jobs:
           done
           echo "Nicht beide Instanzen gesehen:${gesehen}"
           exit 1
+
+      - name: Ausgefallene Instanz erhält keinen Verkehr
+        run: |
+          # Zustand der Instanzen, wie ihn die Zustandsprüfung von Traefik meldet (Übersicht nur auf 127.0.0.1).
+          zustand() {
+            curl -sf http://127.0.0.1:8081/api/http/services/api@file | jq -r --arg url "http://$1:8080" '.serverStatus[$url] // "unbekannt"'
+          }
+          warte_auf() { # warte_auf <Instanz> <UP|DOWN>
+            for versuch in $(seq 1 60); do
+              [ "$(zustand "$1")" = "$2" ] && { echo "$1: $2 nach ${versuch} s"; return 0; }
+              sleep 1
+            done
+            echo "$1 ist nicht $2, sondern $(zustand "$1")"; return 1
+          }
+          warte_auf api-1 UP
+          warte_auf api-2 UP
+
+          # api-2 fällt aus: Die Zustandsprüfung nimmt sie heraus, alle Anfragen gehen an api-1 und gelingen.
+          docker compose --profile plattform stop api-2
+          warte_auf api-2 DOWN
+          for anfrage in $(seq 1 20); do
+            curl -ksf https://localhost/api/info | grep -q '"instanz":"api-1"'
+          done
+          echo "20 von 20 Anfragen von api-1 beantwortet."
+
+          # api-2 kommt zurück und erhält wieder Verkehr.
+          docker compose --profile plattform start api-2
+          warte_auf api-2 UP
+          gesehen=""
+          for anfrage in $(seq 1 10); do
+            gesehen="${gesehen} $(curl -ksf https://localhost/api/info | grep -o '"instanz":"[^"]*"')"
+          done
+          echo "$gesehen" | grep -q '"api-2"'
+          echo "api-2 antwortet wieder."
 
       - name: Protokolle der Container
         if: always()
