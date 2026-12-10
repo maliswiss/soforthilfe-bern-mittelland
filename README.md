@@ -19,6 +19,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 - [Schnellstart](#schnellstart)
 - [Entwicklung](#entwicklung)
 - [Tests und Messergebnisse](#tests-und-messergebnisse)
+- [Betrieb](#betrieb)
 - [Abgrenzung](#abgrenzung)
 - [Drittkomponenten und Lizenz](#drittkomponenten-und-lizenz)
 - [Autor](#-autor)
@@ -45,7 +46,8 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Abschluss, Vermittlungsgebühr, Bewertung und Auswertung | R3 | umgesetzt ([docs/vermittlung.md](docs/vermittlung.md#abschluss-und-vermittlungsgebühr), [docs/auswertung.md](docs/auswertung.md)) |
 | Arbeitsplatz der Koordination: Handlungsbedarf, Beanstandungen klären, Profile sperren | R3 | umgesetzt ([docs/koordination.md](docs/koordination.md)) |
 | Datenschutz: Datenschutzerklärung (de, fr), gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | umgesetzt ([Datenschutzkonzept](docs/datenschutz.md), [docs/anmeldung-und-rollen.md](docs/anmeldung-und-rollen.md#auskunft-und-löschung)) |
-| Redundanz mit zwei API-Instanzen, Sicherung, Überwachung, Alarmierung per Telegram | R3 | geplant |
+| Redundanz mit zwei API-Instanzen und Zustandsprüfung, tägliche Sicherung mit Wiederherstellungsprobe, Überwachung mit Prometheus und Alertmanager | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md)) |
+| Alarmierung per Telegram | R3 | geplant |
 | Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | geplant |
 
 Der Stand der einzelnen Aufgaben steht im [Kanban](https://github.com/users/maliswiss/projects/3).
@@ -126,13 +128,15 @@ Registrierung, Anmeldung, Rollen und Berechtigungen: [docs/anmeldung-und-rollen.
 
 Alle Endpunkte, Fehlerantworten und Zahlenwerte: [docs/schnittstelle.md](docs/schnittstelle.md).
 
-**Containerplattform** mit einem Befehl (Lastverteiler, Schnittstelle, Oberfläche, Datenbank):
+**Containerplattform** mit einem Befehl (Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank, Sicherung):
 
 ```
 docker compose --profile plattform up -d --build
 ```
 
 Die Plattform läuft unter `https://localhost`; das lokale Zertifikat beim ersten Aufruf im Browser bestätigen. Beenden mit `docker compose --profile plattform down`. Details: [docs/containerplattform.md](docs/containerplattform.md).
+
+**Überwachung** zusätzlich starten: `docker compose --profile plattform --profile ueberwachung up -d --build`; Prometheus läuft unter `http://localhost:9090`, der Alertmanager unter `http://localhost:9093`.
 
 Zugangsdaten gehören nie ins Repository; Vorlage für die lokale Konfiguration ist [`.env.example`](.env.example).
 
@@ -165,6 +169,21 @@ Messung des Matchings in Release 2 am 25.11.2026 auf dem Arbeitsgerät, mit echt
 | Sprachmodell als letzte Stufe | höchstens 7 s | 4.1 s |
 
 Zusätzlich zu den 20 Fällen wurden 17 schwierige Texte gemessen: Mundart, Tippfehler, Umschreibungen, ein langer Text und andere Sprachen (die Oberfläche ist deutsch und französisch, die Beschreibung in eigenen Worten darf aber auch Englisch oder Italienisch sein; die Notfallprüfung erkennt beide Sprachen). Die vier Fehler der ersten Messung, ein Tippfehler und drei Notfälle in Mundart, Englisch und Alltagssprache, wurden behoben; die wiederholte Messung bestätigt das.
+
+## Betrieb
+
+| Profil | Dienste | Zweck |
+|---|---|---|
+| ohne Profil | `datenbank` | Entwicklung mit `dotnet run` und `npm run dev` |
+| `plattform` | Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank, Sicherung | Containerplattform unter `https://localhost` |
+| `ueberwachung` | Prometheus, Alertmanager | Kennzahlen und Alarmregeln |
+| `sprachmodell` | Ollama | letzte Stufe der Verständniskette |
+
+- **Redundanz:** Traefik verteilt die Anfragen auf zwei Instanzen, prüft beide alle 5 Sekunden über `/health/ready` und schickt einer ausgefallenen Instanz keinen Verkehr; Echtzeit über PostgreSQL, Migration mit Datenbanksperre ([docs/containerplattform.md](docs/containerplattform.md)).
+- **Sicherung:** täglich um 02:30 mit Wiederherstellungsprobe in eine leere Datenbank, 7 Tage aufbewahrt.
+- **Überwachung:** Prometheus mit vier Alarmregeln, Alertmanager fasst die Alarme zusammen.
+
+Anleitung für Betrieb, Ausfall, Sicherung, Wiederherstellung und Alarme: [docs/betrieb.md](docs/betrieb.md).
 
 ## Abgrenzung
 

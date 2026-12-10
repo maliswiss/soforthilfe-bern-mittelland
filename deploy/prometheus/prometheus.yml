@@ -1,0 +1,30 @@
+# Überwachung (Prometheus): sammelt Kennzahlen und wertet die Alarmregeln aus; Alarme gehen an den Alertmanager.
+# Start: docker compose --profile plattform --profile ueberwachung up -d --build
+# Oberfläche nur auf dem eigenen Rechner: http://localhost:9090
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/regeln.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # Lastverteiler: Anfragen, Antwortcodes und Antwortzeiten je Dienst sowie der Zustand jeder Instanz der
+  # Schnittstelle aus der Zustandsprüfung. Ohne Pfade, Adressen oder Personendaten.
+  - job_name: lastverteiler
+    static_configs:
+      - targets: ["lastverteiler:8080"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

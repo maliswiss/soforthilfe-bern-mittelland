@@ -1,0 +1,43 @@
+# Alarmregeln. Prometheus prüft sie alle 15 Sekunden; trifft eine Regel länger als «for» zu, geht ein Alarm an den
+# Alertmanager. «schwere» ist kritisch (Plattform für Nutzende gestört) oder warnung (Plattform läuft, Handlung nötig).
+
+groups:
+  - name: plattform
+    rules:
+      - alert: SchnittstelleNichtErreichbar
+        expr: sum(traefik_service_server_up{service="api@file"}) == 0
+        for: 30s
+        labels:
+          schwere: kritisch
+        annotations:
+          zusammenfassung: Keine Instanz der Schnittstelle ist bereit.
+          beschreibung: Die Zustandsprüfung des Lastverteilers schlägt für alle Instanzen fehl; Anfragen erhalten 503. Zuerst die Datenbank prüfen.
+
+      - alert: InstanzAusgefallen
+        expr: traefik_service_server_up{service="api@file"} == 0
+        for: 1m
+        labels:
+          schwere: warnung
+        annotations:
+          zusammenfassung: "Instanz {{ $labels.url }} der Schnittstelle ist ausgefallen."
+          beschreibung: Die Zustandsprüfung des Lastverteilers schlägt seit mindestens 1 Minute fehl; die andere Instanz beantwortet alle Anfragen.
+
+      - alert: HoheFehlerrate
+        expr: |
+          sum(rate(traefik_service_requests_total{service="api@file", code=~"5.."}[5m]))
+            / sum(rate(traefik_service_requests_total{service="api@file"}[5m])) > 0.05
+        for: 5m
+        labels:
+          schwere: warnung
+        annotations:
+          zusammenfassung: Mehr als 5 Prozent der Anfragen an die Schnittstelle enden mit einem Serverfehler.
+          beschreibung: "Anteil der Antworten 5xx in den letzten 5 Minuten: {{ $value | humanizePercentage }}."
+
+      - alert: UeberwachungsZielNichtErreichbar
+        expr: up == 0
+        for: 2m
+        labels:
+          schwere: warnung
+        annotations:
+          zusammenfassung: "Prometheus erreicht {{ $labels.job }} nicht."
+          beschreibung: "Das Ziel {{ $labels.instance }} liefert seit mindestens 2 Minuten keine Kennzahlen."

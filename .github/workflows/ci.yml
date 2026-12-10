@@ -133,7 +133,7 @@ jobs:
           printf 'POSTGRES_PASSWORD=%s\nJWT_KEY=%s\n' "$kennwort" "$schluessel" > .env
 
       - name: Plattform mit einem Befehl starten
-        run: docker compose --profile plattform up -d --build
+        run: docker compose --profile plattform --profile ueberwachung up -d --build
 
       - name: Oberfläche und Schnittstelle über den Lastverteiler prüfen
         run: |
@@ -179,6 +179,44 @@ jobs:
           echo "Nicht beide Instanzen gesehen:${gesehen}"
           exit 1
 
+      - name: Überwachung mit Prometheus und Alertmanager
+        run: |
+          # Einstellungen und Alarmregeln mit den Werkzeugen aus den Images prüfen.
+          docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker compose --profile ueberwachung run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+
+          # Wartet, bis eine Abfrage an Prometheus die Bedingung erfüllt; zeigt das Ergebnis.
+          prometheus='http://127.0.0.1:9090/api/v1'
+          warte() { # warte <Beschreibung> <Pfad> <jq-Bedingung> <jq-Anzeige>
+            for versuch in $(seq 1 60); do
+              curl -sf "${prometheus}$2" | jq -e "$3" > /dev/null && { echo "$1:"; curl -sf "${prometheus}$2" | jq -c "$4"; return 0; }
+              sleep 2
+            done
+            echo "$1 nicht erfüllt:"; curl -s "${prometheus}$2" | jq -c "$4"; return 1
+          }
+
+          # Beide Oberflächen sind bereit, nur auf 127.0.0.1.
+          for versuch in $(seq 1 60); do
+            curl -sf http://127.0.0.1:9090/-/ready > /dev/null && curl -sf http://127.0.0.1:9093/-/ready > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:9090/-/ready
+          curl -sf http://127.0.0.1:9093/-/ready
+
+          warte "Alarmregeln geladen" /rules \
+            '[.data.groups[].rules[].name] | sort == ["HoheFehlerrate","InstanzAusgefallen","SchnittstelleNichtErreichbar","UeberwachungsZielNichtErreichbar"]' \
+            '[.data.groups[].rules[] | {name, health}]'
+          warte "Alertmanager angebunden" /alertmanagers \
+            '.data.activeAlertmanagers | length == 1' \
+            '[.data.activeAlertmanagers[].url]'
+          warte "Alle Ziele liefern Kennzahlen" /targets \
+            '[.data.activeTargets[].health] | length == 3 and all(. == "up")' \
+            '[.data.activeTargets[] | {job: .labels.job, health}]'
+          # Zustand beider Instanzen aus der Zustandsprüfung des Lastverteilers, Wert 1 = bereit.
+          warte "Zustand der Instanzen" '/query?query=traefik_service_server_up%7Bservice%3D%22api%40file%22%7D' \
+            '[.data.result[].value[1]] | length == 2 and all(. == "1")' \
+            '[.data.result[] | {url: .metric.url, wert: .value[1]}]'
+
       - name: Ausgefallene Instanz erhält keinen Verkehr
         run: |
           # Zustand der Instanzen, wie ihn die Zustandsprüfung von Traefik meldet (Übersicht nur auf 127.0.0.1).
@@ -223,11 +261,11 @@ jobs:
 
       - name: Protokolle der Container
         if: always()
-        run: docker compose --profile plattform logs --no-color
+        run: docker compose --profile plattform --profile ueberwachung logs --no-color
 
       - name: Plattform beenden
         if: always()
-        run: docker compose --profile plattform down -v
+        run: docker compose --profile plattform --profile ueberwachung down -v
 
   backend:
     name: Backend bauen und testen

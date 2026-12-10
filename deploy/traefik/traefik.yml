@@ -27,6 +27,13 @@ api:
 
 ping: {}
 
+# Kennzahlen für Prometheus unter :8080/metrics, nur im Containernetz und auf 127.0.0.1: Anfragen, Antwortcodes und
+# Antwortzeiten je Einstiegspunkt und Dienst sowie der Zustand jeder Instanz aus der Zustandsprüfung.
+metrics:
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true
+
 log:
   level: INFO
 

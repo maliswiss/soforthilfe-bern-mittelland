@@ -8,6 +8,9 @@
 #   Aufruf: https://localhost  (lokales Zertifikat, Warnung im Browser einmal bestätigen)
 #   Übersicht Lastverteiler: http://localhost:8081
 #
+# Überwachung mit Prometheus (http://localhost:9090) und Alertmanager (http://localhost:9093), eigenes Profil:
+#   docker compose --profile plattform --profile ueberwachung up -d --build
+#
 # Lokales Sprachmodell (letzte Stufe der Verständniskette), eigenes Profil, weil Image und Modell gross sind:
 #   docker compose --profile sprachmodell up -d ollama            (für «dotnet run»)
 #   docker compose --profile plattform --profile sprachmodell up -d --build
@@ -134,7 +137,42 @@ services:
       - api-2
       - frontend
 
+  # Überwachung, eigenes Profil: Prometheus sammelt Kennzahlen und wertet die Alarmregeln aus, der Alertmanager fasst
+  # die Alarme zusammen. Oberflächen nur auf dem eigenen Rechner.
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    profiles: [ueberwachung]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./deploy/prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    depends_on:
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    profiles: [ueberwachung]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      # Eine einzelne Instanz, ohne Verbund mit weiteren Alertmanagern.
+      - --cluster.listen-address=
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ./deploy/alertmanager:/etc/alertmanager:ro
+      - alertmanager:/alertmanager
+
 volumes:
   datenbank:
   sicherungen:
   ollama:
+  prometheus:
+  alertmanager:

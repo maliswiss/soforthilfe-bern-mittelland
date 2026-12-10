@@ -9,6 +9,7 @@ Diese Anleitung beschreibt, wie die Containerplattform betrieben, geprüft und b
 | Plattform starten oder nach einer Änderung neu bauen | `docker compose --profile plattform up -d --build` |
 | Zustand aller Dienste | `docker compose --profile plattform ps` |
 | Protokoll eines Dienstes, zum Beispiel `api-1` | `docker compose --profile plattform logs --tail 100 api-1` |
+| Einstellungen in `deploy/` geändert, zum Beispiel beim Lastverteiler | betroffenen Dienst neu starten: `docker compose --profile plattform restart lastverteiler` |
 | Plattform beenden, Daten bleiben erhalten | `docker compose --profile plattform down` |
 
 Alle Dienste haben `restart: unless-stopped`: Bricht ein Container ab, startet Docker ihn selbst neu.
@@ -73,3 +74,34 @@ Die Wiederherstellung ersetzt die ganze Datenbank durch den Stand einer Sicherun
 4. Prüfen wie unter [Zustand prüfen](#zustand-prüfen).
 
 Vor dem Ersetzen spielt das Skript die Sicherung zuerst in die Probe ein; ist die Datei beschädigt, bricht es ab und die Datenbank bleibt unverändert.
+
+## Überwachung
+
+Prometheus sammelt alle 15 Sekunden die Kennzahlen des Lastverteilers und wertet die Alarmregeln aus; der Alertmanager fasst die Alarme zusammen. Beide laufen im eigenen Profil `ueberwachung` und sind nur auf dem eigenen Rechner erreichbar:
+
+```
+docker compose --profile plattform --profile ueberwachung up -d --build
+```
+
+| Oberfläche | Adresse | Inhalt |
+|---|---|---|
+| Prometheus | `http://localhost:9090` | Kennzahlen, Ziele (Status → Target health), Alarmregeln (Alerts) |
+| Alertmanager | `http://localhost:9093` | aktive Alarme |
+
+| Ziel | Kennzahlen |
+|---|---|
+| `lastverteiler` | Anfragen, Antwortcodes und Antwortzeiten je Einstiegspunkt und Dienst; Zustand jeder Instanz der Schnittstelle aus der Zustandsprüfung (`traefik_service_server_up`) |
+| `alertmanager`, `prometheus` | Zustand der Überwachung selbst |
+
+Die Kennzahlen enthalten keine Personendaten: keine Pfade, keine IP-Adressen, keine Inhalte. Prometheus bewahrt sie 15 Tage auf (Volume `prometheus`). Einstellungen: [`deploy/prometheus/prometheus.yml`](../deploy/prometheus/prometheus.yml), [`deploy/alertmanager/alertmanager.yml`](../deploy/alertmanager/alertmanager.yml).
+
+### Alarmregeln
+
+| Alarm | Bedingung | Schwere | Handlung |
+|---|---|---|---|
+| `SchnittstelleNichtErreichbar` | keine Instanz der Schnittstelle bereit, länger als 30 Sekunden | kritisch | Datenbank und Instanzen prüfen ([Ausfall einer Instanz](#ausfall-einer-instanz)) |
+| `InstanzAusgefallen` | eine Instanz besteht die Zustandsprüfung seit 1 Minute nicht | warnung | Instanz wieder in Betrieb nehmen ([Ausfall einer Instanz](#ausfall-einer-instanz)) |
+| `HoheFehlerrate` | mehr als 5 Prozent der Antworten der Schnittstelle sind Serverfehler (5xx), über 5 Minuten | warnung | Protokolle der Instanzen ansehen |
+| `UeberwachungsZielNichtErreichbar` | Prometheus erreicht ein Ziel seit 2 Minuten nicht | warnung | Zustand des Dienstes prüfen (`docker compose ps`) |
+
+Die Regeln stehen in [`deploy/prometheus/regeln.yml`](../deploy/prometheus/regeln.yml). Meldet `SchnittstelleNichtErreichbar`, unterdrückt der Alertmanager die Alarme `InstanzAusgefallen`, damit derselbe Ausfall nicht mehrfach gemeldet wird. Gleiche Alarme fasst er zusammen und meldet einen offenen Alarm höchstens alle 4 Stunden erneut.
