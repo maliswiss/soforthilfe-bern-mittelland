@@ -213,6 +213,14 @@ jobs:
           echo "$gesehen" | grep -q '"api-2"'
           echo "api-2 antwortet wieder."
 
+      - name: Sicherung mit Wiederherstellungsprobe
+        run: |
+          # Sofort einmal sichern und die Sicherung in eine leere Datenbank einspielen; Exit-Code 0 nur bei bestandener Probe.
+          docker compose --profile plattform run --rm sicherung einmal
+          # Die Sicherung liegt im Volume und ist nur für den Eigentümer lesbar.
+          docker compose --profile plattform run --rm --entrypoint sh sicherung -c 'ls -l /sicherungen' | tee sicherungen.txt
+          grep -Eq '^-rw------- .* soforthilfe-[0-9-]+\.dump$' sicherungen.txt
+
       - name: Protokolle der Container
         if: always()
         run: docker compose --profile plattform logs --no-color

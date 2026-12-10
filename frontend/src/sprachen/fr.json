@@ -924,7 +924,7 @@
       "inhalt": "Texte, créneau, chat et propositions des demandes terminées",
       "nachweis": "Justificatifs refusés, à partir de la décision",
       "protokoll": "Journal des opérations de sécurité, sans données personnelles",
-      "abrechnung": "Montant de la commande et frais de mise en relation sans données personnelles, pour la comptabilité"
+      "abrechnung": "Montant de la commande et frais de mise en relation sans données personnelles, pour la comptabilité (art. 958f CO)"
     },
     "tage": "{anzahl} jour | {anzahl} jours",
     "jahre": "{anzahl} an | {anzahl} ans",
@@ -966,8 +966,8 @@
           "vorschau": "Sans connexion, l’aperçu n’affiche aucun nom. Les personnes demandeuses connectées voient les noms et les évaluations des personnes aidantes proposées, mais pas leurs numéros de téléphone.",
           "vorZusage": "Avant l’acceptation, la personne sollicitée ne voit que le NPA, la localité, la catégorie et la description de la demande.",
           "gegenseite": "Après l’acceptation, les deux personnes concernées voient mutuellement le nom, le numéro de téléphone, l’adresse e-mail et l’adresse, jusqu’à 7 jours après la clôture.",
-          "koordination": "La coordination de votre région voit les comptes de la région avec nom, adresse e-mail et numéro de téléphone ainsi que les profils d’aide, afin de valider les personnes aidantes, de clarifier les contestations et de prévenir les abus. Elle ne voit pas les adresses des demandes.",
-          "mandant": "L’administration du mandant de votre région voit les comptes de la région avec nom, adresse e-mail, numéro de téléphone et rôle, afin d’attribuer les rôles.",
+          "koordination": "La coordination de votre région voit les comptes de la région avec nom, adresse e-mail et rôle ainsi que les profils d’aide, afin de valider les personnes aidantes, de clarifier les contestations et de prévenir les abus. Elle ne voit le numéro de téléphone des personnes concernées que lorsqu’elle doit clarifier un cas : pour une demande qui lui a été transmise et pour une contestation. Elle ne voit pas les adresses des demandes.",
+          "mandant": "L’administration du mandant de votre région voit les comptes de la région avec nom, adresse e-mail et rôle, afin d’attribuer les rôles.",
           "betrieb": "L’exploitation de la plateforme s’occupe de la plateforme et voit pour cela les comptes de toutes les régions."
         },
         "nachsatz": "Vos données ne sont ni transmises à des tiers, ni vendues, ni utilisées à des fins publicitaires. La plateforme les traite sur l’infrastructure propre de l’exploitante et ne les communique pas à l’étranger."

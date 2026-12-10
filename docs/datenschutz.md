@@ -37,7 +37,7 @@ Die Matrix je Schnittstelle steht in [anmeldung-und-rollen.md](anmeldung-und-rol
 |---|---|---|
 | Anfrage vor der Zusage | anfragende Person; angefragte Helfende nur Postleitzahl, Ort, Kategorie, Text, Zeitfenster und Dringlichkeit; Koordination, Mandantenadministration und Plattformbetrieb ohne Adresse | nicht angefragte Helfende |
 | Genaue Adresse der Anfrage | anfragende Person; die zusagende Person bis 7 Tage nach dem Abschluss | Koordination, Mandantenadministration, Plattformbetrieb, alle übrigen Helfenden |
-| Kontaktdaten beider Seiten | die beiden Beteiligten nach der Zusage bis 7 Tage nach dem Abschluss | alle übrigen, auch die Koordination |
+| Kontaktdaten beider Seiten | die beiden Beteiligten nach der Zusage bis 7 Tage nach dem Abschluss; die Koordination der Region Name und Telefonnummer nur, wenn sie einen Fall klären muss: bei einer an sie weitergeleiteten Anfrage und bei einer Beanstandung | alle übrigen; E-Mail-Adresse und Adresse auch nicht für die Koordination |
 | Vorschläge und Vorschau | angemeldet mit Name, Begründung, Bewertung, Distanz und Preisen; ohne Anmeldung ohne Namen, nur Art (Betrieb oder Privatperson), Begründung und Preise | Telefonnummern vor der Zusage, für alle |
 | Chat | die beiden Beteiligten | Koordination, Mandantenadministration, Plattformbetrieb |
 | Konten der Region | Koordination, Mandantenadministration; Plattformbetrieb für alle Regionen | Hilfesuchende, Helfende |
@@ -55,6 +55,7 @@ Die Matrix je Schnittstelle steht in [anmeldung-und-rollen.md](anmeldung-und-rol
 | Protokoll sicherheitsrelevanter Vorgänge | 365 Tage | gelöscht; das Protokoll enthält keine Personendaten |
 | Beendete Anfrage mit Auftragswert und Vermittlungsgebühr, ohne Personendaten | 10 Jahre nach dem Abschluss | die Anfrage wird mit Verlauf und Bewertung gelöscht |
 | Konto, Helferprofil, Nachweise und Bewertungen | solange das Konto besteht | Löschung auf eigenen Wunsch ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)) |
+| Tägliche Sicherung der ganzen Datenbank | 7 Tage | die Sicherung wird gelöscht; gelöschte oder bereinigte Daten verschwinden damit spätestens 7 Tage später auch aus den Sicherungen ([betrieb.md](betrieb.md#sicherung)) |
 
 | Entscheid | Begründung |
 |---|---|
@@ -62,6 +63,7 @@ Die Matrix je Schnittstelle steht in [anmeldung-und-rollen.md](anmeldung-und-rol
 | 90 Tage für Texte und Chat | Zeit für Beanstandungen und ihre Klärung durch die Koordination |
 | 365 Tage für das Protokoll | genug, um Vorfälle nachzuvollziehen (OWASP A09, Protokollierung und Alarmierung); das Protokoll enthält keine Personendaten |
 | 10 Jahre für Auftragswert und Gebühr | wie Geschäftsbücher und Buchungsbelege (Art. 958f OR); nur Beträge, Kategorie, Ort und Ablauf, ohne Bezug zu einer Person |
+| 7 Tage für Sicherungen | genug, um nach einer Störung einen Stand der letzten Woche wiederherzustellen; die Sicherungen bleiben auf dem eigenen Rechner und sind nur für ihren Eigentümer lesbar |
 | Zeile leeren statt löschen | die Anfrage bleibt für Verlauf und Auswertung erhalten, ohne die Inhalte, deren Frist abgelaufen ist |
 
 Die Seite Datenschutz der Oberfläche (`/datenschutz`) liest die Fristen über `GET /api/aufbewahrung/fristen` und nennt damit immer die eingestellten Werte.

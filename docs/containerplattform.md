@@ -20,7 +20,8 @@ flowchart LR
 | `api-1` | `soforthilfe-api:lokal` aus `backend/Dockerfile` | Schnittstelle, migriert das Schema beim Start | nur im Containernetz, Port 8080 |
 | `api-2` | dasselbe Image | zweite Instanz der Schnittstelle, gleiche Einstellung | nur im Containernetz, Port 8080 |
 | `frontend` | `soforthilfe-frontend:lokal` aus `frontend/Dockerfile` | Oberfläche als statische Dateien über nginx | nur im Containernetz, Port 8080 |
-| `lastverteiler` | `traefik:v3.7` | HTTPS, Weiterleitung von HTTP auf HTTPS, Routen | Ports 80 und 443, Übersicht `127.0.0.1:8081` |
+| `lastverteiler` | `traefik:v3.7` | HTTPS, Weiterleitung von HTTP auf HTTPS, Routen, Zustandsprüfung | Ports 80 und 443, Übersicht `127.0.0.1:8081` |
+| `sicherung` | `postgis/postgis:16-3.4` | tägliche Sicherung mit Wiederherstellungsprobe ins Volume `sicherungen` ([betrieb.md](betrieb.md#sicherung)) | ohne Port |
 
 ## Profile
 
@@ -28,7 +29,7 @@ flowchart LR
 |---|---|---|
 | `docker compose up -d datenbank` | `datenbank` | Entwicklung: Schnittstelle mit `dotnet run`, Oberfläche mit `npm run dev` |
 | `docker compose --profile plattform up -d --build` | alle Dienste | Containerplattform unter `https://localhost` |
-| `docker compose --profile plattform down` | | Plattform beenden, die Daten bleiben im Volume `datenbank` |
+| `docker compose --profile plattform down` | | Plattform beenden, Daten und Sicherungen bleiben in den Volumes `datenbank` und `sicherungen` |
 
 ## Zwei Instanzen
 
@@ -118,4 +119,4 @@ Lokal verwendet Traefik ein selbst erzeugtes Zertifikat, das beim Start im Conta
 
 ## Prüfung in der CI
 
-Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl, wartet, bis die Zustandsprüfung viermal nacheinander antwortet, und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Zum Schluss hält er `api-2` an: Traefik muss sie als ausgefallen melden, 20 Anfragen nacheinander beantwortet `api-1`; nach dem Neustart erhält `api-2` wieder Verkehr. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).
+Der Job «Containerplattform starten» baut alle Images, startet die Plattform mit einem Befehl, wartet, bis die Zustandsprüfung viermal nacheinander antwortet, und prüft über `https://localhost` die Zustandsprüfung, die Schnittstelle, die Oberfläche mit ihren Sicherheitsköpfen und die Umleitung von HTTP auf HTTPS. Danach ruft er `/api/info` wiederholt auf, bis beide Instanzen `api-1` und `api-2` geantwortet haben. Danach hält er `api-2` an: Traefik muss sie als ausgefallen melden, 20 Anfragen nacheinander beantwortet `api-1`; nach dem Neustart erhält `api-2` wieder Verkehr. Zum Schluss sichert er die Datenbank einmal mit Wiederherstellungsprobe und prüft, dass die Sicherung nur für ihren Eigentümer lesbar ist. Der Job «Backend bauen und testen» prüft zusätzlich die Echtzeit zwischen zwei Instanzen und den gleichzeitigen Start (siehe oben).

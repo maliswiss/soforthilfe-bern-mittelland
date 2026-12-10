@@ -33,3 +33,43 @@ Traefik nimmt eine Instanz, deren Zustandsprüfung fehlschlägt, selbst aus der 
 4. In der Übersicht prüfen, dass die Instanz wieder `UP` ist; Traefik verteilt danach wieder auf beide.
 
 Sind beide Instanzen `DOWN`, antwortet Traefik mit `503 Service Unavailable`. Meist ist dann die Datenbank nicht erreichbar, weil `/health/ready` auch sie prüft: `docker compose --profile plattform ps datenbank` muss `healthy` zeigen, sonst zuerst die Datenbank wieder starten (`docker compose --profile plattform up -d datenbank`).
+
+## Sicherung
+
+Der Dienst `sicherung` sichert die Datenbank jeden Tag um 02:30 Uhr (Zeitzone Europe/Zurich) und prüft jede Sicherung sofort mit einer Wiederherstellungsprobe ([`deploy/sicherung/sicherung.sh`](../deploy/sicherung/sicherung.sh)):
+
+1. `pg_dump` schreibt einen in sich stimmigen Stand der ganzen Datenbank als Datei `soforthilfe-JJJJ-MM-TT-hhmmss.dump` ins Volume `sicherungen`; erst die vollständige Datei erhält ihren Namen.
+2. Die Probe spielt die Datei mit `pg_restore` in eine leere Datenbank `soforthilfe_probe` ein; jeder Fehler bricht die Probe ab.
+3. Anzahl Tabellen und Migrationen, Regionen und Ortschaften müssen in Original und Probe gleich sein. Danach wird die Probe gelöscht.
+4. Sicherungen, die älter sind als die Aufbewahrungsfrist (7 Tage), werden gelöscht.
+
+| Einstellung in der `.env` | Standard | Bedeutung |
+|---|---|---|
+| `SICHERUNG_UHRZEIT` | `02:30` | Uhrzeit der täglichen Sicherung |
+| `SICHERUNG_AUFBEWAHRUNG_TAGE` | `7` | so lange bleibt jede Sicherung erhalten |
+
+Die Sicherungen enthalten Personendaten; die Dateien sind nur für ihren Eigentümer lesbar (Rechte `600`) und verlassen den Rechner nicht. Ergebnis jeder Sicherung steht im Protokoll des Dienstes und in der Datei `protokoll.txt` im Volume:
+
+```
+2026-12-10 02:30:01 OK Sicherung soforthilfe-2026-12-10-023000.dump (240K), Wiederherstellungsprobe bestanden: 17 Tabellen, 23 Migrationen, 2 Regionen, 5718 Ortschaften
+```
+
+| Aufgabe | Befehl |
+|---|---|
+| Sofort sichern und prüfen | `docker compose --profile plattform run --rm sicherung einmal` |
+| Vorhandene Sicherungen | `docker compose --profile plattform run --rm --entrypoint sh sicherung -c 'ls -l /sicherungen'` |
+| Protokoll der Sicherungen | `docker compose --profile plattform logs sicherung` |
+
+Schlägt eine Sicherung oder ihre Probe fehl, steht im Protokoll `FEHLER`; der Dienst läuft weiter und sichert am nächsten Tag wieder.
+
+## Wiederherstellung
+
+Die Wiederherstellung ersetzt die ganze Datenbank durch den Stand einer Sicherung: Was seither erfasst wurde, geht verloren, und was seither gelöscht wurde, ist wieder vorhanden. Darum nur nach einer Störung wiederherstellen, mit der jüngsten Sicherung, deren Probe bestanden ist.
+
+1. Schnittstelle anhalten, damit niemand mehr schreibt: `docker compose --profile plattform stop api-1 api-2`
+2. Gewünschte Sicherung wählen (siehe «Vorhandene Sicherungen») und einspielen, zum Beispiel:
+   `docker compose --profile plattform run --rm sicherung wiederherstellen soforthilfe-2026-12-10-023000.dump`
+3. Schnittstelle wieder starten: `docker compose --profile plattform start api-1 api-2`
+4. Prüfen wie unter [Zustand prüfen](#zustand-prüfen).
+
+Vor dem Ersetzen spielt das Skript die Sicherung zuerst in die Probe ein; ist die Datei beschädigt, bricht es ab und die Datenbank bleibt unverändert.

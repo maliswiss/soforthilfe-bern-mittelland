@@ -924,7 +924,7 @@
       "inhalt": "Text, Zeitfenster, Chat und Vorschläge beendeter Anfragen",
       "nachweis": "Abgelehnte Nachweise, ab dem Entscheid",
       "protokoll": "Protokoll sicherheitsrelevanter Vorgänge, ohne Personendaten",
-      "abrechnung": "Auftragswert und Vermittlungsgebühr ohne Personendaten, für die Buchhaltung"
+      "abrechnung": "Auftragswert und Vermittlungsgebühr ohne Personendaten, für die Buchhaltung (Art. 958f OR)"
     },
     "tage": "{anzahl} Tag | {anzahl} Tage",
     "jahre": "{anzahl} Jahr | {anzahl} Jahre",
@@ -966,8 +966,8 @@
           "vorschau": "Ohne Anmeldung zeigt die Vorschau keine Namen. Angemeldete Hilfesuchende sehen Namen und Bewertungen der vorgeschlagenen Helfenden, aber keine Telefonnummern.",
           "vorZusage": "Vor der Zusage sieht die angefragte Person nur Postleitzahl, Ort, Kategorie und die Beschreibung der Anfrage.",
           "gegenseite": "Nach der Zusage sehen die beiden Beteiligten gegenseitig Name, Telefonnummer, E-Mail-Adresse und Adresse, bis 7 Tage nach dem Abschluss.",
-          "koordination": "Die Koordination Ihrer Region sieht die Konten der Region mit Name, E-Mail-Adresse und Telefonnummer sowie die Helferprofile, um Helfende freizugeben, Beanstandungen zu klären und Missbrauch zu verhindern. Adressen von Anfragen sieht sie nicht.",
-          "mandant": "Die Mandantenadministration Ihrer Region sieht die Konten der Region mit Name, E-Mail-Adresse, Telefonnummer und Rolle, um Rollen zu vergeben.",
+          "koordination": "Die Koordination Ihrer Region sieht die Konten der Region mit Name, E-Mail-Adresse und Rolle sowie die Helferprofile, um Helfende freizugeben, Beanstandungen zu klären und Missbrauch zu verhindern. Die Telefonnummer der Beteiligten sieht sie nur, wenn sie einen Fall klären muss: bei einer Anfrage, die an sie weitergeleitet wurde, und bei einer Beanstandung. Adressen von Anfragen sieht sie nicht.",
+          "mandant": "Die Mandantenadministration Ihrer Region sieht die Konten der Region mit Name, E-Mail-Adresse und Rolle, um Rollen zu vergeben.",
           "betrieb": "Der Plattformbetrieb betreut die Plattform und sieht dafür die Konten aller Regionen."
         },
         "nachsatz": "Ihre Daten werden nicht an Dritte weitergegeben, nicht verkauft und nicht für Werbung verwendet. Die Plattform bearbeitet sie auf der eigenen Infrastruktur der Betreiberin und gibt sie nicht ins Ausland bekannt."

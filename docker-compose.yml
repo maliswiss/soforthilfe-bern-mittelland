@@ -3,7 +3,7 @@
 # Entwicklung (Schnittstelle mit «dotnet run», Oberfläche mit «npm run dev»):
 #   docker compose up -d datenbank
 #
-# Containerplattform (Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank) mit einem Befehl:
+# Containerplattform (Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank, Sicherung) mit einem Befehl:
 #   docker compose --profile plattform up -d --build
 #   Aufruf: https://localhost  (lokales Zertifikat, Warnung im Browser einmal bestätigen)
 #   Übersicht Lastverteiler: http://localhost:8081
@@ -77,6 +77,30 @@ services:
       <<: *schnittstelle-umgebung
       INSTANZ: api-2
 
+  # Tägliche Sicherung der Datenbank mit Wiederherstellungsprobe (deploy/sicherung/sicherung.sh). Dasselbe Image wie
+  # die Datenbank, damit pg_dump und pg_restore zur Version des Servers passen. Sofort einmal sichern und prüfen:
+  #   docker compose --profile plattform run --rm sicherung einmal
+  sicherung:
+    image: postgis/postgis:16-3.4
+    profiles: [plattform]
+    restart: unless-stopped
+    entrypoint: ["bash", "/sicherung/sicherung.sh"]
+    environment:
+      PGHOST: datenbank
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-soforthilfe}
+      PGUSER: ${POSTGRES_USER:-soforthilfe}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD in der .env setzen}
+      TZ: Europe/Zurich
+      SICHERUNG_UHRZEIT: ${SICHERUNG_UHRZEIT:-02:30}
+      SICHERUNG_AUFBEWAHRUNG_TAGE: ${SICHERUNG_AUFBEWAHRUNG_TAGE:-7}
+    volumes:
+      - ./deploy/sicherung:/sicherung:ro
+      - sicherungen:/sicherungen
+    depends_on:
+      datenbank:
+        condition: service_healthy
+
   ollama:
     image: ollama/ollama:0.40.16
     profiles: [sprachmodell]
@@ -112,4 +136,5 @@ services:
 
 volumes:
   datenbank:
+  sicherungen:
   ollama:
