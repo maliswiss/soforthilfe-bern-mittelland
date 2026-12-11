@@ -52,7 +52,7 @@ Nach der Anmeldung landen Helfende in «Helfen» (ohne Profil mit dem Hinweis, e
 
 | Nr. | Bildschirm | Pfad | Zugriff | Zweck |
 |---|---|---|---|---|
-| 01 | Startseite | `/` | offen | Einstieg: Kategorie aus zehn Kacheln oder Anliegen in eigenen Worten, Hinweise für Helfende und fünf Punkte zu Vertrauen und Schutz, darunter transparente Preise; Fusszeile mit Support (Platzhalter), Notfall-Support für wichtige Störungen ausserhalb der Servicezeiten (getrennt von 144), Rechtliches und Quellen |
+| 01 | Startseite | `/` | offen | Einstieg: Kategorie aus zehn Kacheln oder Anliegen in eigenen Worten, Hinweise für Helfende und fünf Punkte zu Vertrauen und Schutz, darunter transparente Preise; Fusszeile mit Support (Platzhalter), Notfall-Support für wichtige Störungen ausserhalb der Servicezeiten (getrennt von 144), Rechtliches; Quellen und Lizenzen im Impressum |
 | 02 | Anmeldung | `/anmeldung` | offen | E-Mail-Adresse und Passwort mit Auge-Knopf zum Einblenden, die Region kommt aus dem Konto; danach zurück zum gewünschten Ziel |
 | 03 | Registrierung | `/registrierung` | offen | «Hilfe suchen» oder «Hilfe anbieten», Name, E-Mail-Adresse, freiwillige Telefonnummer, Postleitzahl und Ort (bestimmen die Region), Passwort |
 | 04 | Wo und wann? | `/anfrage/erfassen` | Hilfesuchende | beim Freitext die erkannte Kategorie mit Begründung, änderbar oder bei Unsicherheit aus den ähnlichsten zu wählen; Preishinweis vor der Zusage oder «kostenlos»; Postleitzahl mit ergänztem Ort, Adresse mit Hinweis, wer sie wie lange sieht, und Zeitfenster zur Anfrage |

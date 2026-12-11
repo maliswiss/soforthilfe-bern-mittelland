@@ -64,14 +64,12 @@
     "region": "Region",
     "sprache": "Sprache: {sprache}",
     "slogan": "Hyperlokale Vermittlung für zeitkritische Alltagshilfe.",
-    "notruf": "Medizinischer Notfall: 144",
     "sicher": "Sicher und vertraulich",
     "datenschutzKurz": "Datenschutz",
     "servicezeitenKurz": "Servicezeiten Mo–Fr, 09–17 Uhr",
     "agbKurz": "Nutzungsbedingungen",
     "notfallSupport": "Störung der Plattform ausserhalb der Servicezeiten:",
-    "notfallSupportHinweis": "Nur bei wichtigen Störungen der Plattform. Kein Notruf: Bei einem medizinischen Notfall 144 anrufen.",
-    "quellen": "Quellen und Lizenzen"
+    "notfallSupportHinweis": "Nur bei wichtigen Störungen der Plattform. Kein Notruf: Bei einem medizinischen Notfall 144 anrufen."
   },
   "sprache": {
     "de": "Deutsch",

@@ -50,7 +50,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <article class="max-w-lesen" data-test="erklaerung">
+  <article class="max-w-lesen-breit" data-test="erklaerung">
     <h1 class="text-3xl">{{ t('datenschutz.titel') }}</h1>
     <p class="mt-1 text-sm text-grau" data-test="stand">{{ t('datenschutz.stand') }}</p>
     <p class="mt-3">{{ t('datenschutz.einleitung') }}</p>

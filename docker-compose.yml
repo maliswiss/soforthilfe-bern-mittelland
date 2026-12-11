@@ -155,20 +155,25 @@ services:
     depends_on:
       - alertmanager
 
+  # start.sh startet den Alertmanager; mit TELEGRAM_BOT_TOKEN und TELEGRAM_CHAT_ID aus der .env gehen die Alarme
+  # zusätzlich per Telegram an den Betrieb. Nur die Einstellungen prüfen:
+  #   docker compose --profile ueberwachung run --rm --no-deps alertmanager pruefen
   alertmanager:
     image: prom/alertmanager:v0.35.1
     profiles: [ueberwachung]
     restart: unless-stopped
-    command:
-      - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/alertmanager
-      # Eine einzelne Instanz, ohne Verbund mit weiteren Alertmanagern.
-      - --cluster.listen-address=
+    entrypoint: ["sh", "/etc/alertmanager/start.sh"]
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     ports:
       - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
     volumes:
       - ./deploy/alertmanager:/etc/alertmanager:ro
       - alertmanager:/alertmanager
+    # Token und Chat-ID nur im Arbeitsspeicher, nie auf der Festplatte.
+    tmpfs:
+      - /run/alertmanager
 
 volumes:
   datenbank:

@@ -64,14 +64,12 @@
     "region": "Région",
     "sprache": "Langue : {sprache}",
     "slogan": "Mise en relation hyperlocale pour l’aide urgente au quotidien.",
-    "notruf": "Urgence médicale : 144",
     "sicher": "Sûr et confidentiel",
     "datenschutzKurz": "Protection des données",
     "servicezeitenKurz": "Horaires lu–ve, 9 h–17 h",
     "agbKurz": "Conditions d’utilisation",
     "notfallSupport": "Panne de la plateforme en dehors des horaires du service :",
-    "notfallSupportHinweis": "Uniquement en cas de panne importante de la plateforme. Ce n’est pas un numéro d’urgence : en cas d’urgence médicale, appelez le 144.",
-    "quellen": "Sources et licences"
+    "notfallSupportHinweis": "Uniquement en cas de panne importante de la plateforme. Ce n’est pas un numéro d’urgence : en cas d’urgence médicale, appelez le 144."
   },
   "sprache": {
     "de": "Deutsch",

@@ -9,7 +9,7 @@ const quellen = ['ortsdaten', 'foto', 'fotoEigen', 'kategorieIkonen', 'ikonen', 
 </script>
 
 <template>
-  <article class="max-w-lesen">
+  <article class="max-w-lesen-breit">
     <h1 class="text-3xl">{{ t('impressum.titel') }}</h1>
 
     <h2 class="mt-6 text-xl">{{ t('impressum.betreiberTitel') }}</h2>

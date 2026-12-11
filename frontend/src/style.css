@@ -22,6 +22,8 @@
   --font-text: 'Source Sans 3', 'Segoe UI', sans-serif;
 
   --container-lesen: 68ch;
+  /* Längere Rechtstexte (Impressum, Datenschutz, Nutzungsbedingungen): breitere Zeilen, weniger Umbrüche */
+  --container-lesen-breit: 102ch;
   --container-seite: 75rem;
 }
 

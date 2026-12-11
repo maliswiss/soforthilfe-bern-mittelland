@@ -226,10 +226,6 @@ const navAktiv = 'bg-tanne-blass text-tanne';
             <p>{{ t('fuss.sprache', { sprache: spracheName }) }}</p>
           </div>
         </div>
-        <div class="mt-8 flex flex-wrap justify-between gap-3 border-t border-white/15 pt-4 text-xs">
-          <RouterLink :to="{ name: 'impressum', hash: '#quellen' }" class="underline-offset-2 hover:underline">{{ t('fuss.quellen') }}</RouterLink>
-          <span>{{ t('fuss.notruf') }}</span>
-        </div>
       </div>
     </footer>
 
@@ -243,7 +239,6 @@ const navAktiv = 'bg-tanne-blass text-tanne';
           <span>{{ t('fuss.servicezeitenKurz') }}</span>
         </span>
         <span class="flex items-center gap-1.5"><Ikone name="shield-check" :groesse="16" />{{ t('fuss.sicher') }}</span>
-        <span class="w-full text-xs text-[#d5e2db]">{{ t('fuss.notruf') }}</span>
       </div>
     </footer>
 

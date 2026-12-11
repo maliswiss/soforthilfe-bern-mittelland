@@ -183,7 +183,10 @@ jobs:
         run: |
           # Einstellungen und Alarmregeln mit den Werkzeugen aus den Images prüfen.
           docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
-          docker compose --profile ueberwachung run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+          # Alertmanager ohne Telegram (wie hier in der CI) und mit Telegram (Platzhalter, es wird nichts gesendet).
+          docker compose --profile ueberwachung run --rm --no-deps alertmanager pruefen
+          docker compose --profile ueberwachung run --rm --no-deps -e TELEGRAM_BOT_TOKEN=__platzhalter__ -e TELEGRAM_CHAT_ID=1 alertmanager pruefen
+          docker compose --profile ueberwachung logs alertmanager | grep -q "Telegram ist nicht eingerichtet"
 
           # Wartet, bis eine Abfrage an Prometheus die Bedingung erfüllt; zeigt das Ergebnis.
           prometheus='http://127.0.0.1:9090/api/v1'

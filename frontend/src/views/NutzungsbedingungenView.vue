@@ -8,7 +8,7 @@ const punkte = ['vermittlung', 'notfall', 'preise', 'gebuehr', 'beanstandung', '
 </script>
 
 <template>
-  <article class="max-w-lesen">
+  <article class="max-w-lesen-breit">
     <h1 class="text-3xl">{{ t('nutzung.titel') }}</h1>
     <p class="mt-2 text-grau">{{ t('nutzung.einleitung') }}</p>
     <ol class="mt-5 space-y-4" data-test="nutzungsbedingungen">

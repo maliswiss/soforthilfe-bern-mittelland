@@ -1,8 +1,10 @@
 # Alertmanager: fasst Alarme zusammen, unterdrückt Folgealarme und leitet sie weiter.
 # Oberfläche nur auf dem eigenen Rechner: http://localhost:9093
+# Gestartet über start.sh: Ohne TELEGRAM_BOT_TOKEN und TELEGRAM_CHAT_ID entfernt das Skript den Abschnitt «Telegram»,
+# die Alarme erscheinen dann nur in der Oberfläche.
 
 route:
-  receiver: uebersicht
+  receiver: betrieb
   group_by: [alertname]
   group_wait: 30s
   group_interval: 5m
@@ -14,5 +16,21 @@ inhibit_rules:
     target_matchers: [alertname="InstanzAusgefallen"]
 
 receivers:
-  # Alarme erscheinen in der Oberfläche des Alertmanagers.
-  - name: uebersicht
+  # Alarme an den Betrieb: in der Oberfläche des Alertmanagers und, wenn eingerichtet, per Telegram.
+  - name: betrieb
+    # Telegram: Anfang
+    # Token und Chat-ID schreibt start.sh aus der Umgebung in Dateien im Arbeitsspeicher des Containers.
+    telegram_configs:
+      - bot_token_file: /run/alertmanager/telegram-token
+        chat_id_file: /run/alertmanager/telegram-chat
+        send_resolved: true
+        # Reiner Text; nur Name, Schwere und Text der Alarmregel, keine Personendaten.
+        parse_mode: ""
+        message: |-
+          Soforthilfe Bern/Mittelland – Betrieb
+          {{ range .Alerts }}
+          {{ if eq .Status "firing" }}Alarm{{ else }}Behoben{{ end }}: {{ .Labels.alertname }} ({{ .Labels.schwere }})
+          {{ .Annotations.zusammenfassung }}{{ if eq .Status "firing" }}
+          {{ .Annotations.beschreibung }}{{ end }}
+          {{ end }}
+    # Telegram: Ende

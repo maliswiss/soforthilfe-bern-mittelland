@@ -35,9 +35,9 @@ Verwendete oder geplante Fremdkomponenten mit Zweck, Lizenz und Quelle. Die gena
 | 3dicons | 3D-Ikonen der Kategorien und der Startseite | CC0 1.0 | https://3dicons.co |
 | Lucide (lucide-static) | Linienikonen, als Daten in `frontend/src/components/ikonen.js` mit dem Lizenztext | ISC | https://lucide.dev |
 | Foto der Stadt Bern, Stephen H | Startseite | Unsplash-Lizenz | https://unsplash.com/photos/ixka97X8rg8 |
-| Eigene Fotos, Logo und Ikone der Pannenhilfe, Mehmet Ali Gür | Hintergrund der Seiten, Abschnitt für Helfende, Logo und Symbole der App | eigene Werke, mit Nennung in der Fusszeile | – |
+| Eigene Fotos, Logo und Ikone der Pannenhilfe, Mehmet Ali Gür | Hintergrund der Seiten, Abschnitt für Helfende, Logo und Symbole der App | eigene Werke, mit Nennung im Impressum | – |
 
-Die Fusszeile nennt Fotos und Ikonen auf jeder Seite.
+Das Impressum nennt im Abschnitt «Quellen und Lizenzen» die Daten, Fotos und Ikonen; die Fusszeile verlinkt das Impressum auf jeder Seite.
 
 ## Betrieb
 
@@ -53,6 +53,7 @@ Die Fusszeile nennt Fotos und Ikonen auf jeder Seite.
 | Docker Compose | Containerplattform | Apache-2.0 | https://github.com/docker/compose |
 | Prometheus | Kennzahlen | Apache-2.0 | https://github.com/prometheus/prometheus |
 | Alertmanager | Alarmierung | Apache-2.0 | https://github.com/prometheus/alertmanager |
+| Telegram Bot API (Dienst, kein Code im Repository) | Alarme an den Betrieb, nur wenn Token und Chat-ID in der lokalen `.env` stehen | Nutzungsbedingungen der Telegram Bot API | https://core.telegram.org/bots/api |
 | Ollama (Container-Image `ollama/ollama:0.40.16`) | lokales Sprachmodell als letzte Stufe der Verständniskette | MIT | https://github.com/ollama/ollama |
 | Llama 3.2 3B (Modell in Ollama, nicht im Repository) | Einordnung unsicherer Freitexte | Llama 3.2 Community License | https://www.llama.com/llama3_2/license/ |
 
@@ -72,7 +73,7 @@ PostGIS läuft als Erweiterung des Datenbankdienstes im eigenen Container und is
 
 | Quelle | Zweck | Bedingung | Link |
 |---|---|---|---|
-| Amtliches Ortschaftenverzeichnis, swisstopo (Ausgabe 01.09.2026, CSV WGS84) | Orte, Postleitzahlen, Gemeinden und Punkte | freie Nutzung, Quellenangabe Pflicht: «© swisstopo» in der Fusszeile | https://www.swisstopo.admin.ch/de/amtliches-ortschaftenverzeichnis, https://opendata.swiss/de/dataset/amtliches-ortschaftenverzeichnis-mit-postleitzahl-und-perimeter |
+| Amtliches Ortschaftenverzeichnis, swisstopo (Ausgabe 01.09.2026, CSV WGS84) | Orte, Postleitzahlen, Gemeinden und Punkte | freie Nutzung, Quellenangabe Pflicht: «© swisstopo» im Impressum | https://www.swisstopo.admin.ch/de/amtliches-ortschaftenverzeichnis, https://opendata.swiss/de/dataset/amtliches-ortschaftenverzeichnis-mit-postleitzahl-und-perimeter |
 
 ## Dienste
 

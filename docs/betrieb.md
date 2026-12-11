@@ -105,3 +105,35 @@ Die Kennzahlen enthalten keine Personendaten: keine Pfade, keine IP-Adressen, ke
 | `UeberwachungsZielNichtErreichbar` | Prometheus erreicht ein Ziel seit 2 Minuten nicht | warnung | Zustand des Dienstes prüfen (`docker compose ps`) |
 
 Die Regeln stehen in [`deploy/prometheus/regeln.yml`](../deploy/prometheus/regeln.yml). Meldet `SchnittstelleNichtErreichbar`, unterdrückt der Alertmanager die Alarme `InstanzAusgefallen`, damit derselbe Ausfall nicht mehrfach gemeldet wird. Gleiche Alarme fasst er zusammen und meldet einen offenen Alarm höchstens alle 4 Stunden erneut.
+
+### Alarmierung per Telegram
+
+Der Alertmanager schickt jeden Alarm und seine Behebung per Telegram an den Betrieb, wenn in der `.env` ein Token und eine Chat-ID stehen; sonst erscheinen die Alarme nur in seiner Oberfläche. Das Skript [`deploy/alertmanager/start.sh`](../deploy/alertmanager/start.sh) schreibt beide Werte beim Start in Dateien im Arbeitsspeicher des Containers (`/run/alertmanager`); sie stehen nie im Repository und in keinem Volume. Eine Meldung enthält nur Name, Schwere und Text der Alarmregel, keine Personendaten:
+
+```
+Soforthilfe Bern/Mittelland – Betrieb
+
+Alarm: InstanzAusgefallen (warnung)
+Instanz http://api-2:8080 der Schnittstelle ist ausgefallen.
+Die Zustandsprüfung des Lastverteilers schlägt seit mindestens 1 Minute fehl; die andere Instanz beantwortet alle Anfragen.
+```
+
+Einrichten:
+
+1. In Telegram bei `@BotFather` mit `/newbot` einen Bot anlegen; das Token geheim halten.
+2. Den neuen Bot öffnen, `Start` drücken und ihm eine Nachricht schreiben.
+3. Die Chat-ID abfragen, das Token wird dabei verdeckt eingegeben:
+   ```powershell
+   $t = Read-Host "Token" -AsSecureString
+   $t = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($t))
+   (Invoke-RestMethod "https://api.telegram.org/bot$t/getUpdates").result | ForEach-Object { $_.message.chat.id } | Select-Object -Unique
+   Remove-Variable t
+   ```
+4. `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID` in der lokalen `.env` setzen und den Alertmanager neu erstellen: `docker compose --profile ueberwachung up -d alertmanager`. Das Protokoll meldet dann «Alarme erscheinen in der Oberfläche und gehen per Telegram an den Betrieb».
+
+Probealarm, ohne die Plattform zu stören (nach etwa 30 Sekunden kommt die Meldung, einige Minuten später die Behebung):
+
+```powershell
+$alarm = '[{"labels":{"alertname":"Probealarm","schwere":"warnung"},"annotations":{"zusammenfassung":"Probealarm aus dem Betrieb.","beschreibung":"Nur eine Prüfung der Alarmierung per Telegram."}}]'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9093/api/v2/alerts -ContentType "application/json" -Body $alarm
+```

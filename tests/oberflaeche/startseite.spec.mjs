@@ -64,9 +64,13 @@ test('Fusszeile: Support mit Platzhaltern, Notfall-Support getrennt von 144, Rec
   await expect(support).toContainText('Kein Notruf: Bei einem medizinischen Notfall 144 anrufen.');
   await expect(page.locator('section[aria-label="Vertrauen und Schutz"]')).toContainText('Keine versteckten Kosten');
 
+  // Kein zweiter Notruf in der Fusszeile, das Notfallband steht oben auf jeder Seite
+  await expect(fuss).not.toContainText('Medizinischer Notfall: 144');
+
   // Die Quellen der Orte, Fotos und Ikonen stehen im Impressum
-  await fuss.getByRole('link', { name: 'Quellen und Lizenzen' }).click();
-  await expect(page).toHaveURL(/\/impressum#quellen$/);
+  await fuss.getByRole('link', { name: 'Impressum' }).click();
+  await expect(page).toHaveURL(/\/impressum$/);
+  await expect(page.getByRole('contentinfo')).not.toContainText('Medizinischer Notfall: 144');
   const quellen = page.locator('[data-test=quellen]');
   await expect(quellen).toContainText('Amtliches Ortschaftenverzeichnis © swisstopo');
   await expect(quellen).toContainText('Unsplash');

@@ -10,7 +10,7 @@ Orte und Postleitzahlen stammen aus dem amtlichen Ortschaftenverzeichnis der Sch
 | Ausgabe | 01.09.2026, CSV mit Koordinaten in WGS84, Trennzeichen `;` |
 | Datei | [`backend/src/Soforthilfe.Datenzugriff/Daten/`](../backend/src/Soforthilfe.Datenzugriff/Daten) |
 | Umfang | 5718 Zeilen: Ortschaft (Postleitzahl und Zusatzziffer) je berührte Gemeinde |
-| Nutzung | freie Nutzung, Quellenangabe Pflicht; die Oberfläche nennt «© swisstopo» in der Fusszeile |
+| Nutzung | freie Nutzung, Quellenangabe Pflicht; die Oberfläche nennt «© swisstopo» im Impressum, das die Fusszeile auf jeder Seite verlinkt |
 | Bezug | [swisstopo](https://www.swisstopo.admin.ch/de/amtliches-ortschaftenverzeichnis), [opendata.swiss](https://opendata.swiss/de/dataset/amtliches-ortschaftenverzeichnis-mit-postleitzahl-und-perimeter) |
 
 ## Einlesen
@@ -129,4 +129,4 @@ swisstopo veröffentlicht das Verzeichnis regelmässig neu. Für eine neue Ausga
 | Einheitentests `AufbewahrungsregelnTests` | Ende der Frist, Kontakt bis kurz davor, laufender Einsatz ohne Ende, Adresse nach Abbruch, Notfall-Stopp oder Ablauf löschen, offene und laufende Anfragen behalten sie, ungültige Einstellungen |
 | Schnittstellentests `tests/api/standortschutz.test.mjs` | Bereinigung nur für den Plattformbetrieb; vor der Zusage ohne Adresse und Kontakt; nach der Zusage Adresse für die Beteiligten, nicht für die Koordination; nach dem Abschluss 7 Tage mit `kontaktBis`; abgeschlossene Anfrage der Testdaten ohne Kontakt und ohne Adresse, Protokoll mit Anzahl; nach einem Abbruch Adresse gelöscht |
 | Oberflächentests `standortschutz.spec.mjs` | Einsatz nach der Frist ohne Name und Adresse, mit Hinweis; Hinweis zur Adresse beim Erfassen; Frist auf der Seite Datenschutz |
-| Oberflächentests | Quellenangabe «© swisstopo» in der Fusszeile, Ort ergänzt, Hinweis «mehrere Gemeinden», Region aus der Postleitzahl bei der Registrierung, Anmeldung ohne Regionswahl; «Standort verwenden» nur auf Klick, ein `POST` an die eigene Schnittstelle, keine fremden Ziele, nichts im Speicher des Browsers, Hinweis im Ausland und ohne Freigabe |
+| Oberflächentests | Quellenangabe «© swisstopo» im Impressum, Ort ergänzt, Hinweis «mehrere Gemeinden», Region aus der Postleitzahl bei der Registrierung, Anmeldung ohne Regionswahl; «Standort verwenden» nur auf Klick, ein `POST` an die eigene Schnittstelle, keine fremden Ziele, nichts im Speicher des Browsers, Hinweis im Ausland und ohne Freigabe |

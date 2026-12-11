@@ -10,7 +10,7 @@ Die Plattform bearbeitet nur die Daten, die sie für die Vermittlung braucht, ze
 | Zweckbindung | jede Datenkategorie hat einen Zweck (Tabelle unten); keine Werbung, kein Verkauf, keine Weitergabe an Dritte |
 | Gestaffelte Preisgabe | ohne Anmeldung keine Namen, vor der Zusage keine Adresse und keine Kontaktdaten, nach der Zusage nur für die beiden Beteiligten ([orte-und-standort.md](orte-und-standort.md#schutz-der-standortdaten), [vermittlung.md](vermittlung.md)) |
 | Befristung | Fristen je Datenart, automatische Bereinigung jede Stunde ([Aufbewahrungsfristen](#aufbewahrungsfristen)) |
-| Bearbeitung im eigenen Betrieb | Verständniskette mit Regeln, eigenem Lernverfahren und lokalem Sprachmodell; das Ortschaftenverzeichnis liegt als Datei bei; kein Aufruf externer Dienste mit Personendaten ([verstaendniskette.md](verstaendniskette.md)) |
+| Bearbeitung im eigenen Betrieb | Verständniskette mit Regeln, eigenem Lernverfahren und lokalem Sprachmodell; das Ortschaftenverzeichnis liegt als Datei bei; kein Aufruf externer Dienste mit Personendaten ([verstaendniskette.md](verstaendniskette.md)); Alarme an den Betrieb per Telegram enthalten nur Name und Text der Alarmregel ([betrieb.md](betrieb.md#alarmierung-per-telegram)) |
 | Trennung | Rollen und Regionen trennen die Daten in der Datenbank selbst ([anmeldung-und-rollen.md](anmeldung-und-rollen.md), [mandanten.md](mandanten.md)) |
 | Transparenz | Datenschutzerklärung in der Oberfläche, Auskunft und Löschung durch die Person selbst |
 
