@@ -119,6 +119,9 @@ builder.Services.AddEchtzeit<EchtzeitZustellung>();
 
 var app = builder.Build();
 
+// Kennzahlen gleich beim Start anlegen: Prometheus sieht sie ab dem ersten Abruf, auch vor der ersten Anfrage.
+app.Services.GetRequiredService<IKennzahlen>();
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

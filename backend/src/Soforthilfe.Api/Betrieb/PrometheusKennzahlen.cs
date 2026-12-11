@@ -6,7 +6,8 @@ namespace Soforthilfe.Api.Betrieb;
 
 /// <summary>
 /// Betriebskennzahlen im Format von Prometheus (Paket prometheus-net). Jede Instanz zählt für sich;
-/// Prometheus fragt beide Instanzen ab und unterscheidet sie am Merkmal «instance».
+/// Prometheus fragt beide Instanzen ab und unterscheidet sie am Merkmal «instance». Die Kennzahlen entstehen im
+/// Konstruktor; Program.cs legt den Dienst beim Start an, damit /metrics sie ab dem ersten Abruf mit 0 zeigt.
 /// </summary>
 public sealed class PrometheusKennzahlen : IKennzahlen
 {
@@ -14,26 +15,26 @@ public sealed class PrometheusKennzahlen : IKennzahlen
     // das lokale Sprachmodell im Sekundenbereich.
     private static readonly double[] DauerGrenzen = [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 30];
 
-    private static readonly Counter Anfragen = Metrics.CreateCounter(
+    private readonly Counter Anfragen = Metrics.CreateCounter(
         "soforthilfe_anfragen_erfasst_total",
         "Gespeicherte Anfragen nach Weg der Einordnung und Dringlichkeit.",
         new CounterConfiguration { LabelNames = ["weg", "prioritaet"] });
 
-    private static readonly Histogram EinordnungDauer = Metrics.CreateHistogram(
+    private readonly Histogram EinordnungDauer = Metrics.CreateHistogram(
         "soforthilfe_einordnung_dauer_sekunden",
         "Dauer der Einordnung beim Erfassen einer Anfrage, über alle Stufen der Kette.",
         new HistogramConfiguration { LabelNames = ["weg"], Buckets = DauerGrenzen });
 
-    private static readonly Counter NotfallStopps = Metrics.CreateCounter(
+    private readonly Counter NotfallStopps = Metrics.CreateCounter(
         "soforthilfe_notfall_stopps_total",
         "Notfall-Stopps mit Hinweis auf 144 nach Quelle (verstehen, erfassen).",
         new CounterConfiguration { LabelNames = ["quelle"] });
 
-    private static readonly Counter Zusagen = Metrics.CreateCounter(
+    private readonly Counter Zusagen = Metrics.CreateCounter(
         "soforthilfe_zusagen_total",
         "Zusagen von helfenden Personen.");
 
-    private static readonly Counter Eskalationen = Metrics.CreateCounter(
+    private readonly Counter Eskalationen = Metrics.CreateCounter(
         "soforthilfe_eskalationen_total",
         "Anfragen, die ohne Zusage an die Koordination gingen.");
 
