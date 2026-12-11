@@ -14,10 +14,14 @@ import Ikone from '../components/Ikone.vue';
 const konto = useKonto();
 const { t } = useI18n();
 
-// Heutiger Tag im Format des Datumsfelds (JJJJ-MM-TT), in der Zeitzone des Browsers
+// Heutiger Tag im Format des Datumsfelds (JJJJ-MM-TT) in Schweizer Zeit, so wie die Schnittstelle die Tage
+// abgrenzt; ein Browser in einer anderen Zeitzone würde zwischen Mitternacht und 1 Uhr sonst den Vortag wählen.
 function heute() {
-  const jetzt = new Date();
-  return new Date(jetzt.getTime() - jetzt.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  const teile = new Intl.DateTimeFormat('en', {
+    timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const wert = (typ) => teile.find((t) => t.type === typ).value;
+  return `${wert('year')}-${wert('month')}-${wert('day')}`;
 }
 
 const zeitraum = ref('tag');
