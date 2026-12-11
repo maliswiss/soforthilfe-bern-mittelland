@@ -33,8 +33,10 @@ groups:
           zusammenfassung: Mehr als 5 Prozent der Anfragen an die Schnittstelle enden mit einem Serverfehler.
           beschreibung: "Anteil der Antworten 5xx in den letzten 5 Minuten: {{ $value | humanizePercentage }}."
 
+      # Die Instanzen der Schnittstelle meldet bereits InstanzAusgefallen über die Zustandsprüfung des Lastverteilers;
+      # ihr Ziel «schnittstelle» löst darum keinen zweiten Alarm aus.
       - alert: UeberwachungsZielNichtErreichbar
-        expr: up == 0
+        expr: up{job!="schnittstelle"} == 0
         for: 2m
         labels:
           schwere: warnung

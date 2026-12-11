@@ -63,6 +63,7 @@ public enum AnfrageFehler
     Notfall,
     PostleitzahlUnbekannt,
     PostleitzahlAusserhalbRegion,
+    OrtPasstNicht,
 }
 
 /// <summary>

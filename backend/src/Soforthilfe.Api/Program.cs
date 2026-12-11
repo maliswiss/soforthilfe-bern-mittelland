@@ -3,12 +3,15 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
+using Prometheus;
 using Soforthilfe.Api.Anmeldung;
+using Soforthilfe.Api.Betrieb;
 using Soforthilfe.Api.Echtzeit;
 using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Api.Konfiguration;
 using Soforthilfe.Api.Mandanten;
 using Soforthilfe.Dienste;
+using Soforthilfe.Dienste.Betrieb;
 using Soforthilfe.Dienste.Echtzeit;
 using Soforthilfe.Dienste.Helfende;
 using Soforthilfe.Dienste.Konten;
@@ -102,6 +105,11 @@ builder.Services.AddHealthChecks();
 // Fachdienste inklusive Datenzugriff. Die Schnittstelle kennt nur die Dienstschicht.
 builder.Services.AddDienste(builder.Configuration);
 
+// Betriebskennzahlen für Prometheus: die Kennzahlen der Fachlogik sowie Prozess und .NET-Laufzeit. Die
+// Messwerte der ASP.NET-Bibliotheken und Ereigniszähler bleiben aus, die Anfragen zählt bereits der Lastverteiler.
+Metrics.SuppressDefaultMetrics(new SuppressDefaultMetricOptions { SuppressMeters = true, SuppressEventCounters = true });
+builder.Services.AddSingleton<IKennzahlen, PrometheusKennzahlen>();
+
 // Hinweise und Chat in Echtzeit (SignalR): Verbindungen gehören zum Konto aus dem Token; die Dienste senden über
 // IHinweisDienst und INachrichtenVersand. PostgreSQL verteilt jede Sendung an alle Instanzen (NOTIFY und LISTEN),
 // jede Instanz stellt sie ihren eigenen Verbindungen zu.
@@ -131,6 +139,10 @@ app.MapHub<EchtzeitHub>(EchtzeitHub.Pfad, optionen =>
     optionen.Transports = HttpTransportType.WebSockets;
     optionen.CloseOnAuthenticationExpiration = true;
 });
+
+// Kennzahlen für Prometheus im internen Netz (api-1:8080, api-2:8080). Der Lastverteiler leitet nur /api und
+// /health an die Schnittstelle; /metrics ist von aussen nicht erreichbar.
+app.MapMetrics("/metrics");
 
 // Lebt der Prozess? Ohne weitere Prüfungen.
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

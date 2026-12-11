@@ -54,6 +54,7 @@ public enum HelferprofilFehler
     PostleitzahlUnbekannt,
     PostleitzahlAusserhalbRegion,
     PreiseFehlen,
+    OrtPasstNicht,
 }
 
 /// <summary>

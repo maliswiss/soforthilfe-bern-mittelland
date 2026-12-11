@@ -1,9 +1,12 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
 using Soforthilfe.Dienste.Anfragestatus;
+using Soforthilfe.Dienste.Betrieb;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Notfall;
 using Soforthilfe.Dienste.Orte;
@@ -22,7 +25,8 @@ public sealed partial class AnfrageDienst(
     IProtokollDienst protokoll,
     IOrtDienst orte,
     IEinordnung einordnung,
-    IMatchingDienst matching) : IAnfrageDienst
+    IMatchingDienst matching,
+    IKennzahlen kennzahlen) : IAnfrageDienst
 {
     // Schweizer Postleitzahlen sind vierstellig und beginnen nicht mit 0.
     [GeneratedRegex("^[1-9][0-9]{3}$")]
@@ -49,6 +53,7 @@ public sealed partial class AnfrageDienst(
             // Protokolliert wird nur der Vorgang mit dem Begriff aus der festen Liste, ohne Konto und ohne Freitext.
             await protokoll.SchreibenAsync(ProtokollAktionen.NotfallStopp, ProtokollAktionen.ObjektAnfrage, null,
                 NotfallTexte.Grund(notfall.Begriff), abbruch);
+            kennzahlen.NotfallGestoppt(NotfallQuelle.Erfassen);
             return new AnfrageErgebnis(null, AnfrageFehler.Notfall, NotfallTexte.Grund(notfall.Schluesselwort));
         }
 
@@ -73,6 +78,12 @@ public sealed partial class AnfrageDienst(
                 return new AnfrageErgebnis(null, AnfrageFehler.PostleitzahlAusserhalbRegion);
         }
 
+        // Der Ort muss zur Postleitzahl passen, sonst sucht die Vermittlung am falschen Ort.
+        if (!await orte.OrtPasstAsync(plz, ort, abbruch))
+        {
+            return new AnfrageErgebnis(null, AnfrageFehler.OrtPasstNicht);
+        }
+
         if (daten.Prioritaet is int gewaehlt && !Enum.IsDefined(typeof(Prioritaet), gewaehlt))
         {
             return new AnfrageErgebnis(null, AnfrageFehler.PrioritaetUngueltig);
@@ -86,7 +97,10 @@ public sealed partial class AnfrageDienst(
 
         // Eine Kette für alle Wege: gewählte Kategorie, Regeln, maschinelles Lernen, Sprachmodell.
         // Ohne sicheres Ergebnis bleibt die Kategorie leer.
+        // Die Dauer der Einordnung wird mit der Anfrage gespeichert und als Kennzahl gemessen.
+        var uhr = Stopwatch.StartNew();
         var eingeordnet = await einordnung.EinordnenAsync(daten.KategorieId, freitext, abbruch);
+        uhr.Stop();
         var kategorie = eingeordnet.KategorieId is Guid erkannt
             ? await datenbank.Kategorien.AsNoTracking().FirstAsync(k => k.Id == erkannt, abbruch)
             : null;
@@ -108,6 +122,7 @@ public sealed partial class AnfrageDienst(
                 : Dringlichkeit.Bestimmen(freitext, kategorie?.Kennung).Prioritaet,
             Erfassungsweg = eingeordnet.Weg,
             EinordnungKonfidenz = eingeordnet.Konfidenz,
+            EinordnungDauerMs = (int)Math.Min(uhr.ElapsedMilliseconds, int.MaxValue),
             Status = AnfrageStatus.Offen,
             ErstelltAm = DateTimeOffset.UtcNow,
         };
@@ -116,9 +131,11 @@ public sealed partial class AnfrageDienst(
         Statusverlauf.Festhalten(datenbank, anfrage.Id, anfrage.RegionId, null, AnfrageStatus.Offen, Statusausloeser.Anfragende, anfrage.ErstelltAm);
         await datenbank.SaveChangesAsync(abbruch);
 
-        // Der Weg der Einordnung wird nachvollziehbar protokolliert; «Offen», wenn keine Stufe entschieden hat.
+        // Weg, Sicherheit und Dauer der Einordnung werden nachvollziehbar protokolliert; «Offen», wenn keine Stufe
+        // entschieden hat.
         await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageEingeordnet, ProtokollAktionen.ObjektAnfrage,
-            anfrage.Id.ToString(), eingeordnet.Weg?.ToString() ?? "Offen", abbruch);
+            anfrage.Id.ToString(), EinordnungDetail(eingeordnet.Weg, eingeordnet.Konfidenz, anfrage.EinordnungDauerMs!.Value), abbruch);
+        kennzahlen.AnfrageErfasst(eingeordnet.Weg, anfrage.Prioritaet, uhr.Elapsed);
 
         // Mit Kategorie gleich die besten Vorschläge; mit mindestens einem Vorschlag gilt der Status «Vorgeschlagen».
         await matching.VorschlaegeErzeugenAsync(anfrage.Id, abbruch);
@@ -172,6 +189,18 @@ public sealed partial class AnfrageDienst(
             id.ToString(), "Kategorieauswahl nachträglich", abbruch);
         var vorschlaege = await matching.VorschlaegeErzeugenAsync(id, abbruch);
         return new KategorieWahlErgebnis(await LiesAsync(id, kontoId, abbruch), vorschlaege, null);
+    }
+
+    /// <summary>Protokolltext der Einordnung, zum Beispiel «Regeln · Sicherheit 0.80 · 12 ms».</summary>
+    public static string EinordnungDetail(Erfassungsweg? weg, double? konfidenz, int dauerMs)
+    {
+        var teile = new List<string> { weg?.ToString() ?? "Offen" };
+        if (konfidenz is double sicherheit)
+        {
+            teile.Add("Sicherheit " + sicherheit.ToString("0.00", CultureInfo.InvariantCulture));
+        }
+        teile.Add(dauerMs.ToString(CultureInfo.InvariantCulture) + " ms");
+        return string.Join(" · ", teile);
     }
 
     private IQueryable<Anfrage> Abfrage(Guid? nurVon)

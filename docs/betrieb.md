@@ -91,9 +91,32 @@ docker compose --profile plattform --profile ueberwachung up -d --build
 | Ziel | Kennzahlen |
 |---|---|
 | `lastverteiler` | Anfragen, Antwortcodes und Antwortzeiten je Einstiegspunkt und Dienst; Zustand jeder Instanz der Schnittstelle aus der Zustandsprüfung (`traefik_service_server_up`) |
+| `schnittstelle` | beide Instanzen: Kennzahlen der Fachlogik ([Kennzahlen der Schnittstelle](#kennzahlen-der-schnittstelle)), Prozess und .NET-Laufzeit |
 | `alertmanager`, `prometheus` | Zustand der Überwachung selbst |
 
 Die Kennzahlen enthalten keine Personendaten: keine Pfade, keine IP-Adressen, keine Inhalte. Prometheus bewahrt sie 15 Tage auf (Volume `prometheus`). Einstellungen: [`deploy/prometheus/prometheus.yml`](../deploy/prometheus/prometheus.yml), [`deploy/alertmanager/alertmanager.yml`](../deploy/alertmanager/alertmanager.yml).
+
+### Kennzahlen der Schnittstelle
+
+Jede Instanz stellt ihre Kennzahlen unter `/metrics` bereit (`http://api-1:8080/metrics`, `http://api-2:8080/metrics`, nur im internen Netz). Der Lastverteiler leitet nur `/api` und `/health` an die Schnittstelle; `https://localhost/metrics` liefert die Oberfläche. Prometheus unterscheidet die Instanzen am Merkmal `instance`.
+
+| Kennzahl | Merkmale | Inhalt |
+|---|---|---|
+| `soforthilfe_anfragen_erfasst_total` | `weg`, `prioritaet` | gespeicherte Anfragen je Weg der Einordnung (`Kategorieauswahl`, `Regeln`, `MaschinellesLernen`, `Sprachmodell`, `Offen`) und Dringlichkeit |
+| `soforthilfe_einordnung_dauer_sekunden` | `weg` | Dauer der Einordnung beim Erfassen als Histogramm, von 1 Millisekunde bis 30 Sekunden |
+| `soforthilfe_notfall_stopps_total` | `quelle` | Notfall-Stopps mit Hinweis auf 144, beim Verständnis-Schritt (`verstehen`) oder beim Erfassen (`erfassen`) |
+| `soforthilfe_zusagen_total` | – | Zusagen von helfenden Personen |
+| `soforthilfe_eskalationen_total` | – | Anfragen, die ohne Zusage an die Koordination gingen |
+
+Abfragen in Prometheus (Graph), zum Beispiel:
+
+```
+sum by (weg) (increase(soforthilfe_anfragen_erfasst_total[1h]))
+histogram_quantile(0.95, sum by (le, weg) (rate(soforthilfe_einordnung_dauer_sekunden_bucket[1h])))
+sum(increase(soforthilfe_notfall_stopps_total[1d]))
+```
+
+Die Merkmale haben nur feste Werte; Freitext, E-Mail-Adressen, Orte und Kennungen einzelner Anfragen erscheinen nie. Die Dauer jeder einzelnen Einordnung steht zusätzlich an der Anfrage (`EinordnungDauerMs`) und im Protokoll (`Anfrage.Eingeordnet`, zum Beispiel `Regeln · Sicherheit 0.80 · 12 ms`, [verstaendniskette.md](verstaendniskette.md)). Die Zähler beginnen bei jedem Start einer Instanz bei 0; `increase` und `rate` berücksichtigen das.
 
 ### Alarmregeln
 
@@ -102,7 +125,7 @@ Die Kennzahlen enthalten keine Personendaten: keine Pfade, keine IP-Adressen, ke
 | `SchnittstelleNichtErreichbar` | keine Instanz der Schnittstelle bereit, länger als 30 Sekunden | kritisch | Datenbank und Instanzen prüfen ([Ausfall einer Instanz](#ausfall-einer-instanz)) |
 | `InstanzAusgefallen` | eine Instanz besteht die Zustandsprüfung seit 1 Minute nicht | warnung | Instanz wieder in Betrieb nehmen ([Ausfall einer Instanz](#ausfall-einer-instanz)) |
 | `HoheFehlerrate` | mehr als 5 Prozent der Antworten der Schnittstelle sind Serverfehler (5xx), über 5 Minuten | warnung | Protokolle der Instanzen ansehen |
-| `UeberwachungsZielNichtErreichbar` | Prometheus erreicht ein Ziel seit 2 Minuten nicht | warnung | Zustand des Dienstes prüfen (`docker compose ps`) |
+| `UeberwachungsZielNichtErreichbar` | Prometheus erreicht ein Ziel seit 2 Minuten nicht; ausgefallene Instanzen der Schnittstelle meldet bereits `InstanzAusgefallen` | warnung | Zustand des Dienstes prüfen (`docker compose ps`) |
 
 Die Regeln stehen in [`deploy/prometheus/regeln.yml`](../deploy/prometheus/regeln.yml). Meldet `SchnittstelleNichtErreichbar`, unterdrückt der Alertmanager die Alarme `InstanzAusgefallen`, damit derselbe Ausfall nicht mehrfach gemeldet wird. Gleiche Alarme fasst er zusammen und meldet einen offenen Alarm höchstens alle 4 Stunden erneut.
 

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
+using Soforthilfe.Dienste.Betrieb;
 using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Protokoll;
 
@@ -95,6 +96,7 @@ public sealed class EskalationsPruefung(
         var datenbank = bereich.ServiceProvider.GetRequiredService<SoforthilfeDbContext>();
         var protokoll = bereich.ServiceProvider.GetRequiredService<IProtokollDienst>();
         var hinweise = bereich.ServiceProvider.GetRequiredService<IHinweisDienst>();
+        var kennzahlen = bereich.ServiceProvider.GetRequiredService<IKennzahlen>();
 
         // Nur solange niemand zugesagt hat und die Stufe noch nicht gesetzt ist.
         var offen = datenbank.Anfragen.Where(a => a.Id == faellig.AnfrageId
@@ -110,6 +112,7 @@ public sealed class EskalationsPruefung(
             {
                 await protokoll.SchreibenAsync(ProtokollAktionen.AnfrageAnKoordination, ProtokollAktionen.ObjektAnfrage,
                     faellig.AnfrageId.ToString(), "Doppelte Antwortfrist ohne Zusage abgelaufen", abbruch);
+                kennzahlen.AnKoordinationGegeben();
                 var hinweis = new Hinweis(Hinweisarten.AnKoordination, faellig.AnfrageId);
                 await hinweise.AnKontenAsync([await KontoIdAsync(datenbank, faellig.AnfrageId, abbruch)], hinweis, abbruch);
                 var region = await datenbank.Regionen

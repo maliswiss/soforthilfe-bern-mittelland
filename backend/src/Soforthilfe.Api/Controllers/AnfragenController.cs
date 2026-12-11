@@ -66,6 +66,10 @@ public sealed class AnfragenController(
 
         var ortschaften = await orte.NachPlzAsync(plz, abbruch);
         var ort = string.IsNullOrWhiteSpace(eingabe.Ort) ? ortschaften.FirstOrDefault()?.Ort : eingabe.Ort.Trim();
+        if (ort is not null && ortschaften.Count > 0 && !Ortsname.PasstZu(ortschaften, ort))
+        {
+            return Ungueltig("Ort passt nicht zur Postleitzahl", "Der Ort passt nicht zur Postleitzahl. Bitte den Ort zur Postleitzahl wählen.", "ort");
+        }
         var angemeldet = User.Identity?.IsAuthenticated == true;
 
         string? regionFuerSuche = null;
@@ -131,6 +135,8 @@ public sealed class AnfragenController(
             AnfrageFehler.Notfall => NotfallStopp(ergebnis.NotfallGrund),
             AnfrageFehler.PostleitzahlUnbekannt => Ungueltig("Postleitzahl unbekannt",
                 "Diese Postleitzahl steht nicht im amtlichen Ortschaftenverzeichnis.", "plz"),
+            AnfrageFehler.OrtPasstNicht => Ungueltig("Ort passt nicht zur Postleitzahl",
+                "Der Ort passt nicht zur Postleitzahl. Bitte den Ort zur Postleitzahl wählen.", "ort"),
             AnfrageFehler.PostleitzahlAusserhalbRegion => Ungueltig("Postleitzahl ausserhalb der Region",
                 "Diese Postleitzahl liegt ausserhalb der Region Ihres Kontos.", "plz"),
             _ => Ungueltig("Kategorie unbekannt", "Unbekannte Kategorie.", "kategorieId"),

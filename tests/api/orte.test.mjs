@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aufruf, neuesKonto, testkonto, BERN, BIEL, OHNE_TESTPASSWORT } from './hilfen.mjs';
+import { aufruf, neuesKonto, testkonto, BERN, BIEL, HELFENDE, OHNE_TESTPASSWORT } from './hilfen.mjs';
 
 const orte = (plz) => aufruf('GET', `/api/orte?plz=${encodeURIComponent(plz)}`);
 
@@ -80,6 +80,38 @@ test('Eine Anfrage braucht eine bekannte Postleitzahl in der Region des Kontos',
   // Grenzfall: eine Postleitzahl, die auch eine Gemeinde der Region berührt, ist erlaubt.
   assert.equal((await anfrage('3053', 'Münchenbuchsee')).status, 201);
   assert.equal((await anfrage('3174', 'Thörishaus')).status, 201);
+});
+
+test('Der Ort muss zur Postleitzahl passen: beim Erfassen, in der Vorschau und im Helferprofil', async () => {
+  const { token } = await neuesKonto(BERN);
+  const anfrage = (plz, ort) => aufruf('POST', '/api/anfragen', { token, daten: { freitext: 'Hilfe beim Tragen von Einkäufen', plz, ort } });
+
+  const falsch = await anfrage('3013', 'Zürich');
+  assert.equal(falsch.status, 400);
+  assert.equal(falsch.inhalt.feld, 'ort');
+  assert.equal(falsch.inhalt.code, 'ort-passt-nicht-zur-postleitzahl');
+  assert.match(falsch.inhalt.fehler, /passt nicht zur Postleitzahl/);
+
+  // Schreibweise, Umlaute und die Gemeinde der Ortschaft passen.
+  assert.equal((await anfrage('3013', 'bern')).status, 201);
+  assert.equal((await anfrage('3098', 'Koeniz')).status, 201);
+  assert.equal((await anfrage('3084', 'Köniz')).status, 201, 'Wabern gehört zur Gemeinde Köniz');
+
+  // Vorschau ohne Anmeldung
+  const kategorieId = (await aufruf('GET', '/api/kategorien')).inhalt.find((k) => k.code === 'begleitung').id;
+  const vorschau = await aufruf('POST', '/api/anfragen/vorschau', { daten: { kategorieId, plz: '3013', ort: 'Zürich' } });
+  assert.equal(vorschau.status, 400);
+  assert.equal(vorschau.inhalt.code, 'ort-passt-nicht-zur-postleitzahl');
+  assert.equal((await aufruf('POST', '/api/anfragen/vorschau', { daten: { kategorieId, plz: '3013', ort: 'Bern' } })).status, 200);
+
+  // Helferprofil
+  const helfer = await neuesKonto(BERN, HELFENDE);
+  const skillIds = [(await aufruf('GET', '/api/skills')).inhalt.find((s) => s.code === 'begleitung').id];
+  const profil = await aufruf('PUT', '/api/helferprofil', {
+    token: helfer.token, daten: { typ: 0, plz: '3013', ort: 'Thun', radiusKm: 5, skillIds },
+  });
+  assert.equal(profil.status, 400);
+  assert.equal(profil.inhalt.code, 'ort-passt-nicht-zur-postleitzahl');
 });
 
 const umgebung = (daten) => aufruf('POST', '/api/orte/umgebung', { daten });

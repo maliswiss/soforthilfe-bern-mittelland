@@ -106,6 +106,14 @@ public static class Schluesselwortregeln
         ],
     };
 
+    // Begriffe, die bei mehreren möglichen Kategorien doppelt zählen: Ein Rohrbruch braucht zuerst Sanitär, auch wenn
+    // schon alles unter Wasser steht; wer ausdrücklich putzen oder reinigen lassen will, meint die Reinigung, auch nach
+    // einem Rohrbruch.
+    private static readonly IReadOnlySet<string> StarkeBegriffe = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "rohrbruch", "reinigung", "putzen", "geputzt", "gereinigt", "nettoyage", "nettoyer", "pulizia", "cleaning",
+    };
+
     public static Regelergebnis? Anwenden(string? freitext)
     {
         if (string.IsNullOrWhiteSpace(freitext))
@@ -119,7 +127,8 @@ public static class Schluesselwortregeln
         var treffer = Begriffe
             .Select(k => (Kennung: k.Key, Begriffe: k.Value.Where(b => Textnormalisierung.Enthaelt(text, woerter, b)).ToList()))
             .Where(t => t.Begriffe.Count > 0)
-            .OrderByDescending(t => t.Begriffe.Count)
+            .Select(t => (t.Kennung, t.Begriffe, Gewicht: t.Begriffe.Sum(b => StarkeBegriffe.Contains(b) ? 2 : 1)))
+            .OrderByDescending(t => t.Gewicht)
             .ToList();
 
         // Ohne genauen Treffer: Tippfehler in längeren Wörtern zulassen, zum Beispiel «heitzung» für «heizung».
@@ -128,8 +137,8 @@ public static class Schluesselwortregeln
             return Aehnlich(woerter);
         }
 
-        // Eindeutig nur, wenn eine Kategorie mehr Treffer hat als jede andere.
-        if (treffer.Count > 1 && treffer[0].Begriffe.Count == treffer[1].Begriffe.Count)
+        // Eindeutig nur, wenn eine Kategorie mehr Gewicht hat als jede andere.
+        if (treffer.Count > 1 && treffer[0].Gewicht == treffer[1].Gewicht)
         {
             return null;
         }

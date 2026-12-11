@@ -45,6 +45,15 @@ public sealed class SchluesselwortregelnTests
         Assert.Equal(0.8, ergebnis?.Konfidenz);
     }
 
+    [Fact]
+    public void Ein_Rohrbruch_braucht_zuerst_Sanitaer_auch_wenn_alles_unter_Wasser_steht() =>
+        Assert.Equal("sanitaer-elektro", Schluesselwortregeln.Anwenden("Rohrbruch im Keller, alles steht unter Wasser!")?.Kennung);
+
+    [Fact]
+    public void Wer_nach_einem_Rohrbruch_putzen_lassen_will_entscheidet_nicht_ueber_die_Regeln() =>
+        // Rohrbruch und «geputzt» zählen gleich viel; das maschinelle Lernen entscheidet.
+        Assert.Null(Schluesselwortregeln.Anwenden("Die Wohnung muss nach einem Rohrbruch geputzt werden"));
+
     [Theory]
     [InlineData("Die Heizung ist ausgefallen.", 0.8)]
     [InlineData("Wasserhahn tropft und der Abfluss ist verstopft", 0.95)]

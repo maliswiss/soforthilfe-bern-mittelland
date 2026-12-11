@@ -52,10 +52,10 @@ Nicht gespeichert werden Konto, Name, E-Mail-Adresse, Telefonnummer, IP-Adresse,
 | Bewusstsein | bewusstlos, ohnmächtig, nicht ansprechbar, kollabiert, zusammengebrochen, inconscient, évanoui, unconscious, passed out |
 | Atmung | Atemnot, atmet nicht, bekommt keine Luft, erstickt, ne respire plus, not breathing, cannot breathe, non respira |
 | Blutung und Verletzung | starke Blutung, blutet stark, schwer verletzt, schwere Verbrennung, Sturz aus Höhe, hémorragie |
-| Vergiftung und Allergie | Vergiftung, Überdosis, allergischer Schock, intoxication, choc anaphylactique |
+| Vergiftung und Allergie | Vergiftung, Überdosis, etwas Giftiges geschluckt, Putzmittel getrunken, zu viele Tabletten, öppis Giftigs, allergischer Schock, intoxication, avalé du poison, swallowed poison, avvelenamento, choc anaphylactique |
 | Weitere | Krampfanfall, Wehen, Notarzt, Ambulanz, Rettungsdienst, Reanimation, Lebensgefahr, danger de mort |
 
-Die vollständige Liste mit 107 Begriffen steht im Code; ein Test stellt sicher, dass jeder Begriff normalisiert und nur einmal vorhanden ist.
+Die vollständige Liste mit 131 Begriffen steht im Code; ein Test stellt sicher, dass jeder Begriff normalisiert und nur einmal vorhanden ist.
 
 ## Testfälle
 

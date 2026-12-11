@@ -98,6 +98,7 @@ erDiagram
     text Status
     text Erfassungsweg
     float EinordnungKonfidenz
+    int EinordnungDauerMs
     int SuchradiusKm
     timestamptz AngenommenAm
     uuid AngenommenVonHelferprofilId FK
@@ -257,7 +258,7 @@ Weitere Regionen entstehen im laufenden Betrieb als Daten (`POST /api/mandanten`
 | 12 | `Helferprofile.Standort` ist der Punkt der Postleitzahl, nie ein genauer Standort | Entfernungen ohne Ortung der Person; ändert sich der Ort, wird der Punkt neu bestimmt |
 | 13 | Preise als `numeric(8,2)` ohne MWST, Zuschläge als ganze Prozent | genaue Beträge ohne Rundungsfehler; der Richtpreis wird berechnet und nicht gespeichert ([preise.md](preise.md)) |
 | 14 | `Verifizierungen` speichern nur überprüfbare Angaben, keine Dateien | Datenschutz: keine Ausweisdokumente; die Koordination prüft die Angaben in öffentlichen Registern |
-| 15 | `Anfragen.Erfassungsweg` als Text, leer ohne Kategorie; `EinordnungKonfidenz` nur bei Regeln, maschinellem Lernen und Kategorieauswahl | Nachvollziehbarkeit der Verständniskette und Auswertung je Weg ([verstaendniskette.md](verstaendniskette.md)) |
+| 15 | `Anfragen.Erfassungsweg` als Text, leer ohne Kategorie; `EinordnungKonfidenz` nur bei Regeln, maschinellem Lernen und Kategorieauswahl; `EinordnungDauerMs` hält die Dauer der Einordnung beim Erfassen fest, leer bei älteren Anfragen | Nachvollziehbarkeit der Verständniskette und Auswertung je Weg ([verstaendniskette.md](verstaendniskette.md)) |
 | 16 | `Sprachen.Texte` als `jsonb` mit dem Sprachcode als Schlüssel; Deutsch und Französisch bleiben in der Oberfläche mitgeliefert | neue Sprachen und Korrekturen gelten ohne Deployment; ohne Datenbankeintrag bleibt die Oberfläche vollständig |
 | 17 | `Vorschlaege` speichern Teilpunkte, Gewichte und Begründung je Vorschlag; eine helfende Person höchstens einmal je Anfrage | jeder Vorschlag bleibt nachvollziehbar, auch wenn sich Gewichte oder Profil später ändern ([matching.md](matching.md)) |
 | 18 | Der Stand der Vermittlung liegt am Vorschlag; die Anfrage hält die erste Zusage in `AngenommenAm` und `AngenommenVonHelferprofilId` | Anfrage, Zusage und Absage je Person bleiben nachvollziehbar; die Zusage wird in einem einzigen bedingten Schritt gesetzt, darum gilt genau eine ([vermittlung.md](vermittlung.md)) |

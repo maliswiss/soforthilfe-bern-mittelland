@@ -94,6 +94,7 @@ public sealed class SprachmodellTests
     [Theory]
     [InlineData("""{"kategorie":"schluesseldienst"}""")]
     [InlineData("""{"kategorie":null}""")]
+    [InlineData("""{"kategorie":"offen"}""")]
     [InlineData("""{"andere":"transporthilfe"}""")]
     [InlineData("kein JSON")]
     public async Task Unbekannte_fehlende_oder_unlesbare_Kennungen_ergeben_keine_Kategorie(string inhalt)
@@ -156,7 +157,8 @@ public sealed class SprachmodellTests
         Assert.Contains("- transporthilfe: Transport- und Umzugshilfe", anweisung);
         Assert.Contains("- begleitung: Begleitung und Orientierung", anweisung);
         Assert.Contains("- lieferdienst: Lieferung Apotheke und Einkauf", anweisung);
-        Assert.Contains("{\"kategorie\":null}", anweisung);
+        Assert.Contains("- offen: keine Kategorie passt eindeutig", anweisung);
+        Assert.Contains("{\"kategorie\":\"offen\"}", anweisung);
         Assert.EndsWith($"Anfrage: {Freitext}", anweisung);
     }
 

@@ -31,6 +31,15 @@ async function kategorien() {
   return Object.fromEntries(inhalt.map((k) => [k.code, k]));
 }
 
+test('Ein zu langer Freitext wird auf Deutsch mit eigener Kennung abgewiesen', async () => {
+  const antwort = await aufruf('POST', '/api/anfragen/verstehen', { daten: { freitext: 'Bitte helfen '.repeat(200) } });
+  assert.equal(antwort.status, 400);
+  assert.equal(antwort.inhalt.code, 'freitext-zu-lang');
+  assert.equal(antwort.inhalt.feld, 'freitext');
+  assert.equal(antwort.inhalt.fehler, 'Die Beschreibung ist zu lang: höchstens 2000 Zeichen.');
+  assert.equal(antwort.inhalt.title, 'Bitte prüfen Sie die Eingaben.');
+});
+
 test('Die gewählte Kategorie gilt, auch wenn der Freitext etwas anderes nahelegt', async () => {
   const { begleitung } = await kategorien();
   const { status, inhalt } = await verstehen({ kategorieId: begleitung.id, freitext: 'Die Heizung ist ausgefallen.' });

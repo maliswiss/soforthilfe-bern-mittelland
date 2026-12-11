@@ -48,6 +48,8 @@ public sealed class HelferprofilController(IHelferprofilDienst profile) : Contro
             HelferprofilFehler.PreiseFehlen => Ungueltig("Preisangaben fehlen",
                 "Für bezahlpflichtige Leistungen sind Anfahrt und Stundenansatz anzugeben, damit Anfragende den Preis vor der Zusage kennen.",
                 "preise"),
+            HelferprofilFehler.OrtPasstNicht => Ungueltig("Ort passt nicht zur Postleitzahl",
+                "Der Ort passt nicht zur Postleitzahl. Bitte den Ort zur Postleitzahl wählen.", "ort"),
             HelferprofilFehler.PostleitzahlUnbekannt => Ungueltig("Postleitzahl unbekannt",
                 "Diese Postleitzahl steht nicht im amtlichen Ortschaftenverzeichnis.", "plz"),
             _ => Ungueltig("Postleitzahl ausserhalb der Region",

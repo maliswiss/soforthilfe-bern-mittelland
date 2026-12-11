@@ -112,6 +112,7 @@ Ungültige Werte verhindern den Start der Schnittstelle. Die Texte der Oberfläc
 | Sitzung | JWT 60 Minuten gültig; ein gelöschtes Konto wird bei jeder Anfrage abgewiesen; für die Echtzeit ein Cookie mit `HttpOnly`, `Secure`, `SameSite=Strict`, 1 Minute gültig |
 | Trennung der Regionen | globale Abfragefilter in der Datenbank; eine fremde Anfrage gilt als nicht vorhanden ([mandanten.md](mandanten.md)) |
 | Protokoll ohne Personendaten | nur Vorgang, Kennung und feste Texte oder Anzahlen, nie Eingaben wie Text, Grund oder Bewertung |
+| Kennzahlen ohne Personendaten | Prometheus zählt nur Vorgänge mit festen Merkmalen (Weg, Dringlichkeit, Quelle); `/metrics` nur im internen Netz ([betrieb.md](betrieb.md#kennzahlen-der-schnittstelle)) |
 | Befristung | automatische Bereinigung jede Stunde ([Bereinigung](#bereinigung)) |
 | Geheimnisse | Gitleaks in der CI und vor jedem Commit, Push-Schutz von GitHub; Zugangsdaten nur in der `.env`, nie im Repository |
 | Testdaten | nur erfundene Personen mit Adressen auf `beispiel.invalid`, von der CI geprüft ([testdaten.md](testdaten.md)) |
@@ -137,6 +138,7 @@ Jeder Kontrollpunkt des Konzepts ist mit automatischen Tests belegt, die bei jed
 | Fristen und Bereinigung | [`AufbewahrungsregelnTests.cs`](../backend/tests/Soforthilfe.Tests/AufbewahrungsregelnTests.cs), [`aufbewahrung.test.mjs`](../tests/api/aufbewahrung.test.mjs), [`standortschutz.test.mjs`](../tests/api/standortschutz.test.mjs) |
 | Protokoll ohne Personendaten über einen ganzen Ablauf, vom Erfassen bis zur Löschung | [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs), [`protokoll.test.mjs`](../tests/api/protokoll.test.mjs) |
 | Zwischen den Instanzen der Schnittstelle nur Kennungen, keine Namen und keine Texte; fremde Inhalte verworfen | [`EchtzeitkanalTests.cs`](../backend/tests/Soforthilfe.Tests/EchtzeitkanalTests.cs), [`instanzen.test.mjs`](../tests/api/instanzen.test.mjs) |
+| Kennzahlen ohne E-Mail-Adressen, Freitext, Orte und Kennungen, nur Merkmale mit festen Werten | [`kennzahlen.test.mjs`](../tests/api/kennzahlen.test.mjs) |
 | Datenschutzerklärung auf Deutsch und Französisch mit Fristen aus der Schnittstelle | [`datenschutz.spec.mjs`](../tests/oberflaeche/datenschutz.spec.mjs), [`standortschutz.spec.mjs`](../tests/oberflaeche/standortschutz.spec.mjs) |
 
 | Test | Prüft |

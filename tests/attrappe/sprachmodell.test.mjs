@@ -9,8 +9,9 @@ import { attrappe, anfrageText, antwortFuer, MERKWOERTER, OHNE_KATEGORIE } from 
 const anweisung = (text) => `Du ordnest Hilfeanfragen aus dem Alltag einer Kategorie zu.
 Erlaubte Kategorien:
 - nachbarschaftshilfe: Nachbarschaftshilfe
+- offen: keine Kategorie passt eindeutig
 Antworte nur mit JSON in der Form {"kategorie":"<kennung>"}.
-Passt keine Kategorie, antworte {"kategorie":null}.
+Wähle eine Kategorie nur, wenn die Anfrage eindeutig zu ihr passt; sonst antworte {"kategorie":"offen"}.
 
 Anfrage: ${text}`;
 

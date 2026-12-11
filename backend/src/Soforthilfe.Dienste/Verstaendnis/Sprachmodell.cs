@@ -125,16 +125,22 @@ public sealed class OllamaSprachmodell(
             .Select(k => (k.Kennung, k.Bezeichnung))
             .ToList();
 
+    /// <summary>Antwort des Modells, wenn keine Kategorie eindeutig passt.</summary>
+    public const string Offen = "offen";
+
     /// <summary>Anweisung an das Modell; die Antwort ist nur ein kleines JSON-Objekt mit einer erlaubten Kennung.</summary>
     public static string Anweisung(string freitext, IReadOnlyList<(string Kennung, string Bezeichnung)> kategorien)
     {
+        // «offen» steht als eigene Wahl in der Liste: Ein kleines Modell wählt sonst lieber irgendeine Kategorie als
+        // gar keine. Die Antwort «offen» ergibt keine Kategorie; die anfragende Person wählt dann selbst.
         var liste = string.Join("\n", kategorien.Select(k => $"- {k.Kennung}: {k.Bezeichnung}"));
         return $$"""
             Du ordnest Hilfeanfragen aus dem Alltag einer Kategorie zu. Die Anfrage kann in jeder Sprache sein.
             Erlaubte Kategorien:
             {{liste}}
+            - {{Offen}}: keine Kategorie passt eindeutig
             Antworte nur mit JSON in der Form {"kategorie":"<kennung>"}.
-            Passt keine Kategorie, antworte {"kategorie":null}.
+            Wähle eine Kategorie nur, wenn die Anfrage eindeutig zu ihr passt; sonst antworte {"kategorie":"{{Offen}}"}.
 
             Anfrage: {{freitext}}
             """;

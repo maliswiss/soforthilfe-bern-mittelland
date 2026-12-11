@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Soforthilfe.Api.Fehlerbehandlung;
 using Soforthilfe.Datenzugriff.Modell;
 using Soforthilfe.Dienste.Verstaendnis;
 
@@ -10,7 +11,7 @@ namespace Soforthilfe.Api.Modelle;
 /// </summary>
 public sealed record AnfrageErstellen(
     Guid? KategorieId,
-    [StringLength(2000)] string? Freitext,
+    [StringLength(2000, ErrorMessage = FehlerAntwort.FreitextZuLang)] string? Freitext,
     [Required, StringLength(10)] string Plz,
     [Required, StringLength(120)] string Ort,
     [StringLength(250)] string? Adresse = null,
@@ -20,7 +21,7 @@ public sealed record AnfrageErstellen(
 /// <summary>
 /// Eingabe für den Verständnis-Schritt vor dem Erfassen: Kategorie, Freitext oder beides.
 /// </summary>
-public sealed record VerstaendnisAnfrage(Guid? KategorieId, [StringLength(2000)] string? Freitext);
+public sealed record VerstaendnisAnfrage(Guid? KategorieId, [StringLength(2000, ErrorMessage = FehlerAntwort.FreitextZuLang)] string? Freitext);
 
 /// <summary>
 /// Antwort des Verständnis-Schritts. Bei «Notfall» ist die Vermittlung gestoppt und die Einordnung bleibt leer.

@@ -3,6 +3,7 @@ using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Modell;
 using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Aufbewahrung;
+using Soforthilfe.Dienste.Betrieb;
 using Soforthilfe.Dienste.Hinweise;
 using Soforthilfe.Dienste.Matching;
 using Soforthilfe.Dienste.Protokoll;
@@ -20,7 +21,8 @@ public sealed class VermittlungDienst(
     IProtokollDienst protokoll,
     IHinweisDienst hinweise,
     AbrechnungEinstellungen abrechnung,
-    AufbewahrungEinstellungen aufbewahrung) : IVermittlungDienst
+    AufbewahrungEinstellungen aufbewahrung,
+    IKennzahlen kennzahlen) : IVermittlungDienst
 {
     public async Task<VermittlungFehler?> AnfragenAsync(Guid anfrageId, Guid vorschlagId, Guid kontoId, CancellationToken abbruch)
     {
@@ -170,6 +172,7 @@ public sealed class VermittlungDienst(
 
         await protokoll.SchreibenAsync(ProtokollAktionen.VorschlagAngenommen, ProtokollAktionen.ObjektAnfrage,
             vorschlag.AnfrageId.ToString(), "Kontaktdaten beider Seiten freigegeben", abbruch);
+        kennzahlen.ZusageErhalten();
 
         var einsatz = await EinsaetzeAbfrage(profilId).FirstAsync(a => a.Id == vorschlag.AnfrageId, abbruch);
         await hinweise.AnKontenAsync([einsatz.KontoId], new Hinweis(Hinweisarten.Zugesagt, vorschlag.AnfrageId, vorschlag.Id), abbruch);

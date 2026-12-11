@@ -13,6 +13,7 @@ Verwendete oder geplante Fremdkomponenten mit Zweck, Lizenz und Quelle. Die gena
 | Npgsql und Npgsql EF Core Provider (inklusive NetTopologySuite-Erweiterung) | PostgreSQL-Treiber und PostGIS-Typen | PostgreSQL License | https://github.com/npgsql/efcore.pg |
 | NetTopologySuite | Geometrien für PostGIS | BSD-3-Clause | https://github.com/NetTopologySuite/NetTopologySuite |
 | Entity Framework Core Tools (dotnet-ef) | Migrationen erstellen und anwenden | MIT | https://github.com/dotnet/efcore |
+| prometheus-net (prometheus-net.AspNetCore) | Betriebskennzahlen unter `/metrics` für Prometheus | MIT | https://github.com/prometheus-net/prometheus-net |
 
 ## Frontend
 

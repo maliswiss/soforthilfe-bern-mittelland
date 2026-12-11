@@ -48,11 +48,12 @@ test('Der Weg steht im Protokoll der Region, ohne Freitext und ohne Personendate
 
   const eintrag = eintraege.find((e) => e.objektId === regeln.id);
   assert.ok(eintrag);
-  assert.equal(eintrag.detail, 'Regeln');
+  // Weg, Sicherheit und Dauer der Einordnung, zum Beispiel «Regeln · Sicherheit 0.80 · 12 ms».
+  assert.match(eintrag.detail, /^Regeln · Sicherheit \d\.\d{2} · \d+ ms$/);
   assert.equal(eintrag.objekt, 'Anfrage');
   assert.equal(eintrag.region, BERN);
   assert.ok(!JSON.stringify(eintrag).includes('Heizung'));
 
   const ohneKategorie = eintraege.find((e) => e.objektId === offen.id);
-  assert.ok(['Offen', 'Sprachmodell'].includes(ohneKategorie.detail));
+  assert.match(ohneKategorie.detail, /^(Offen|Sprachmodell)( · Sicherheit \d\.\d{2})? · \d+ ms$/);
 });

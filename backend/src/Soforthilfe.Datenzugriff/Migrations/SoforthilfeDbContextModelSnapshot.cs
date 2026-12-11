@@ -72,6 +72,9 @@ namespace Soforthilfe.Datenzugriff.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<int?>("EinordnungDauerMs")
+                        .HasColumnType("integer");
+
                     b.Property<double?>("EinordnungKonfidenz")
                         .HasColumnType("double precision");
 

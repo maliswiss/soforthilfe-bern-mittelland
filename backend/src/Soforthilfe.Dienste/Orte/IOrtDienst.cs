@@ -22,6 +22,13 @@ public interface IOrtDienst
     /// </summary>
     Task<Point?> PunktZuPlzAsync(string plz, string? ort, CancellationToken abbruch);
 
+    /// <summary>
+    /// Prüft, ob der Ort zur Postleitzahl passt: Name einer Ortschaft dieser Postleitzahl, ein Teil eines
+    /// zweisprachigen Namens («Biel» zu «Biel/Bienne») oder ihre Gemeinde. Ohne Eintrag im Verzeichnis wird nicht
+    /// geprüft.
+    /// </summary>
+    Task<bool> OrtPasstAsync(string plz, string ort, CancellationToken abbruch);
+
     /// <summary>Prüft, ob eine Postleitzahl zur angegebenen Region passt.</summary>
     Task<PlzPruefung> PruefeFuerRegionAsync(string plz, Guid regionId, CancellationToken abbruch);
 }

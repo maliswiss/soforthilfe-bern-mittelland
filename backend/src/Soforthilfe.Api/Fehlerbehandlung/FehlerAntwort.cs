@@ -13,6 +13,9 @@ public static partial class FehlerAntwort
 {
     public const string Pruefen = "Bitte prüfen Sie die Eingaben.";
 
+    /// <summary>Text der Längenprüfung des Freitexts; die Fehlerantwort nennt ihn mit eigener Kennung.</summary>
+    public const string FreitextZuLang = "Die Beschreibung ist zu lang: höchstens 2000 Zeichen.";
+
     public static ObjectResult Fehler(
         this ControllerBase controller, int status, string titel, string text, string? feld = null, object? werte = null)
     {
@@ -51,6 +54,16 @@ public static partial class FehlerAntwort
 
         if (problem is HttpValidationProblemDetails pruefung && pruefung.Errors.Count > 0)
         {
+            // Deutscher Titel statt «One or more validation errors occurred.»
+            problem.Title = Pruefen;
+            if (pruefung.Errors.FirstOrDefault(e => e.Value.Contains(FreitextZuLang)) is { Key: not null } zuLang)
+            {
+                problem.Extensions["feld"] = Feldname(zuLang.Key);
+                problem.Extensions["fehler"] = FreitextZuLang;
+                problem.Extensions["code"] = "freitext-zu-lang";
+                return;
+            }
+
             problem.Extensions["feld"] = Feldname(pruefung.Errors.Keys.First());
             problem.Extensions["fehler"] = Pruefen;
             problem.Extensions["code"] = "eingaben-pruefen";

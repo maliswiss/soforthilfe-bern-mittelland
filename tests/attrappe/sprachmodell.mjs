@@ -18,7 +18,8 @@ export const MERKWOERTER = [
   { wort: 'quarzel', antwort: '{"kategorie":"zauberei"}', bedeutung: 'unbekannte Kennung' },
   { wort: 'wumpel', antwort: 'Dazu kann ich nichts sagen.', bedeutung: 'kein JSON' },
 ];
-export const OHNE_KATEGORIE = '{"kategorie":null}';
+// Wie die Anweisung es verlangt: «offen», wenn keine Kategorie eindeutig passt
+export const OHNE_KATEGORIE = '{"kategorie":"offen"}';
 
 const MAX_RUMPF = 1_000_000;
 const MAX_TEXTE = 10_000;

@@ -36,6 +36,10 @@ public sealed class NotfallPruefung : INotfallPruefung
         "bewusstlos", "ohnmaechtig", "nicht ansprechbar", "reagiert nicht mehr", "kollabiert", "zusammengebrochen",
         "atemnot", "atmet nicht", "atmet kaum", "keine atmung", "bekommt keine luft", "kriegt keine luft", "erstickt",
         "starke blutung", "blutet stark", "verblutet", "vergiftung", "vergiftet", "ueberdosis",
+        // Vergiftung ohne das Wort selbst, zum Beispiel «etwas Giftiges geschluckt»
+        "etwas giftiges", "was giftiges", "giftiges geschluckt", "giftiges getrunken", "gift geschluckt", "gift getrunken", "gift gegessen", "putzmittel getrunken",
+        "putzmittel geschluckt", "reinigungsmittel getrunken", "reinigungsmittel geschluckt",
+        "zu viele tabletten", "zu viele medikamente",
         "krampfanfall", "epileptischer anfall", "brustschmerzen", "schmerzen in der brust",
         "notarzt", "ambulanz", "rettungsdienst", "reanimation", "wiederbelebung",
         "schwere verbrennung", "unfall mit verletzten", "schwer verletzt", "sturz aus hoehe",
@@ -46,22 +50,25 @@ public sealed class NotfallPruefung : INotfallPruefung
 
         // Mundart (Berndeutsch und weitere)
         "schnuufet nuemm", "schnuufet nuem", "schnuufet nid", "schnuufet chuum", "chunnt kei luft",
-        "bechunnt kei luft", "nuemm aasprechbar", "nuemm ansprechbar", "zaemebroche",
+        "bechunnt kei luft", "nuemm aasprechbar", "nuemm ansprechbar", "zaemebroche", "oeppis giftigs", "giftigs gschluckt", "gift gschluckt",
 
         // Französisch
         "urgence medicale", "crise cardiaque", "arret cardiaque", "infarctus", "inconscient", "inconsciente",
         "evanoui", "evanouie", "ne respire plus", "respire mal", "hemorragie", "saigne beaucoup", "avc",
-        "accident vasculaire", "overdose", "intoxication", "empoisonnement", "convulsion", "crise d epilepsie",
+        "accident vasculaire", "overdose", "intoxication", "empoisonnement", "empoisonne", "avale du poison",
+        "produit toxique", "convulsion", "crise d epilepsie",
         "douleur thoracique", "douleurs dans la poitrine", "ambulance", "brulure grave", "choc anaphylactique",
         "accouchement", "danger de mort", "ne peut plus bouger le bras",
 
         // Englisch
         "heart attack", "stroke", "unconscious", "not breathing", "severe bleeding", "chest pain", "cant breathe",
         "can t breathe", "cannot breathe", "difficulty breathing", "trouble breathing", "passed out", "seizure",
-        "heavy bleeding", "bleeding heavily", "slurred speech", "anaphylactic",
+        "heavy bleeding", "bleeding heavily", "slurred speech", "anaphylactic", "poisoning", "poisoned",
+        "swallowed poison",
 
         // Italienisch
         "infarto", "incosciente", "emorragia", "non respira", "dolore al petto", "non riesce a respirare",
+        "avvelenamento", "avvelenato",
     ];
 
     public Notfallergebnis Pruefen(string? freitext)

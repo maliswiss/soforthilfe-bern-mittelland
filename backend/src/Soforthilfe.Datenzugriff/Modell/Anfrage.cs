@@ -44,6 +44,9 @@ public sealed class Anfrage
     // Sicherheit der Einordnung (Regeln, maschinelles Lernen); bei Kategorieauswahl 1, beim Sprachmodell leer.
     public double? EinordnungKonfidenz { get; set; }
 
+    // Dauer der Einordnung beim Erfassen in Millisekunden, über alle Stufen der Kette; leer bei älteren Anfragen.
+    public int? EinordnungDauerMs { get; set; }
+
     public AnfrageStatus Status { get; set; } = AnfrageStatus.Offen;
 
     public DateTimeOffset ErstelltAm { get; set; }

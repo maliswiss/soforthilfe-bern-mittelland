@@ -48,6 +48,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Datenschutz: Datenschutzerklärung (de, fr), gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | umgesetzt ([Datenschutzkonzept](docs/datenschutz.md), [docs/anmeldung-und-rollen.md](docs/anmeldung-und-rollen.md#auskunft-und-löschung)) |
 | Redundanz mit zwei API-Instanzen und Zustandsprüfung, tägliche Sicherung mit Wiederherstellungsprobe, Überwachung mit Prometheus und Alertmanager | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md)) |
 | Alarmierung per Telegram an den Betrieb | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#alarmierung-per-telegram)) |
+| Betriebskennzahlen der Schnittstelle: Anfragen je Weg, Dauer der Einordnung, Notfall-Stopps, Zusagen, Eskalationen | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#kennzahlen-der-schnittstelle)) |
 | Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | geplant |
 
 Der Stand der einzelnen Aufgaben steht im [Kanban](https://github.com/users/maliswiss/projects/3).
@@ -181,7 +182,7 @@ Zusätzlich zu den 20 Fällen wurden 17 schwierige Texte gemessen: Mundart, Tipp
 
 - **Redundanz:** Traefik verteilt die Anfragen auf zwei Instanzen, prüft beide alle 5 Sekunden über `/health/ready` und schickt einer ausgefallenen Instanz keinen Verkehr; Echtzeit über PostgreSQL, Migration mit Datenbanksperre ([docs/containerplattform.md](docs/containerplattform.md)).
 - **Sicherung:** täglich um 02:30 mit Wiederherstellungsprobe in eine leere Datenbank, 7 Tage aufbewahrt.
-- **Überwachung und Alarmierung:** Prometheus mit vier Alarmregeln; der Alertmanager fasst die Alarme zusammen und schickt sie per Telegram an den Betrieb, wenn Token und Chat-ID in der `.env` stehen.
+- **Überwachung und Alarmierung:** Prometheus sammelt die Kennzahlen von Lastverteiler und beiden Instanzen der Schnittstelle und wertet vier Alarmregeln aus; der Alertmanager fasst die Alarme zusammen und schickt sie per Telegram an den Betrieb, wenn Token und Chat-ID in der `.env` stehen.
 
 Anleitung für Betrieb, Ausfall, Sicherung, Wiederherstellung und Alarme: [docs/betrieb.md](docs/betrieb.md).
 

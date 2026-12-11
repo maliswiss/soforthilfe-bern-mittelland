@@ -26,7 +26,7 @@ flowchart TD
 | 3 | `2` maschinelles Lernen | TF-IDF-Klassifikator mit Kosinusähnlichkeit, trainiert mit fiktiven Beispielen | Ähnlichkeit zur Kategorie |
 | 4 | `3` Sprachmodell | lokales Sprachmodell (Ollama), nur wenn die Stufen 1 bis 3 offen bleiben | keine (`null`) |
 
-Alle Wege laufen über dieselbe Kette, beim Verständnis-Schritt wie beim Erfassen. Eine neue Anfrage speichert den Weg (`Erfassungsweg`) und die Sicherheit (`EinordnungKonfidenz`); das Protokoll erhält den Eintrag `Anfrage.Eingeordnet` mit dem Weg als Detail (`Kategorieauswahl`, `Regeln`, `MaschinellesLernen`, `Sprachmodell` oder `Offen`), ohne Freitext und ohne Personendaten.
+Alle Wege laufen über dieselbe Kette, beim Verständnis-Schritt wie beim Erfassen. Eine neue Anfrage speichert den Weg (`Erfassungsweg`), die Sicherheit (`EinordnungKonfidenz`) und die Dauer der Einordnung in Millisekunden (`EinordnungDauerMs`); das Protokoll erhält den Eintrag `Anfrage.Eingeordnet` mit Weg, Sicherheit und Dauer als Detail, zum Beispiel `Regeln · Sicherheit 0.80 · 12 ms` (Weg `Kategorieauswahl`, `Regeln`, `MaschinellesLernen`, `Sprachmodell` oder `Offen`; ohne Sicherheit beim Sprachmodell), ohne Freitext und ohne Personendaten. Die Dauer erscheint zusätzlich als Kennzahl `soforthilfe_einordnung_dauer_sekunden` ([betrieb.md](betrieb.md#kennzahlen-der-schnittstelle)).
 
 Ohne sicheres Ergebnis bleibt die Kategorie leer, die Begründung bittet darum, eine Kategorie aus der Liste zu wählen, und `alternativen` nennt die bis zu drei ähnlichsten Kategorien.
 
@@ -54,6 +54,7 @@ Die Begriffe stehen je Kategorie in [`Schluesselwortregeln.cs`](../backend/src/S
 | Längere Begriffe auch im Wort | «schluessel» passt auf «Hausschlüssel» |
 | Begriffe mit Leerzeichen als Wortfolge | «locked out», «kein strom» |
 | Eine Kategorie hat mehr Treffer als jede andere | «Nachbar hat den Schlüssel im Schloss abgebrochen» ergibt Schlüsseldienst (2 zu 1) |
+| Starke Begriffe zählen doppelt: «Rohrbruch» sowie ausdrückliches Putzen oder Reinigen | «Rohrbruch im Keller, alles steht unter Wasser» ergibt Sanitär (2 zu 1); «nach einem Rohrbruch geputzt» entscheidet nicht (2 zu 2) |
 | Gleich viele Treffer in zwei Kategorien | «Katze im Auto» entscheidet nicht |
 | Ohne genauen Treffer: ein Buchstabe zu viel, zu wenig, anders oder vertauscht in einem Begriff ab 7 Zeichen | «heitzung» passt auf «heizung», «Comupter» auf «computer» |
 | Ähnliche Wörter in zwei Kategorien | «Heitzung kalt und Comupter kaputt» entscheidet nicht |
@@ -84,8 +85,8 @@ Die letzte Stufe fragt ein lokal betriebenes Sprachmodell ([`Sprachmodell.cs`](.
 | Anbindung | nur über die konfigurierte Adresse `OLLAMA_BASE_URL`; ohne Adresse ist die Stufe ausgeschaltet |
 | Datenschutz | der Freitext geht nur an den eigenen Ollama-Dienst, nie an Dritte, und wird dort nicht gespeichert |
 | Modell | `OLLAMA_MODELL`, Standard `llama3.2:3b` (klein und schnell auf einem Rechner ohne Grafikkarte) |
-| Anweisung | erlaubte Kennungen mit Bezeichnung; Antwort nur als JSON `{"kategorie":"<kennung>"}` oder `{"kategorie":null}`; Kategorien in der Reihenfolge der Startseite; Temperatur 0, höchstens 24 Token |
-| Prüfung der Antwort | nur erlaubte Kennungen zählen; unbekannte, fehlende oder unlesbare Antworten ergeben keine Kategorie |
+| Anweisung | erlaubte Kennungen mit Bezeichnung und zusätzlich `offen` («keine Kategorie passt eindeutig»); eine Kategorie nur, wenn die Anfrage eindeutig zu ihr passt, sonst `{"kategorie":"offen"}`; Antwort nur als JSON; Kategorien in der Reihenfolge der Startseite; Temperatur 0, höchstens 24 Token |
+| Prüfung der Antwort | nur erlaubte Kennungen zählen; `offen`, unbekannte, fehlende oder unlesbare Antworten ergeben keine Kategorie, die anfragende Person wählt dann selbst |
 | Geschwindigkeit | Zeitlimit `OLLAMA_ZEITLIMIT_SEKUNDEN` (Standard 7, wie der Zielbereich der [Messung](messung-matching.md)), gleiche Texte aus dem Zwischenspeicher, nach einem Fehler eine Minute ohne Anfrage an das Modell; nach dem Start lädt die Schnittstelle das Modell und lässt es den gleichbleibenden Anfang der Anweisung einmal verarbeiten, danach verarbeitet es bei jeder Anfrage nur noch deren Text |
 | Ohne Antwort | die Kette bietet die drei ähnlichsten Kategorien zur Auswahl an, wie ohne Sprachmodell |
 
@@ -107,7 +108,7 @@ Die CI startet statt des echten Modells eine Attrappe ([`tests/attrappe/sprachmo
 | «Plimbo» | `{"kategorie":"nachbarschaftshilfe"}` | Nachbarschaftshilfe über das Sprachmodell |
 | «Quarzel» | `{"kategorie":"zauberei"}` | unbekannte Kennung, keine Kategorie |
 | «Wumpel» | Text statt JSON | unlesbar, keine Kategorie |
-| sonst | `{"kategorie":null}` | keine Kategorie, wie ein unsicheres Modell |
+| sonst | `{"kategorie":"offen"}` | keine Kategorie, wie ein unsicheres Modell |
 
 Die Merkwörter kommen in keiner Sprache vor, darum lassen Regeln und maschinelles Lernen solche Texte offen. Für Tests zählt `GET /attrappe/aufrufe?enthaelt=<text>`, wie oft ein Text beim Modell ankam. Lokal: `node tests/attrappe/sprachmodell.mjs` starten (Port `ATTRAPPE_PORT`, Standard 11434), die Schnittstelle mit `OLLAMA_BASE_URL=http://localhost:11434` und die Schnittstellentests mit `SPRACHMODELL_ATTRAPPE=http://localhost:11434`. Ohne diesen Wert überspringen die Tests der Attrappe sich selbst; die übrigen Schnittstellentests lassen mit und ohne Sprachmodell beide Fälle zu.
 

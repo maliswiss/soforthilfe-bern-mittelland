@@ -82,6 +82,12 @@ public sealed class OrtDienst(SoforthilfeDbContext datenbank) : IOrtDienst
             .FirstOrDefault();
     }
 
+    public async Task<bool> OrtPasstAsync(string plz, string ort, CancellationToken abbruch)
+    {
+        var zeilen = await ZeilenAsync(plz, abbruch);
+        return zeilen.Count == 0 || zeilen.Any(z => Ortsname.Passt(ort, z.Name, z.Gemeinde));
+    }
+
     public async Task<PlzPruefung> PruefeFuerRegionAsync(string plz, Guid regionId, CancellationToken abbruch)
     {
         if (!await datenbank.Ortschaften.AnyAsync(abbruch))

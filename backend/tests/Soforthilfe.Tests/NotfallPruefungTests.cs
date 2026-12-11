@@ -42,6 +42,12 @@ public sealed class NotfallPruefungTests
     [InlineData("Meine Frau spricht undeutlich und wirkt verwirrt.", "spricht undeutlich")]
     [InlineData("Er kann den rechten Arm nicht mehr bewegen.", "Arm nicht mehr bewegen")]
     [InlineData("Il ne peut plus bouger le bras gauche.", "ne peut plus bouger le bras")]
+    // Vergiftung ohne das Wort «Vergiftung»
+    [InlineData("Mein Kind hat etwas Giftiges geschluckt.", "etwas Giftiges")]
+    [InlineData("Meine Mutter hat zu viele Tabletten genommen.", "zu viele Tabletten")]
+    [InlineData("Mis Chind het öppis Giftigs gschluckt.", "öppis Giftigs")]
+    [InlineData("Mon fils a avalé du poison.", "avalé du poison")]
+    [InlineData("My son swallowed poison.", "swallowed poison")]
     public void Erkennt_akute_gesundheitliche_Hinweise(string freitext, string erwartetesWort)
     {
         var ergebnis = _pruefung.Pruefen(freitext);
@@ -64,6 +70,8 @@ public sealed class NotfallPruefungTests
     [InlineData("The shelf collapsed in the living room.")]
     [InlineData("Der Schwenkarm der Lampe lässt sich nicht mehr bewegen.")]
     [InlineData("Der Verkehr ist gelähmt, ich komme zu spät zum Umzug.")]
+    [InlineData("Bitte die Küche mit ungiftigem Putzmittel reinigen.")]
+    [InlineData("Die Pflanzen im Garten sind giftig für Katzen, bitte entfernen.")]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]

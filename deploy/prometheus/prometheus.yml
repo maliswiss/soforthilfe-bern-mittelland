@@ -21,6 +21,13 @@ scrape_configs:
     static_configs:
       - targets: ["lastverteiler:8080"]
 
+  # Schnittstelle, beide Instanzen im internen Netz: erfasste Anfragen je Weg und Dringlichkeit, Dauer der
+  # Einordnung, Notfall-Stopps, Zusagen und Eskalationen sowie Prozess und .NET-Laufzeit. Ohne Personendaten.
+  # Der Lastverteiler leitet /metrics nicht weiter; von aussen ist der Pfad nicht erreichbar.
+  - job_name: schnittstelle
+    static_configs:
+      - targets: ["api-1:8080", "api-2:8080"]
+
   - job_name: alertmanager
     static_configs:
       - targets: ["alertmanager:9093"]

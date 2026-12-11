@@ -83,6 +83,12 @@ public sealed partial class HelferprofilDienst(
                 return Fehler(HelferprofilFehler.PostleitzahlAusserhalbRegion);
         }
 
+        // Der Ort muss zur Postleitzahl passen; der Standort des Profils folgt aus beiden.
+        if (!await orte.OrtPasstAsync(plz, ort, abbruch))
+        {
+            return Fehler(HelferprofilFehler.OrtPasstNicht);
+        }
+
         var profil = await datenbank.Helferprofile
             .Include(p => p.Skills)
             .Include(p => p.Verifizierungen)
