@@ -160,3 +160,14 @@ Probealarm, ohne die Plattform zu stören (nach etwa 30 Sekunden kommt die Meldu
 $alarm = '[{"labels":{"alertname":"Probealarm","schwere":"warnung"},"annotations":{"zusammenfassung":"Probealarm aus dem Betrieb.","beschreibung":"Nur eine Prüfung der Alarmierung per Telegram."}}]'
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9093/api/v2/alerts -ContentType "application/json" -Body $alarm
 ```
+
+## Tests des Betriebs
+
+Die CI prüft Sicherung und Alarmregeln bei jedem Push im Job «Containerplattform starten», mit den Images der Plattform. Beide Tests lassen sich lokal gleich ausführen.
+
+| Test | Prüft | Befehl |
+|---|---|---|
+| [`tests/sicherung/sicherung.test.sh`](../tests/sicherung/sicherung.test.sh) | auf einer eigenen Datenbank `sicherungstest`: Sicherung mit bestandener Probe, Rechte `600`, keine halbfertige Datei, Aufbewahrung (8 Tage alt gelöscht, 6 Tage alt bleibt), Wiederherstellung des gesicherten Werts, beschädigte und unbekannte Sicherung abgewiesen ohne Änderung der Datenbank, Exit-Code und Protokoll bei einem Fehler | `docker compose --profile plattform run --rm --no-deps -v "$PWD/tests/sicherung:/tests:ro" --entrypoint bash sicherung /tests/sicherung.test.sh` |
+| [`deploy/prometheus/regeln.test.yml`](../deploy/prometheus/regeln.test.yml) | jede Alarmregel mit erfundenen Messreihen: Bedingung, Wartezeit, Merkmale und Texte; kein Alarm unter der Schwelle (2 Prozent Serverfehler) und keiner für das Ziel `schnittstelle` | `docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/regeln.test.yml` |
+
+Die Datenbank der Plattform bleibt bei beiden Tests unberührt.

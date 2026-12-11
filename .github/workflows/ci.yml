@@ -185,6 +185,8 @@ jobs:
         run: |
           # Einstellungen und Alarmregeln mit den Werkzeugen aus den Images prüfen.
           docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+          # Alarmregeln mit erfundenen Messreihen: Bedingung, Wartezeit, Merkmale und Texte jedes Alarms.
+          docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/regeln.test.yml
           # Alertmanager ohne Telegram (wie hier in der CI) und mit Telegram (Platzhalter, es wird nichts gesendet).
           docker compose --profile ueberwachung run --rm --no-deps alertmanager pruefen
           docker compose --profile ueberwachung run --rm --no-deps -e TELEGRAM_BOT_TOKEN=__platzhalter__ -e TELEGRAM_CHAT_ID=1 alertmanager pruefen
@@ -267,6 +269,20 @@ jobs:
           # Die Sicherung liegt im Volume und ist nur für den Eigentümer lesbar.
           docker compose --profile plattform run --rm --entrypoint sh sicherung -c 'ls -l /sicherungen' | tee sicherungen.txt
           grep -Eq '^-rw------- .* soforthilfe-[0-9-]+\.dump$' sicherungen.txt
+
+      - name: Tests der Sicherung
+        run: |
+          # Eigene Datenbank «sicherungstest» im Image des Dienstes: Probe, Rechte, Aufbewahrung, Wiederherstellung,
+          # beschädigte Sicherung und Fehler beim Sichern.
+          set -o pipefail
+          mkdir -p testlauf
+          docker compose --profile plattform run --rm --no-deps -v "$PWD/tests/sicherung:/tests:ro" --entrypoint bash sicherung /tests/sicherung.test.sh 2>&1 | tee testlauf/sicherung.log
+
+      - name: Testübersicht
+        if: always()
+        run: >-
+          node scripts/ci/testuebersicht.mjs
+          "Tests der Sicherung=testlauf/sicherung.log"
 
       - name: Protokolle der Container
         if: always()

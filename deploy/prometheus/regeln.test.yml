@@ -1,0 +1,109 @@
+# Tests der Alarmregeln mit erfundenen Messreihen. Ein Wert je 15 Sekunden; «1x10» heisst elfmal 1, «0+90x40»
+# steigt 41-mal um 90. Ausführen (auch in der CI):
+#   docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/regeln.test.yml
+
+rule_files:
+  - regeln.yml
+
+evaluation_interval: 15s
+
+tests:
+  # Eine Instanz fällt aus: erst nach 1 Minute ein Alarm, nur für diese Instanz; die Schnittstelle bleibt erreichbar.
+  - interval: 15s
+    input_series:
+      - series: 'traefik_service_server_up{service="api@file", url="http://api-1:8080"}'
+        values: '1x40'
+      - series: 'traefik_service_server_up{service="api@file", url="http://api-2:8080"}'
+        values: '1x10 0x30'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: InstanzAusgefallen
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: InstanzAusgefallen
+        exp_alerts:
+          - exp_labels:
+              schwere: warnung
+              service: api@file
+              url: http://api-2:8080
+            exp_annotations:
+              zusammenfassung: "Instanz http://api-2:8080 der Schnittstelle ist ausgefallen."
+              beschreibung: "Die Zustandsprüfung des Lastverteilers schlägt seit mindestens 1 Minute fehl; die andere Instanz beantwortet alle Anfragen."
+      - eval_time: 4m
+        alertname: SchnittstelleNichtErreichbar
+        exp_alerts: []
+
+  # Beide Instanzen fallen aus: nach 30 Sekunden der kritische Alarm.
+  - interval: 15s
+    input_series:
+      - series: 'traefik_service_server_up{service="api@file", url="http://api-1:8080"}'
+        values: '1x4 0x20'
+      - series: 'traefik_service_server_up{service="api@file", url="http://api-2:8080"}'
+        values: '1x4 0x20'
+    alert_rule_test:
+      - eval_time: 1m15s
+        alertname: SchnittstelleNichtErreichbar
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: SchnittstelleNichtErreichbar
+        exp_alerts:
+          - exp_labels:
+              schwere: kritisch
+            exp_annotations:
+              zusammenfassung: "Keine Instanz der Schnittstelle ist bereit."
+              beschreibung: "Die Zustandsprüfung des Lastverteilers schlägt für alle Instanzen fehl; Anfragen erhalten 503. Zuerst die Datenbank prüfen."
+
+  # 10 Prozent Serverfehler über mehr als 5 Minuten: Alarm. 2 Prozent: kein Alarm.
+  - interval: 15s
+    input_series:
+      - series: 'traefik_service_requests_total{service="api@file", code="200"}'
+        values: '0+90x40'
+      - series: 'traefik_service_requests_total{service="api@file", code="500"}'
+        values: '0+10x40'
+      - series: 'traefik_service_requests_total{service="frontend@file", code="500"}'
+        values: '0+100x40'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HoheFehlerrate
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: HoheFehlerrate
+        exp_alerts:
+          - exp_labels:
+              schwere: warnung
+            exp_annotations:
+              zusammenfassung: "Mehr als 5 Prozent der Anfragen an die Schnittstelle enden mit einem Serverfehler."
+              beschreibung: "Anteil der Antworten 5xx in den letzten 5 Minuten: 10%."
+
+  - interval: 15s
+    input_series:
+      - series: 'traefik_service_requests_total{service="api@file", code="200"}'
+        values: '0+98x40'
+      - series: 'traefik_service_requests_total{service="api@file", code="503"}'
+        values: '0+2x40'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: HoheFehlerrate
+        exp_alerts: []
+
+  # Ein Ziel der Überwachung fehlt seit 2 Minuten: Alarm. Die Instanzen der Schnittstelle meldet InstanzAusgefallen.
+  - interval: 15s
+    input_series:
+      - series: 'up{job="alertmanager", instance="alertmanager:9093"}'
+        values: '1x4 0x20'
+      - series: 'up{job="schnittstelle", instance="api-2:8080"}'
+        values: '1x4 0x20'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: UeberwachungsZielNichtErreichbar
+        exp_alerts: []
+      - eval_time: 3m30s
+        alertname: UeberwachungsZielNichtErreichbar
+        exp_alerts:
+          - exp_labels:
+              schwere: warnung
+              job: alertmanager
+              instance: alertmanager:9093
+            exp_annotations:
+              zusammenfassung: "Prometheus erreicht alertmanager nicht."
+              beschreibung: "Das Ziel alertmanager:9093 liefert seit mindestens 2 Minuten keine Kennzahlen."
