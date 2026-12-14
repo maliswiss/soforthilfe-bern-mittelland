@@ -32,6 +32,25 @@ Protokoll des Ausfalltests, erzeugt mit [`ausfalltest.ps1`](../../tests/last/aus
 
 Für Release 3 gilt Messung 2.
 
+## Sicherung, Wiederherstellung und Alarmierung (Release 3)
+
+Protokoll der Messung, erzeugt mit [`sicherungsmessung.ps1`](../../tests/sicherung/sicherungsmessung.ps1): Sicherung mit Wiederherstellungsprobe, Wiederherstellung bei angehaltener Schnittstelle und Probealarm per Telegram.
+
+| Datum | Protokoll | Tabellen | Ergebnis |
+|---|---|---|---|
+| 14.12.2026, 23:01 | [Protokoll](r3-sicherung-2026-12-14.md) | [Schritte](r3-sicherung-2026-12-14-23-01.csv), [Zeilen je Tabelle](r3-sicherung-2026-12-14-23-01-tabellen.csv) | Sicherung 5,6 s, Wiederherstellung gesamt 19,9 s, alle 17 Tabellen gleich, Alarm und Behebung per Telegram |
+
+## Verständniskette (Release 3)
+
+Protokoll der Messung der Verständniskette mit 525 festgelegten Sätzen in Deutsch, Mundart und Französisch über die Schnittstelle `/api/anfragen/verstehen`, mit dem lokalen Sprachmodell.
+
+| Messung | Datum | Protokoll | Tabelle | Ergebnis |
+|---|---|---|---|---|
+| 1, vor den Verbesserungen | 12.12.2026, 01:42 | [Protokoll](r3-verstaendnis-2026-12-14.md) | [Sätze](r3-verstaendnis-2026-12-12-01-42.csv) | Testsatz: 209 von 288 normalen Anliegen richtig, 11 von 12 Notfällen auf 144 |
+| 2, nach den Verbesserungen | 14.12.2026, 14:21 | [Protokoll](r3-verstaendnis-2026-12-14.md) | [Sätze](r3-verstaendnis-2026-12-14-14-21.csv) | 364 von 379 normalen Anliegen richtig, 121 von 121 Notfällen auf 144, kein Fehlalarm |
+
+Für Release 3 gilt Messung 2.
+
 ## Aufbau
 
 | Datei | Inhalt |

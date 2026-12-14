@@ -94,13 +94,18 @@ public sealed class Einordnung(SoforthilfeDbContext datenbank, ITextKlassifikato
                 EinordnungTexte.MaschinellesLernen(ml.Aehnlichkeit, ueberMl.Bezeichnung, ml.Abstand));
         }
 
-        // Stufe 4: lokales Sprachmodell, nur wenn alle vorherigen Stufen offen bleiben. Ohne Antwort im Zeitlimit
-        // geht es ohne Sprachmodell weiter.
-        var antwort = await sprachmodell.KlassifizierenAsync(freitext,
-            OllamaSprachmodell.KategorienFuerAnweisung(kategorien), abbruch);
-        if (antwort.Kennung is not null && kategorien.FirstOrDefault(k => k.Kennung == antwort.Kennung) is { } ueberModell)
+        // Stufe 4: lokales Sprachmodell, nur wenn alle vorherigen Stufen offen bleiben und der Text überhaupt sagt,
+        // wobei geholfen werden soll; eine blosse Bitte um Hilfe beantwortet die anfragende Person mit der Auswahl.
+        // Ohne Antwort im Zeitlimit geht es ohne Sprachmodell weiter.
+        if (!ml.NurBitteUmHilfe)
         {
-            return Ergebnis(ueberModell, Erfassungsweg.Sprachmodell, null, EinordnungTexte.Sprachmodell);
+            var antwort = await sprachmodell.KlassifizierenAsync(freitext,
+                OllamaSprachmodell.KategorienFuerAnweisung(kategorien), abbruch);
+            if (antwort.Kennung is not null && ModellPasstZumLernen(antwort.Kennung, ml)
+                && kategorien.FirstOrDefault(k => k.Kennung == antwort.Kennung) is { } ueberModell)
+            {
+                return Ergebnis(ueberModell, Erfassungsweg.Sprachmodell, null, EinordnungTexte.Sprachmodell);
+            }
         }
 
         // Unsicher: die bis zu drei ähnlichsten Kategorien zur Auswahl anbieten.
@@ -113,6 +118,16 @@ public sealed class Einordnung(SoforthilfeDbContext datenbank, ITextKlassifikato
             .ToList();
         return Ohne(EinordnungTexte.Unsicher) with { Alternativen = alternativen };
     }
+
+    /// <summary>
+    /// Plausibilitätsprüfung der Antwort des Sprachmodells: Kennt das maschinelle Lernen Wörter des Texts, muss die
+    /// Kategorie des Modells unter den drei ähnlichsten sein; sonst gilt die Antwort als unsicher. Ohne bekannte
+    /// Wörter (leere Rangfolge) gibt es nichts zu vergleichen, die Antwort gilt.
+    /// </summary>
+    public static bool ModellPasstZumLernen(string kennung, Klassifikationsergebnis ml) =>
+        ml.Rangfolge.Count == 0 || ml.Rangfolge.Take(AnzahlAlternativen).Any(a => a.Kennung == kennung);
+
+    private const int AnzahlAlternativen = 3;
 
     private static EinordnungInfo Ergebnis(Kategorie kategorie, Erfassungsweg weg, double? konfidenz, string begruendung) =>
         new(kategorie.Id, kategorie.Kennung, kategorie.Bezeichnung, kategorie.Kostenpflichtig, weg, konfidenz,

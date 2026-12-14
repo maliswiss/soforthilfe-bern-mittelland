@@ -17,7 +17,8 @@ Die Plattform vermittelt keine medizinischen Leistungen. Jede Beschreibung in ei
 
 1. Der Text wird aufbereitet: Kleinschreibung, Umlaute als ae/oe/ue, übrige Akzente entfernt, Satzzeichen als Leerzeichen ([`Textnormalisierung.cs`](../backend/src/Soforthilfe.Dienste/Verstaendnis/Textnormalisierung.cs)).
 2. Die Begriffsliste wird der Reihe nach geprüft ([`NotfallPruefung.cs`](../backend/src/Soforthilfe.Dienste/Notfall/NotfallPruefung.cs)). Kurze Begriffe bis fünf Buchstaben (zum Beispiel «avc», «wehen») zählen nur als ganzes Wort, längere auch innerhalb zusammengesetzter Wörter (zum Beispiel «Herzinfarktverdacht»).
-3. Der erste Treffer wird als Fundstelle so zurückgegeben, wie die Person ihn geschrieben hat.
+3. Danach folgen Stoff und Vorgang an beliebiger Stelle und zuletzt Zustände, die nur zusammen mit einer Person gelten (siehe unten).
+4. Der erste Treffer wird als Fundstelle so zurückgegeben, wie die Person ihn geschrieben hat.
 
 ## Notfall-Stopp
 
@@ -46,16 +47,26 @@ Nicht gespeichert werden Konto, Name, E-Mail-Adresse, Telefonnummer, IP-Adresse,
 
 | Bereich | Beispiele |
 |---|---|
-| Herz und Kreislauf | Herzinfarkt, Herzstillstand, Brustschmerzen, Schlaganfall, crise cardiaque, AVC, heart attack, chest pain, infarto, dolore al petto |
+| Herz und Kreislauf | Herzinfarkt, Herzstillstand, Brustschmerzen, Druck auf der Brust, douleur dans la poitrine, mal à la poitrine, Schlaganfall, crise cardiaque, AVC, heart attack, chest pain, infarto, dolore al petto |
 | Anzeichen eines Hirnschlags | spricht undeutlich, spricht verwaschen, Arm oder Bein nicht mehr bewegen, hängender Mundwinkel, slurred speech |
-| Mundart | schnuufet nümm, chunnt kei Luft, nümm aasprechbar, zämebroche |
-| Bewusstsein | bewusstlos, ohnmächtig, nicht ansprechbar, kollabiert, zusammengebrochen, inconscient, évanoui, unconscious, passed out |
+| Mundart | schnuufet nümm, chunnt kei Luft, kei Luft meh, nümm aasprechbar, zämebroche |
+| Bewusstsein | bewusstlos, ohnmächtig, nicht ansprechbar, wacht nicht auf, ne se réveille pas, kollabiert, zusammengebrochen, inconscient, évanoui, unconscious, passed out |
 | Atmung | Atemnot, atmet nicht, bekommt keine Luft, erstickt, ne respire plus, not breathing, cannot breathe, non respira |
 | Blutung und Verletzung | starke Blutung, blutet stark, schwer verletzt, schwere Verbrennung, Sturz aus Höhe, hémorragie |
 | Vergiftung und Allergie | Vergiftung, Überdosis, etwas Giftiges geschluckt, Putzmittel getrunken, zu viele Tabletten, öppis Giftigs, allergischer Schock, intoxication, avalé du poison, swallowed poison, avvelenamento, choc anaphylactique |
 | Weitere | Krampfanfall, Wehen, Notarzt, Ambulanz, Rettungsdienst, Reanimation, Lebensgefahr, danger de mort |
+| Alltagssprache (Ergänzung R3) | blau im Gesicht, blaue Lippen, schnappt nach Luft, zusammengesackt, regungslos, redet wirr, Gesicht ist schief, blutet am Kopf, erbricht Blut, Knopfbatterie, Zunge geschwollen, Fieberkrampf, kann nicht aufstehen, vom Dach gestürzt, blüetet am Chopf, schiefs Gsicht, lèvres bleues, vomit du sang, pile bouton, s'étouffe, ne se relève pas, tombé du toit |
+| Suizidgedanken (Ergänzung R3) | Suizid, Selbstmord, das Leben nehmen, nicht mehr leben, nümm läbe, se suicider, envie de vivre |
 
-Die vollständige Liste mit 131 Begriffen steht im Code; ein Test stellt sicher, dass jeder Begriff normalisiert und nur einmal vorhanden ist.
+Die vollständige Liste mit 262 Begriffen steht im Code; ein Test stellt sicher, dass jeder Begriff normalisiert und nur einmal vorhanden ist.
+
+Ergänzungen aus den Messungen mit 300 Alltagstexten und 100 Notfalltexten:
+
+| Ergänzung | Wirkung |
+|---|---|
+| Stoff und Vorgang an beliebiger Stelle | «Tabletten», «Medikamente», «Putzmittel» oder «médicaments», «comprimés» zusammen mit «geschluckt», «getrunken» oder «avalé» gelten auch mit Wörtern dazwischen als Notfall, zum Beispiel «Mein Kind hat Tabletten von der Oma geschluckt» |
+| Geräte ohne Person | «reagiert nicht mehr», «zusammengebrochen», «kollabiert», «wacht nicht auf» und «kei Luft meh» beschreiben auch Geräte oder Fahrzeuge. Nennt der Text ein Gerät (zum Beispiel Laptop, Drucker, Auto, Velo, Waschmaschine) und keine Person, gilt er nicht als Notfall: «Mein Laptop reagiert nicht mehr» ist IT-Hilfe. Sobald eine Person vorkommt («Mein Vater reagiert nicht mehr, das Handy liegt neben ihm»), bleibt es beim Hinweis auf 144 |
+| Zustand einer Person | 31 Zustände wie «reagiert nicht», «antwortet nicht», «liegt am Boden», «umgefallen», «gestürzt», «Stromschlag», «lit am Bode», «git kei Antwort», «ne répond plus», «ne réagit plus», «par terre», «tombé», «effondré» beschreiben auch Dinge. Sie gelten nur, wenn der Text eine Person nennt (Vater, Mutter, Nachbar, Kind, er, sie, il, elle …) und nicht nur ein Gerät: «Mein Nachbar liegt am Boden und antwortet nicht» stoppt, «Das Regal ist umgefallen und liegt jetzt am Boden» nicht. «antwortet nicht» und «ne répond pas» gelten nicht, wenn der Text eine Nachricht, ein Telefon oder eine E-Mail nennt («Mein Vater antwortet nicht auf meine Nachrichten»). «tombé en panne» gilt nie als Sturz |
 
 ## Testfälle
 
@@ -63,11 +74,8 @@ Die Einheitentests in [`NotfallPruefungTests.cs`](../backend/tests/Soforthilfe.T
 
 | Gruppe | Anzahl | Beispiel | Erwartet |
 |---|---|---|---|
-| Akute Hinweise Deutsch | 14 | «Mein Mann ist bewusstlos auf dem Boden.» | Notfall, Fundstelle «bewusstlos» |
-| Akute Hinweise Mundart | 2 | «Mi Maa schnuufet nümm richtig.» | Notfall, Fundstelle «schnuufet nümm» |
-| Akute Hinweise Französisch | 5 | «Je pense que c'est un AVC.» | Notfall, Fundstelle «AVC» |
-| Akute Hinweise Englisch und Italienisch | 5 | «My father has strong chest pain.» | Notfall, Fundstelle «chest pain» |
-| Alltägliche Anliegen und leere Eingaben | 16 | «Ds Velo het kei Luft meh im Hinterrad.» | kein Notfall |
+| Akute Hinweise in Deutsch, Mundart, Französisch, Englisch und Italienisch | 55 | «Mein Mann ist bewusstlos auf dem Boden.», «Mi Maa schnuufet nümm richtig.», «Mon père a une douleur dans la poitrine.» | Notfall, Fundstelle wie geschrieben |
+| Alltägliche Anliegen, Geräte und Dinge ohne Person, Nachrichten und leere Eingaben | 31 | «Ds Velo het kei Luft meh im Hinterrad.», «Mein Laptop reagiert nicht mehr.» | kein Notfall |
 | Begriff für das Protokoll | 3 | «Herzinfarktverdacht bei meinem Nachbarn» | Begriff «herzinfarkt» aus der Liste |
 | Brand und Polizei | 4 | «In der Küche brennt es» | kein Notfall |
 | Begriffsliste | 1 | jeder Begriff normalisiert und eindeutig | bestanden |

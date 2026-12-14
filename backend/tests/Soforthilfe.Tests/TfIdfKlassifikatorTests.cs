@@ -175,6 +175,33 @@ public sealed class TfIdfKlassifikatorTests
     }
 
     [Theory]
+    [InlineData("Hallo, ich brauche Hilfe")]
+    [InlineData("Hilfe!!!")]
+    [InlineData("Bitte rufen Sie mich zurück, es ist dringend")]
+    [InlineData("Bonjour, j'ai besoin d'aide")]
+    [InlineData("Je cherche de l'aide rapidement")]
+    [InlineData("Ich brauche Hilfe für 2 Stunden")]
+    [InlineData("Grüezi, ich bräuchte kurz Hilfe")]
+    public void Nur_eine_Bitte_um_Hilfe_ergibt_keine_Kategorie(string freitext)
+    {
+        var ergebnis = Klassifikator.Klassifizieren(freitext);
+        Assert.Null(ergebnis.Kennung);
+        Assert.True(ergebnis.NurBitteUmHilfe);
+    }
+
+    [Theory]
+    // Bekannte Wörter: die Kategorie des Sprachmodells muss unter den drei ähnlichsten sein
+    [InlineData("Ich brauche jemanden mit einem Bus für einen Tisch", "transporthilfe", true)]
+    [InlineData("Ich brauche jemanden mit einem Bus für einen Tisch", "it-soforthilfe", false)]
+    // Ohne bekannte Wörter gibt es nichts zu vergleichen
+    [InlineData("Grüezi mitenand, Plimbo", "nachbarschaftshilfe", true)]
+    public void Die_Antwort_des_Sprachmodells_muss_zum_maschinellen_Lernen_passen(string freitext, string kennung, bool passt)
+    {
+        Assert.Equal(passt, Einordnung.ModellPasstZumLernen(kennung, Klassifikator.Klassifizieren(freitext)));
+        Assert.False(Klassifikator.Klassifizieren(freitext).NurBitteUmHilfe);
+    }
+
+    [Theory]
     [InlineData("Grüezi mitenand")]
     [InlineData("")]
     [InlineData(null)]

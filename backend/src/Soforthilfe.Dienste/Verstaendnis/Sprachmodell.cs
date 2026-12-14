@@ -75,7 +75,7 @@ public sealed class OllamaSprachmodell(
         {
             var klient = fabrik.CreateClient(KlientName);
             using var antwort = await klient.PostAsJsonAsync("api/generate",
-                Rumpf(einstellungen, Anweisung(freitext, kategorien), MaxToken), frist.Token);
+                Rumpf(einstellungen, Anweisung(freitext, kategorien), MaxToken, kategorien), frist.Token);
             if (!antwort.IsSuccessStatusCode)
             {
                 return Fehlgeschlagen($"Status {(int)antwort.StatusCode}");
@@ -104,14 +104,45 @@ public sealed class OllamaSprachmodell(
     /// Inhalt eines Auftrags an Ollama: JSON-Modus, ohne Zufall und mit begrenzter Länge der Antwort. Das Vorladen
     /// beim Start schickt denselben Inhalt, damit Ollama den gleichbleibenden Anfang der Anweisung schon kennt.
     /// </summary>
-    public static object Rumpf(SprachmodellEinstellungen einstellungen, string anweisung, int maxToken) => new
+    public static object Rumpf(SprachmodellEinstellungen einstellungen, string anweisung, int maxToken,
+        IReadOnlyList<(string Kennung, string Bezeichnung)> kategorien) => new
     {
         model = einstellungen.Modell,
         prompt = anweisung,
         stream = false,
-        format = "json",
+        format = Antwortschema(kategorien),
         keep_alive = einstellungen.BleibtGeladen,
         options = new { temperature = 0, num_predict = maxToken },
+    };
+
+    /// <summary>
+    /// JSON-Schema der Antwort: Ollama erzeugt nur ein Objekt mit einer der erlaubten Kennungen oder «offen».
+    /// So kann ein kleines Modell keine Kategorie erfinden und keinen Text um die Antwort schreiben.
+    /// </summary>
+    public static object Antwortschema(IReadOnlyList<(string Kennung, string Bezeichnung)> kategorien) => new
+    {
+        type = "object",
+        properties = new
+        {
+            kategorie = new { type = "string", @enum = kategorien.Select(k => k.Kennung).Append(Offen).ToArray() },
+        },
+        required = new[] { "kategorie" },
+    };
+
+    // Kurze Beschreibung je Kategorie für die Anweisung: woran man sie erkennt, auch in Mundart und Französisch.
+    // Die Bezeichnungen allein sind für ein kleines Modell oft zu knapp («Lieferung» oder «Transport»?).
+    private static readonly IReadOnlyDictionary<string, string> Beschreibungen = new Dictionary<string, string>
+    {
+        ["schluesseldienst"] = "ausgesperrt, Schlüssel verloren, vergessen oder abgebrochen, Tür oder Schloss geht nicht auf oder zu",
+        ["kleine-reparatur"] = "kleine Reparatur oder Montage im Haushalt: Möbel, Schranktür, Regal, Vorhang, Storen, Velo, Rollator",
+        ["sanitaer-elektro"] = "Wasser, Heizung, WC, Abfluss, Leck, Strom, Licht, Sicherung, Steckdose, Boiler",
+        ["pannenhilfe"] = "Panne mit Auto, Roller oder Töff: springt nicht an, Batterie leer, Reifen platt, falsch getankt",
+        ["transporthilfe"] = "etwas Schweres tragen oder transportieren: Umzug, Möbel, Geräte, Kisten, Entsorgung",
+        ["it-soforthilfe"] = "Computer, Handy, Tablet, Drucker, Fernseher, Internet, WLAN, E-Mail, App, E-Banking, Video",
+        ["reinigung"] = "putzen oder reinigen: Wohnung, Fenster, Schmutz, Schimmel, nach Wasserschaden, Brand oder Unwetter",
+        ["lieferdienst"] = "etwas bringen oder holen: Einkauf, Lebensmittel, Medikamente, Apotheke, Paket, Futter",
+        ["nachbarschaftshilfe"] = "Hilfe im Alltag: Tiere oder Pflanzen versorgen, Briefkasten, Garten, Schnee, Kinder hüten, Gesellschaft, Formulare",
+        ["begleitung"] = "jemanden begleiten oder hinbringen: Arzt, Spital, Untersuchung, Amt, Gemeinde, Bank, Bahnhof",
     };
 
     /// <summary>
@@ -133,12 +164,17 @@ public sealed class OllamaSprachmodell(
     {
         // «offen» steht als eigene Wahl in der Liste: Ein kleines Modell wählt sonst lieber irgendeine Kategorie als
         // gar keine. Die Antwort «offen» ergibt keine Kategorie; die anfragende Person wählt dann selbst.
-        var liste = string.Join("\n", kategorien.Select(k => $"- {k.Kennung}: {k.Bezeichnung}"));
+        var liste = string.Join("\n", kategorien.Select(k => Beschreibungen.TryGetValue(k.Kennung, out var beschreibung)
+            ? $"- {k.Kennung}: {k.Bezeichnung} ({beschreibung})"
+            : $"- {k.Kennung}: {k.Bezeichnung}"));
         return $$"""
-            Du ordnest Hilfeanfragen aus dem Alltag einer Kategorie zu. Die Anfrage kann in jeder Sprache sein.
+            Du ordnest Hilfeanfragen aus dem Alltag einer Kategorie zu. Die Anfrage kann auf Deutsch, in Mundart,
+            auf Französisch oder in einer anderen Sprache sein.
             Erlaubte Kategorien:
             {{liste}}
-            - {{Offen}}: keine Kategorie passt eindeutig
+            - {{Offen}}: keine Kategorie passt eindeutig, zum Beispiel nur «Ich brauche Hilfe» ohne weitere Angabe
+            Massgebend ist, welche Hilfe die Person verlangt, nicht welcher Gegenstand vorkommt: «Waschmaschine in den
+            Keller tragen» ist transporthilfe, «Katzenfutter bringen» ist lieferdienst.
             Antworte nur mit JSON in der Form {"kategorie":"<kennung>"}.
             Wähle eine Kategorie nur, wenn die Anfrage eindeutig zu ihr passt; sonst antworte {"kategorie":"{{Offen}}"}.
 

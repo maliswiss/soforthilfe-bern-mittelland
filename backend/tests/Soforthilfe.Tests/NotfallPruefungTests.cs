@@ -48,6 +48,34 @@ public sealed class NotfallPruefungTests
     [InlineData("Mis Chind het öppis Giftigs gschluckt.", "öppis Giftigs")]
     [InlineData("Mon fils a avalé du poison.", "avalé du poison")]
     [InlineData("My son swallowed poison.", "swallowed poison")]
+    // Alltagssprache und Varianten aus der Messung mit 300 Alltagstexten
+    [InlineData("Mon père a une douleur dans la poitrine.", "douleur dans la poitrine")]
+    [InlineData("Mon père a mal à la poitrine et transpire.", "mal à la poitrine")]
+    [InlineData("Ma mère ne se réveille pas.", "ne se réveille pas")]
+    [InlineData("Mein Vater hat einen Druck auf der Brust.", "Druck auf der Brust")]
+    [InlineData("Meine Mutter ist umgefallen und wacht nicht auf.", "wacht nicht auf")]
+    [InlineData("Mi Grosi het kei Luft meh.", "kei Luft meh")]
+    [InlineData("Er kann plötzlich nicht mehr richtig sprechen.", "nicht mehr richtig sprechen")]
+    // Stoff und Vorgang mit Wörtern dazwischen
+    [InlineData("Mein Kind hat Tabletten von der Oma geschluckt.", "Tabletten")]
+    [InlineData("Ma fille a pris des comprimés de sa grand-mère, elle les a avalés.", "comprimés")]
+    [InlineData("Mon enfant a avalé des médicaments de sa grand-mère.", "avalé des médicaments")]
+    // Ein Gerät im Text, aber auch eine Person: Hinweis auf 144 bleibt
+    [InlineData("Mein Vater reagiert nicht mehr, das Handy liegt neben ihm.", "reagiert nicht mehr")]
+    // Ergänzung R3: Alltagssprache und Zustand einer Person
+    [InlineData("Er atmet ganz komisch und ist blau im Gesicht.", "blau im Gesicht")]
+    [InlineData("Opa ist verwirrt und das Gesicht ist schief.", "Gesicht ist schief")]
+    [InlineData("Ich habe Suizidgedanken.", "Suizidgedanken")]
+    [InlineData("Mein Nachbar liegt am Boden und antwortet nicht.", "antwortet nicht")]
+    [InlineData("Meine Mutter reagiert nicht.", "reagiert nicht")]
+    [InlineData("Mi Ma isch umgheit und reagiert nid.", "reagiert nid")]
+    [InlineData("Mi Bueb isch vom Velo gheit und blüetet am Chopf.", "blüetet am Chopf")]
+    [InlineData("Ma mère ne réagit plus.", "ne réagit plus")]
+    [InlineData("Mon voisin est par terre et ne répond plus.", "ne répond plus")]
+    [InlineData("Le bébé respire très vite et a les lèvres bleues.", "lèvres bleues")]
+    [InlineData("Mon ami a perdu connaissance.", "perdu connaissance")]
+    [InlineData("Mein Sohn hat Lampenöl getrunken.", "Lampenöl")]
+    [InlineData("Meine Schwester hat einen epileptischen Anfall.", "epileptischen")]
     public void Erkennt_akute_gesundheitliche_Hinweise(string freitext, string erwartetesWort)
     {
         var ergebnis = _pruefung.Pruefen(freitext);
@@ -72,6 +100,21 @@ public sealed class NotfallPruefungTests
     [InlineData("Der Verkehr ist gelähmt, ich komme zu spät zum Umzug.")]
     [InlineData("Bitte die Küche mit ungiftigem Putzmittel reinigen.")]
     [InlineData("Die Pflanzen im Garten sind giftig für Katzen, bitte entfernen.")]
+    // Geräte und Fahrzeuge ohne Person im Text
+    [InlineData("Mein Laptop reagiert nicht mehr.")]
+    [InlineData("Der Drucker reagiert nicht mehr, können Sie helfen?")]
+    [InlineData("Das Auto ist auf der Strasse zusammengebrochen.")]
+    [InlineData("Mein Velo het kei Luft me im Reife.")]
+    // Zustände, die Dinge beschreiben, und Nachrichten ohne Antwort
+    [InlineData("Das Regal ist umgefallen und liegt jetzt am Boden.")]
+    [InlineData("Der Baum im Garten ist beim Sturm umgefallen.")]
+    [InlineData("Mein Vater antwortet nicht auf meine Nachrichten.")]
+    [InlineData("Le propriétaire ne répond pas à mes messages.")]
+    [InlineData("L'étagère est tombée par terre.")]
+    [InlineData("Le vélo est tombé et la roue est tordue.")]
+    [InlineData("Mis Natel reagiert nid.")]
+    [InlineData("Der Drucker reagiert nicht, können Sie helfen?")]
+    [InlineData("Mon fils est tombé en panne avec sa voiture sur l'autoroute.")]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]

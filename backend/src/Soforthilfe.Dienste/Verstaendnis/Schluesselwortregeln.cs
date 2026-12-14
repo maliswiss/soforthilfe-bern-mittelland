@@ -23,6 +23,9 @@ public static class Schluesselwortregeln
             "chiave", "chiavi", "serratura", "locked out", "lost my key", "keys",
             // Zylinder, Tür öffnen, vor der Tür stehen
             "zylinder", "tuer oeffnen", "komme nicht rein", "bloque devant", "bloquee devant",
+            // Auf- und Abschliessen, Mundart und Französisch
+            "aufsperr", "aufschliess", "abschliess", "schluessu", "usgsperrt", "usgschlosse", "ufmache", "cylindre",
+            "fermer a cle", "ouvrir la porte",
         ],
         ["kleine-reparatur"] =
         [
@@ -34,6 +37,9 @@ public static class Schluesselwortregeln
             // Möbel und Hilfsmittel, die klemmen, wackeln oder lose sind
             "montiert", "an die wand", "scharnier", "wackelt", "quietscht", "klemmt", "rollator", "stuhl",
             "chaise", "poignee",
+            // Halterungen, Vorhänge, Regale und Möbel, auch in Mundart und Französisch
+            "halterung", "griff", "anbringen", "vorhang", "vorhangstange", "brett", "gstell", "chette", "aazieh", "tringle", "rideau",
+            "charniere", "deambulateur", "vis", "resserrer", "visser",
         ],
         ["sanitaer-elektro"] =
         [
@@ -47,6 +53,9 @@ public static class Schluesselwortregeln
             "lave vaisselle", "chauffe eau", "eau chaude",
             // Tropfen, Licht, WC und Heizkörper
             "tropf", "kein licht", "heizkoerper", "toilett", "wc", "spuele", "warmes wasser", "kabel",
+            // Strom und Licht, Wasser aus Decke oder Hahn, Mundart und Französisch
+            "strom", "lampen sind", "lichter", "liecht", "heizig", "hahne", "spuelbecken", "spuelung", "decke kommt wasser",
+            "aus der decke", "electricite", "lumiere", "radiateur", "plafond",
         ],
         ["pannenhilfe"] =
         [
@@ -55,6 +64,10 @@ public static class Schluesselwortregeln
             "flat tire",
             // Fahrzeuge und Überbrücken
             "wagen", "fahrzeug", "motorrad", "ueberbrueck", "parkhaus", "pneu crev",
+            // Unterwegs, Tanken, Roller und Töff, Mundart und Französisch
+            "reifen", "pannenstreifen", "getankt", "benzin", "diesel", "motor", "moteur", "roller", "toeff",
+            "outo", "anschieben", "essence", "scooter", "moto", "phares", "demarre", "demarrer", "pneu a plat", "cables",
+            "bord de la route", "en panne",
         ],
         ["transporthilfe"] =
         [
@@ -63,6 +76,9 @@ public static class Schluesselwortregeln
             // Tragen und Entsorgen
             "kisten", "hochtragen", "schleppen", "entsorg", "cartons", "dechetterie", "debarrass", "vieux meubles",
             "karton", "klavier", "estrich", "grenier", "umzieh",
+            // Tragen und Möbel bewegen, Mundart und Französisch
+            "tragen", "traegt", "hochtragen", "sofa", "matratze", "zuegle", "furtbringe", "chaeschtli",
+            "canape", "porter", "buffet", "deplacer", "deponie", "demenag",
         ],
         ["it-soforthilfe"] =
         [
@@ -71,6 +87,9 @@ public static class Schluesselwortregeln
             "datensicherung", "backup", "passwort", "internet", "mot de passe",
             // Geräte und Konten
             "tablet", "fernseher", "mobiltelefon", "bildschirm", "telephone", "e mail", "email",
+            // Apps, Banking, Video und Fotos, Mundart und Französisch
+            "whatsapp", "app", "banking", "online", "video", "fotos", "compi", "natel", "akku", "laedt nicht",
+            "television", "banque en ligne", "en ligne", "application", "ordi", "messagerie",
         ],
         ["reinigung"] =
         [
@@ -80,6 +99,9 @@ public static class Schluesselwortregeln
             "russ", "brandschaden", "suie",
             // Schlamm und Dreck nach Hochwasser oder Sturm
             "schlamm", "hochwasser", "unter wasser", "dreck", "boue", "geputzt", "gereinigt",
+            // Sauberkeit, Schmutz, Mundart und Französisch
+            "sauber", "schmutz", "verschmutzt", "verdreckt", "verkrustet", "putze", "putzt", "draeck", "faenschter",
+            "menage", "propre", "salete", "sale", "laver", "lavee", "moisi", "modrig",
         ],
         ["lieferdienst"] =
         [
@@ -87,6 +109,10 @@ public static class Schluesselwortregeln
             "medicament", "livraison", "farmacia", "spesa", "groceries", "pharmacy",
             // Tabletten, Rezept und Einkäufe bringen
             "tabletten", "rezept", "liefern", "einkaeuf", "nourriture",
+            // Futter, Läden, Post und Essen bringen, Mundart und Französisch
+            "futter", "migros", "denner", "mitbringen", "poschte", "medis", "apothek", "zu essen", "z aesse",
+            "windeln", "babynahrung", "hustensirup", "sirup", "paket", "croquettes", "couches", "sirop", "colis",
+            "a manger", "apporter", "ordonnance", "einkauft",
         ],
         ["nachbarschaftshilfe"] =
         [
@@ -94,6 +120,10 @@ public static class Schluesselwortregeln
             "chien", "arroser", "vicino", "gatto", "neighbour", "neighbor",
             // Pflanzen, Haustiere, Briefkasten und Gesellschaft
             "pflanzen", "spazieren", "briefkasten", "quartier", "gesellschaft", "formular", "plantes", "promener",
+            // Tiere, Garten, Schnee, Gesellschaft und Kinder hüten, Mundart und Französisch
+            "vogel", "kanarien", "perroquet", "oiseau", "schnee", "deneiger", "garten", "jardin", "jaeten", "tomaten",
+            "einsam", "vorlies", "vorlesen", "schach", "kaffee", "gspraech", "pflanze", "loufe", "chatz", "fueter",
+            "aufpassen", "garder", "babysit", "seule et", "parler avec", "boite aux lettres", "arroser", "formulaire",
         ],
         ["begleitung"] =
         [
@@ -103,6 +133,11 @@ public static class Schluesselwortregeln
             "nicht allein", "pas seul", "aller seul", "spital", "hopital",
             // Arztpraxen und Ämter
             "zahnarzt", "augenarzt", "arztpraxis", "physiotherap", "sozialamt", "verwaltung", "dentiste", "medecin",
+            // Mitkommen, Untersuchung, Amt und Bank, Mundart und Französisch
+            "kommt mit", "mitkommen", "chunnt mit", "hinbringt", "hinbringen", "mich abholt", "untersuchung", "hausarzt",
+            "dokter", "aufs amt", "uf d gmein", "ufs amt", "zur bank", "zug", "begleite", "venir avec moi", "me chercher",
+            "examen", "administration", "train", "roentgen", "radio a l", "controle", "nach der operation",
+            "apres l operation", "hingeht", "mitgeht", "mitgehen",
         ],
     };
 
@@ -112,6 +147,11 @@ public static class Schluesselwortregeln
     private static readonly IReadOnlySet<string> StarkeBegriffe = new HashSet<string>(StringComparer.Ordinal)
     {
         "rohrbruch", "reinigung", "putzen", "geputzt", "gereinigt", "nettoyage", "nettoyer", "pulizia", "cleaning",
+        // Was die Person ausdrücklich will, zählt vor dem Gegenstand: «Waschmaschine hochtragen» ist Transport,
+        // «Katzenfutter mitbringen» ist Lieferdienst, «nach dem Umzug sauber» ist Reinigung, «auf die Kinder
+        // aufpassen» ist Nachbarschaftshilfe, auch wenn danach ein Zahnarzttermin folgt.
+        "hochtragen", "tragen", "traegt", "mitbringen", "futter", "sauber", "aufpassen", "garder", "kommt mit",
+        "mitkommen", "croquettes",
     };
 
     public static Regelergebnis? Anwenden(string? freitext)

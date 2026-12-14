@@ -84,7 +84,10 @@ public sealed class SprachmodellTests
         Assert.Equal(new SprachmodellErgebnis("transporthilfe", true), ergebnis);
         var rumpf = Assert.Single(handler.Rumpfe);
         Assert.Contains("\"model\":\"llama3.2:3b\"", rumpf);
-        Assert.Contains("\"format\":\"json\"", rumpf);
+        // Antwortschema: nur erlaubte Kennungen oder «offen»
+        Assert.Contains("\"format\":{\"type\":\"object\"", rumpf);
+        Assert.Contains("\"enum\":[\"transporthilfe\",\"begleitung\",\"lieferdienst\",\"offen\"]", rumpf);
+        Assert.Contains("\"required\":[\"kategorie\"]", rumpf);
         Assert.Contains("\"stream\":false", rumpf);
         Assert.Contains("\"temperature\":0", rumpf);
         Assert.Contains("\"num_predict\":24", rumpf);
@@ -154,7 +157,8 @@ public sealed class SprachmodellTests
     {
         var anweisung = OllamaSprachmodell.Anweisung(Freitext, Kategorien);
 
-        Assert.Contains("- transporthilfe: Transport- und Umzugshilfe", anweisung);
+        Assert.Contains("- transporthilfe: Transport- und Umzugshilfe (etwas Schweres tragen", anweisung);
+        Assert.Contains("Mundart", anweisung);
         Assert.Contains("- begleitung: Begleitung und Orientierung", anweisung);
         Assert.Contains("- lieferdienst: Lieferung Apotheke und Einkauf", anweisung);
         Assert.Contains("- offen: keine Kategorie passt eindeutig", anweisung);

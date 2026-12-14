@@ -7,13 +7,15 @@ public sealed record Kategorieaehnlichkeit(string Kennung, double Aehnlichkeit);
 
 /// <summary>
 /// Ergebnis der Klassifikation. «Kennung» ist nur gesetzt, wenn das Ergebnis sicher genug ist; «Rangfolge» nennt
-/// alle Kategorien mit einer Ähnlichkeit über 0, die ähnlichste zuerst.
+/// alle Kategorien mit einer Ähnlichkeit über 0, die ähnlichste zuerst. «NurBitteUmHilfe» ist gesetzt, wenn der
+/// Text nur um Hilfe bittet, ohne zu sagen, wobei («Hallo, ich brauche Hilfe»).
 /// </summary>
 public sealed record Klassifikationsergebnis(
     string? Kennung,
     double Aehnlichkeit,
     double Abstand,
-    IReadOnlyList<Kategorieaehnlichkeit> Rangfolge);
+    IReadOnlyList<Kategorieaehnlichkeit> Rangfolge,
+    bool NurBitteUmHilfe = false);
 
 /// <summary>
 /// Ordnet Freitext einer Kategorie zu.
@@ -52,6 +54,24 @@ public sealed class TfIdfKlassifikator : ITextKlassifikator
         "dans", "de", "du", "pour", "ai", "au", "aux", "ce", "cette", "il", "elle", "ne", "plus", "que",
         "qui", "me", "en", "se", "sans", "suis", "besoin", "quelqu", "peut", "faut", "tres", "chez",
     ];
+
+    // Wörter, die nur um Hilfe bitten, aber nichts über die Art der Hilfe sagen, zum Beispiel «Hallo, ich brauche
+    // Hilfe» oder «Je cherche de l'aide». Besteht ein Freitext nur aus solchen Wörtern, entscheidet das maschinelle
+    // Lernen nicht; die nächste Stufe oder die anfragende Person wählt die Kategorie.
+    private static readonly HashSet<string> NurBitteUmHilfe = new HashSet<string>(new[]
+    {
+        "hilfe", "hilf", "helfen", "helf", "hallo", "gruezi", "grueessech", "guten", "tag", "jemand", "jemanden",
+        "dringend", "schnell", "rasch", "problem", "danke", "stunde", "zeit", "melden", "kontakt", "kontaktieren",
+        "frage", "unterstuetzung", "morgen", "heute", "nachmittag", "abend", "letzte", "letztes", "mal", "bruche",
+        "isch", "chunt", "zyt", "haesch", "vorbeikommen", "kommen", "wichtig", "wichtiges", "etwas", "sache",
+        "zurueck", "rufen", "anrufen", "weiter", "weiss", "suche", "person", "moeglich", "wann", "wer",
+        "bonjour", "aide", "aider", "cherche", "chercher", "urgent", "urgence", "disponible", "apres", "midi",
+        "passer", "merci", "souci", "question", "demain", "aujourd", "hui", "heure", "important", "rappeler",
+        "contacter", "rapidement", "vite", "main", "coup", "affaire", "ecris", "vous", "pouvez", "cet", "moi",
+        "toi", "sich", "uns", "euch", "kurz", "quand", "etes", "koennen", "koennten", "koenn",
+        "choend", "haelfe", "oepper", "sais", "quoi", "faire", "habite", "wohne",
+        "braeuchte", "brauchte", "grueezi",
+    }.Select(Stammform), StringComparer.Ordinal);
 
     public TfIdfKlassifikator()
     {
@@ -99,6 +119,12 @@ public sealed class TfIdfKlassifikator : ITextKlassifikator
         if (woerter.Count == 0)
         {
             return new Klassifikationsergebnis(null, 0, 0, []);
+        }
+
+        // Zahlen sagen nichts über die Art der Hilfe («Hilfe für 2 Stunden»).
+        if (woerter.All(w => NurBitteUmHilfe.Contains(w) || w.All(char.IsDigit)))
+        {
+            return new Klassifikationsergebnis(null, 0, 0, [], NurBitteUmHilfe: true);
         }
 
         var vektor = Normieren(Vektorisieren(woerter));

@@ -160,7 +160,7 @@ Probealarm, ohne die Plattform zu stören (nach etwa 30 Sekunden kommt die Meldu
 
 ```powershell
 $alarm = '[{"labels":{"alertname":"Probealarm","schwere":"warnung"},"annotations":{"zusammenfassung":"Probealarm aus dem Betrieb.","beschreibung":"Nur eine Prüfung der Alarmierung per Telegram."}}]'
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9093/api/v2/alerts -ContentType "application/json" -Body $alarm
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9093/api/v2/alerts -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($alarm))
 ```
 
 ## Tests des Betriebs
@@ -183,3 +183,5 @@ powershell -ExecutionPolicy Bypass -File tests/last/lasttest.ps1 -NurGrenze
 ```
 
 Das Skript liest das Passwort der Testkonten aus der lokalen `.env`, zeigt es nie an und speichert es nicht. Das Ergebnis erscheint als Tabelle und als CSV im Ordner Downloads; mit `-NurGrenze` laufen nur die Stufen der Belastungsgrenze.
+
+Die Messung von Sicherung, Wiederherstellung und Alarmierung läuft ebenfalls auf dem eigenen Rechner gegen die laufende Plattform ([Messprotokoll](messprotokolle/r3-sicherung-2026-12-14.md)): `powershell -ExecutionPolicy Bypass -File tests/sicherung/sicherungsmessung.ps1`. Sie ersetzt die Datenbank durch die Sicherung, die sie Sekunden vorher erstellt hat, und hält die Schnittstelle dafür rund 20 Sekunden an.

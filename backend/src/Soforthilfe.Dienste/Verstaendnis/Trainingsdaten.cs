@@ -53,7 +53,14 @@ public static class Trainingsdaten
                 "Lampe an der Decke anbringen",
                 "Velokette abgesprungen, Bremse schleift",
                 "Réparer une chaise ou une table qui bouge",
-                "Fixer un miroir au mur"
+                "Fixer un miroir au mur",
+                // Ergänzung: Alltagssprache, Mundart und Französisch (R3)
+                "Die Tür am Badezimmerschrank hängt nur noch an einer Schraube",
+                "Ein Regalboden ist heruntergefallen",
+                "D Türe vom Chaschte isch abegheit",
+                "La porte du placard pend et ne ferme plus",
+                "Une planche de l'étagère s'est cassée",
+                "Il faut revisser une poignée de meuble"
             ],
             ["sanitaer-elektro"] =
             [
@@ -173,7 +180,14 @@ public static class Trainingsdaten
                 "Teppich und Boden nach einem Schaden reinigen",
                 "Nach dem Sturm liegt überall Dreck",
                 "Enlever la boue et la saleté après une inondation",
-                "Nettoyer la moisissure dans la salle de bain"
+                "Nettoyer la moisissure dans la salle de bain",
+                // Ergänzung: Alltagssprache, Mundart und Französisch (R3)
+                "Die Wohnung ist schmutzig und ich schaffe das Putzen nicht",
+                "Der Boden in der Küche ist voller Flecken",
+                "Mini Chuchi isch dräckig",
+                "L'appartement est sale et je n'arrive plus à nettoyer",
+                "Le sol de la cuisine est plein de taches",
+                "Il faudrait laver les vitres et les sols"
             ],
             ["lieferdienst"] =
             [

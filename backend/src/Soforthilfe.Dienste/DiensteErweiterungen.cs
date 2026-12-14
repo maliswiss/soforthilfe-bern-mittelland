@@ -139,7 +139,9 @@ public static class DiensteErweiterungen
             konfiguration["OLLAMA_BASE_URL"],
             konfiguration["OLLAMA_MODELL"] is { Length: > 0 } modell ? modell : "llama3.2:3b",
             TimeSpan.FromSeconds(konfiguration.GetValue("OLLAMA_ZEITLIMIT_SEKUNDEN", 7)),
-            "30m");
+            // Dauerhaft geladen: Nach dem Entladen dauert das erste Laden länger als das Zeitlimit; die erste
+            // unsichere Anfrage bliebe dann ohne Sprachmodell und es folgte eine Minute Pause.
+            "-1m");
         dienste.AddSingleton(sprachmodell);
         dienste.TryAddSingleton(TimeProvider.System);
         dienste.AddHttpClient(OllamaSprachmodell.KlientName, klient =>

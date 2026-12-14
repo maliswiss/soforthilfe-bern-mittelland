@@ -81,6 +81,15 @@ test('Gleiche Texte kommen aus dem Zwischenspeicher, ohne neue Frage an das Mode
   assert.equal(await aufrufe(n), 1);
 });
 
+test('Eine blosse Bitte um Hilfe geht nicht an das Sprachmodell, die Person wählt selbst', { skip: OHNE_ATTRAPPE }, async () => {
+  const n = nummer();
+  const { inhalt } = await verstehen(`Hallo, ich brauche dringend Hilfe ${n}`);
+  assert.equal(inhalt.kategorieId, null);
+  assert.equal(inhalt.erfassungsweg, null);
+  assert.match(inhalt.begruendung, /Bitte wählen Sie eine Kategorie/);
+  assert.equal(await aufrufe(n), 0);
+});
+
 test('Bei einem Notfallhinweis wird das Sprachmodell nicht gefragt', { skip: OHNE_ATTRAPPE }, async () => {
   const n = nummer();
   const { inhalt } = await verstehen(`Plimbo ${n}: mein Nachbar ist bewusstlos.`);

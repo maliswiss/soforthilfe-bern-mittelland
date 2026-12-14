@@ -70,7 +70,7 @@ public sealed class SprachmodellAufwaermer(
             // Das erste Laden eines Modells dauert länger als eine Anfrage.
             klient.Timeout = TimeSpan.FromMinutes(5);
             using var antwort = await klient.PostAsJsonAsync("api/generate", OllamaSprachmodell.Rumpf(einstellungen,
-                OllamaSprachmodell.Anweisung(Vorlauftext, kategorien), maxToken: 1), abbruch);
+                OllamaSprachmodell.Anweisung(Vorlauftext, kategorien), maxToken: 1, kategorien), abbruch);
             return antwort.IsSuccessStatusCode;
         }
         catch (Exception fehler) when (!abbruch.IsCancellationRequested)

@@ -20,6 +20,17 @@ public sealed class SchluesselwortregelnTests
     [InlineData("Nach dem Wasserschaden putzen", "reinigung")]
     [InlineData("Umzug am Samstag, ein paar Kisten", "transporthilfe")]
     [InlineData("Regal an der Wand montieren", "kleine-reparatur")]
+    // Ergänzungen aus der Messung mit 300 Alltagstexten: Mundart, Französisch, Alltagswörter
+    [InlineData("Unsere Kellertür lässt sich nicht mehr aufsperren", "schluesseldienst")]
+    [InlineData("Ds Liecht im Gang geit nümm", "sanitaer-elektro")]
+    [InlineData("Mein Roller startet nicht mehr", "pannenhilfe")]
+    [InlineData("Ich habe eine Waschmaschine gekauft und brauche Hilfe beim Hochtragen", "transporthilfe")]
+    [InlineData("Ich bekomme keine Nachrichten mehr auf WhatsApp", "it-soforthilfe")]
+    [InlineData("Nach dem Umzug muss die alte Wohnung sauber sein", "reinigung")]
+    [InlineData("Kann mir jemand Katzenfutter vom Laden mitbringen?", "lieferdienst")]
+    [InlineData("Wer kann kurz auf meine Kinder aufpassen, ich muss zum Zahnarzt?", "nachbarschaftshilfe")]
+    [InlineData("Ich muss aufs Amt und verstehe die Formulare nicht, wer kommt mit?", "begleitung")]
+    [InlineData("Nous déménageons samedi", "transporthilfe")]
     public void Eindeutige_Schluesselwoerter_ergeben_die_Kategorie(string freitext, string kennung) =>
         Assert.Equal(kennung, Schluesselwortregeln.Anwenden(freitext)?.Kennung);
 

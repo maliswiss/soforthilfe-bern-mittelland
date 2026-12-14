@@ -69,6 +69,7 @@ PostGIS läuft als Erweiterung des Datenbankdienstes im eigenen Container und is
 | xUnit v3 mit Microsoft Testing Platform | Einheitentests des Backends | Apache-2.0 | https://github.com/xunit/xunit |
 | Gitleaks | Suche nach Geheimnissen | MIT | https://github.com/gitleaks/gitleaks |
 | OWASP ZAP | Sicherheitsscans | Apache-2.0 | https://github.com/zaproxy/zaproxy |
+| k6 (Grafana Labs) | Lasttest und Ausfalltest auf dem eigenen Rechner, mit winget installiert, nicht im Repository | AGPL-3.0 | https://github.com/grafana/k6 |
 
 ## Daten
 
