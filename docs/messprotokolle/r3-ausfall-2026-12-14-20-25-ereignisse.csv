@@ -1,0 +1,7 @@
+﻿"Sekunde";"Uhrzeit";"Ereignis"
+"0";"20:25:15";"Start: 20 gleichzeitig Nutzende, beide Instanzen erreichbar"
+"61";"20:26:15";"api-2 abrupt beendet (docker kill)"
+"68";"20:26:22";"Lastverteiler meldet api-2: DOWN"
+"181";"20:28:16";"api-2 wieder gestartet"
+"186";"20:28:21";"Lastverteiler meldet api-2: UP"
+"307";"20:30:21";"Ende des Tests"

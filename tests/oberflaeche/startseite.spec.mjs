@@ -12,6 +12,13 @@ test('Notfallband mit 144 steht auf jeder Seite', async ({ page }) => {
   }
 });
 
+test('Eine unbekannte Adresse zeigt «Seite nicht gefunden» mit Weg zur Startseite', async ({ page }) => {
+  await page.goto('/gibt-es-nicht');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seite nicht gefunden');
+  await page.getByRole('link', { name: 'Zur Startseite' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('Startseite zeigt zehn Kategorien, kostenlose sind gekennzeichnet', async ({ page }) => {
   const fehler = konsoleBeobachten(page);
   await page.goto('/');

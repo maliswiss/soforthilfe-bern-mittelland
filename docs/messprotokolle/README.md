@@ -21,6 +21,17 @@ Protokoll des Lasttests mit k6, erzeugt mit [`lasttest.ps1`](../../tests/last/la
 
 Für Release 3 gilt Messung 2.
 
+## Ausfalltest (Release 3)
+
+Protokoll des Ausfalltests, erzeugt mit [`ausfalltest.ps1`](../../tests/last/ausfalltest.ps1): 20 gleichzeitig Nutzende, nach einer Minute fällt `api-2` abrupt aus, nach drei Minuten startet sie wieder.
+
+| Messung | Datum | Protokoll | Verlauf | Ergebnis |
+|---|---|---|---|---|
+| 1, vor der Korrektur | 14.12.2026, 20:25 | [Protokoll](r3-ausfall-2026-12-14.md) | [Verlauf](r3-ausfall-2026-12-14-20-25.csv), [Ereignisse](r3-ausfall-2026-12-14-20-25-ereignisse.csv) | 0 Fehler, längste Anfrage 30,3 s |
+| 2, nach der Korrektur | 14.12.2026, 20:40 | [Protokoll](r3-ausfall-2026-12-14.md) | [Verlauf](r3-ausfall-2026-12-14-20-39.csv), [Ereignisse](r3-ausfall-2026-12-14-20-39-ereignisse.csv) | 0 Fehler, längste Anfrage 4,4 s |
+
+Für Release 3 gilt Messung 2.
+
 ## Aufbau
 
 | Datei | Inhalt |

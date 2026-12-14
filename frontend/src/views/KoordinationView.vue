@@ -306,7 +306,7 @@ const entsperren = (profil) =>
             <h3 class="text-xl">{{ profil.name }}</h3>
             <p class="mt-1 text-sm text-grau">
               {{ profil.typ === 1 ? t('profil.betrieb') : t('profil.privatperson') }} · {{ profil.plz }} {{ profil.ort }} ·
-              {{ t('koordination.einsaetze', { anzahl: profil.anzahlEinsaetze, laufend: profil.laufendeEinsaetze }) }}
+              {{ t('koordination.einsaetze', { anzahl: profil.anzahlEinsaetze, laufend: profil.laufendeEinsaetze }, profil.anzahlEinsaetze) }}
             </p>
           </div>
           <span

@@ -83,8 +83,8 @@ const routen = [
   { path: '/nutzungsbedingungen', name: 'nutzungsbedingungen', component: () => import('../views/NutzungsbedingungenView.vue') },
   { path: '/datenschutz', name: 'datenschutz', component: () => import('../views/DatenschutzView.vue') },
   { path: '/notfall', name: 'notfall', component: () => import('../views/NotfallView.vue') },
-  // Unbekannte Pfade führen zur Startseite
-  { path: '/:pfad(.*)*', redirect: { name: 'startseite' } }
+  // Unbekannte Pfade: Hinweis «Seite nicht gefunden» mit Weg zur Startseite
+  { path: '/:pfad(.*)*', name: 'nicht-gefunden', component: () => import('../views/NichtGefundenView.vue') }
 ];
 
 const router = createRouter({

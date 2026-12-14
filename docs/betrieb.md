@@ -33,6 +33,8 @@ Traefik nimmt eine Instanz, deren Zustandsprüfung fehlschlägt, selbst aus der 
 3. Meldet das Protokoll keine Datenbankstörung, die Instanz neu starten: `docker compose --profile plattform restart api-2`.
 4. In der Übersicht prüfen, dass die Instanz wieder `UP` ist; Traefik verteilt danach wieder auf beide.
 
+Läuft die Überwachung, meldet der Alertmanager den Ausfall nach etwa einer Minute per Telegram («InstanzAusgefallen») und nach dem Neustart die Behebung. Wie sich ein Ausfall unter Last verhält, prüft `powershell -ExecutionPolicy Bypass -File tests/last/ausfalltest.ps1` ([Messprotokoll](messprotokolle/r3-ausfall-2026-12-14.md)).
+
 Sind beide Instanzen `DOWN`, antwortet Traefik mit `503 Service Unavailable`. Meist ist dann die Datenbank nicht erreichbar, weil `/health/ready` auch sie prüft: `docker compose --profile plattform ps datenbank` muss `healthy` zeigen, sonst zuerst die Datenbank wieder starten (`docker compose --profile plattform up -d datenbank`).
 
 ## Sicherung
@@ -172,4 +174,12 @@ Die CI prüft Sicherung und Alarmregeln bei jedem Push im Job «Containerplattfo
 
 Die Datenbank der Plattform bleibt bei beiden Tests unberührt.
 
-Der Lasttest mit k6 läuft nicht in der CI, sondern auf dem eigenen Rechner gegen die laufende Plattform: `powershell -ExecutionPolicy Bypass -File tests/last/lasttest.ps1` ([Messprotokoll](messprotokolle/r3-last-2026-12-14.md), [Skalierung](containerplattform.md#skalierung)).
+Der Lasttest mit k6 läuft nicht in der CI, sondern auf dem eigenen Rechner gegen die laufende Plattform ([Messprotokoll](messprotokolle/r3-last-2026-12-14.md), [Skalierung](containerplattform.md#skalierung)):
+
+```powershell
+winget install k6 --source winget
+powershell -ExecutionPolicy Bypass -File tests/last/lasttest.ps1
+powershell -ExecutionPolicy Bypass -File tests/last/lasttest.ps1 -NurGrenze
+```
+
+Das Skript liest das Passwort der Testkonten aus der lokalen `.env`, zeigt es nie an und speichert es nicht. Das Ergebnis erscheint als Tabelle und als CSV im Ordner Downloads; mit `-NurGrenze` laufen nur die Stufen der Belastungsgrenze.

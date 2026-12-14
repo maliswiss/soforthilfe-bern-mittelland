@@ -45,6 +45,11 @@
     "konten": "Comptes et rôles",
     "regionen": "Régions"
   },
+  "nichtGefunden": {
+    "titel": "Page introuvable",
+    "text": "Cette adresse n’existe pas sur la plateforme. Elle contient peut-être une faute de frappe.",
+    "startseite": "Vers la page d’accueil"
+  },
   "notfall": {
     "titel": "Veuillez appeler immédiatement le 144",
     "text": "Votre description contient des signes d’une urgence médicale aiguë. La mise en relation a donc été arrêtée.",
@@ -138,6 +143,7 @@
     "sucheHilfeText": "Décrire ma demande",
     "bieteHilfe": "J’offre mon aide",
     "bieteHilfeText": "Créer un profil",
+    "bieteHilfeTextHelfende": "Demandes et interventions",
     "frageText": "Choisissez une catégorie ou décrivez votre demande avec vos propres mots, en français ou en allemand.",
     "vertrauenGeprueft": "Vérifié",
     "vertrauenGeschuetzt": "Protégé",
@@ -238,6 +244,7 @@
     "registrierenUmZuSehen": "S’inscrire pour voir les noms et envoyer une demande",
     "weiterTitel": "Continuer avec une demande",
     "weiterText": "Avec un compte, vous voyez les noms et pouvez envoyer une demande. Dès que quelqu’un accepte, les numéros de téléphone des deux parties sont communiqués et l’intervention passe par la plateforme jusqu’à l’évaluation.",
+    "weiterTextAngemeldet": "Enregistrez la demande avec l’adresse et le créneau. Dès que quelqu’un accepte, les numéros de téléphone des deux parties sont communiqués et l’intervention passe par la plateforme jusqu’à l’évaluation.",
     "kontoErstellen": "Créer un compte et débloquer les informations",
     "anfrageErfassen": "Saisir la demande",
     "kategorieWaehlen": "Veuillez choisir"
@@ -427,7 +434,7 @@
     "suchen": "Rechercher un nom, un NPA ou une localité",
     "keineHelfenden": "Aucun profil correspondant.",
     "mehrHelfende": "{anzahl} autres profils ; veuillez affiner la recherche.",
-    "einsaetze": "{anzahl} interventions, dont {laufend} en cours",
+    "einsaetze": "aucune intervention | 1 intervention, dont {laufend} en cours | {anzahl} interventions, dont {laufend} en cours",
     "sperren": "Bloquer le profil",
     "sperrenFrage": "Voulez-vous vraiment bloquer le profil de {name} ?",
     "sperrenFolgen": "Le profil n’apparaîtra plus dans aucune proposition. La personne voit le motif dans son profil.",
@@ -569,6 +576,10 @@
     "unterwegsStand": "{name} est en route vers vous."
   },
   "helfen": {
+    "freigabe0": "Votre profil n’est pas encore validé. Soumettez un justificatif ; après la vérification par la coordination, vous recevrez des demandes de votre zone d’intervention.",
+    "freigabe1": "La coordination vérifie vos indications. Vous recevrez ensuite des demandes de votre zone d’intervention.",
+    "freigabe3": "Votre justificatif a été refusé. Soumettez un nouveau justificatif afin que la coordination puisse valider votre profil.",
+    "zumProfil": "Vers le profil d’aidant·e",
     "titel1": "Bienvenue chez",
     "titel2": "Soforthilfe",
     "untertitel": "Aider ensemble. Rapidement et simplement.",
@@ -838,7 +849,10 @@
     "einleitung": "Une nouvelle région se crée ici en cours d’exploitation, sans déploiement. Les régions désactivées n’acceptent ni inscriptions ni connexions ; leurs données sont conservées.",
     "zuSprachen": "Vers les langues de l’interface",
     "liste": "Régions existantes",
-    "zahlen": "{gemeinden} communes · {konten} comptes · {profile} profils d’aidant·e · {anfragen} demandes",
+    "anzahlGemeinden": "aucune commune | 1 commune | {anzahl} communes",
+    "anzahlKonten": "aucun compte | 1 compte | {anzahl} comptes",
+    "anzahlProfile": "aucun profil d’aidant·e | 1 profil d’aidant·e | {anzahl} profils d’aidant·e",
+    "anzahlAnfragen": "aucune demande | 1 demande | {anzahl} demandes",
     "aktiv": "active",
     "inaktiv": "désactivée",
     "einschalten": "Activer",

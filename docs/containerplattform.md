@@ -109,9 +109,10 @@ Traefik prüft jede Instanz selbst und schickt Anfragen nur an Instanzen, die be
 | Zustandsprüfung | `GET /health/ready` alle 5 Sekunden, Antwort innert 3 Sekunden | `/health/ready` meldet bereit, wenn Schnittstelle und Datenbank antworten; sonst gilt die Instanz als ausgefallen und erhält keinen Verkehr |
 | Rückkehr | ausgefallene Instanzen alle 2 Sekunden | sobald die Prüfung wieder gelingt, verteilt Traefik wieder auf beide |
 | Wiederholung | Middleware `wiederholung`, höchstens 3 Versuche, Abstand ab 100 Millisekunden | kommt keine Verbindung zustande oder bricht sie vor der Antwort ab, geht die Anfrage an die andere Instanz; eine Antwort der Schnittstelle, auch eine Fehlermeldung, wird nie wiederholt |
+| Verbindungsaufbau | `serversTransport` `schnittstelle`, `dialTimeout` 2 Sekunden | ist eine Instanz abrupt ausgefallen, gilt der Verbindungsversuch nach 2 Sekunden als gescheitert (statt nach den vorgegebenen 30 Sekunden), und die Wiederholung greift sofort |
 | Beide ausgefallen | | Traefik antwortet mit `503 Service Unavailable` |
 
-Die Zustandsprüfung erkennt eine ausgefallene Instanz spätestens nach einer Runde (5 Sekunden plus 3 Sekunden Wartezeit); in dieser Zeit fängt die Wiederholung Anfragen an eine nicht erreichbare Instanz ab. Den Zustand jeder Instanz zeigt die Übersicht von Traefik unter `http://localhost:8081` (Dienst `api@file`, Spalte «Status»). Was im Betrieb bei einem Ausfall zu tun ist, steht in [betrieb.md](betrieb.md#ausfall-einer-instanz).
+Die Zustandsprüfung erkennt eine ausgefallene Instanz spätestens nach einer Runde (5 Sekunden plus 3 Sekunden Wartezeit); in dieser Zeit fängt die Wiederholung Anfragen an eine nicht erreichbare Instanz ab. Im Ausfalltest vom 14.12.2026 ([Messprotokoll](messprotokolle/r3-ausfall-2026-12-14.md)) erkannte Traefik den abrupten Ausfall von `api-2` nach 3 Sekunden; 13 028 Anfragen von 20 gleichzeitig Nutzenden blieben ohne Fehler. Den Zustand jeder Instanz zeigt die Übersicht von Traefik unter `http://localhost:8081` (Dienst `api@file`, Spalte «Status»). Was im Betrieb bei einem Ausfall zu tun ist, steht in [betrieb.md](betrieb.md#ausfall-einer-instanz).
 
 ## Konfiguration
 

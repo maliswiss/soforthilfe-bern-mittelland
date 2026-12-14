@@ -82,6 +82,16 @@ const umschalten = (region) =>
       ? t('regionen.ausgeschaltet', { name: regionKurzname(region.name) })
       : t('regionen.eingeschaltet', { name: regionKurzname(region.name) });
   });
+
+// Zähler einer Region mit Einzahl und Mehrzahl, zum Beispiel «1 Helferprofil · 9 Anfragen»
+function zahlen(region) {
+  return [
+    t('regionen.anzahlGemeinden', { anzahl: region.anzahlGemeinden }, region.anzahlGemeinden),
+    t('regionen.anzahlKonten', { anzahl: region.anzahlKonten }, region.anzahlKonten),
+    t('regionen.anzahlProfile', { anzahl: region.anzahlHelferprofile }, region.anzahlHelferprofile),
+    t('regionen.anzahlAnfragen', { anzahl: region.anzahlAnfragen }, region.anzahlAnfragen),
+  ].join(' · ');
+}
 </script>
 
 <template>
@@ -104,7 +114,7 @@ const umschalten = (region) =>
             <h3 class="text-xl">{{ regionKurzname(region.name) }}</h3>
             <p class="mt-1 text-sm text-grau">
               <code>{{ region.kennung }}</code> ·
-              {{ t('regionen.zahlen', { gemeinden: region.anzahlGemeinden, konten: region.anzahlKonten, profile: region.anzahlHelferprofile, anfragen: region.anzahlAnfragen }) }}
+              {{ zahlen(region) }}
             </p>
           </div>
           <span class="chip text-xs sm:text-sm" :class="region.aktiv ? 'bg-erfolg-blass text-erfolg' : 'bg-[#f1f3f0] text-grau'">

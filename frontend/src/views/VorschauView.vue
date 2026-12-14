@@ -203,7 +203,7 @@ async function suchen() {
 
     <div class="karte mt-6 max-w-2xl">
       <h2 class="text-xl">{{ t('vorschau.weiterTitel') }}</h2>
-      <p class="mt-2 text-grau">{{ t('vorschau.weiterText') }}</p>
+      <p class="mt-2 text-grau">{{ ergebnis.angemeldet ? t('vorschau.weiterTextAngemeldet') : t('vorschau.weiterText') }}</p>
       <div class="mt-4 flex flex-wrap gap-3">
         <!-- Massgebend ist die Antwort der Schnittstelle, auch bei abgelaufener Sitzung -->
         <template v-if="!ergebnis.angemeldet">

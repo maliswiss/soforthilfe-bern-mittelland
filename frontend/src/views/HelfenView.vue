@@ -196,6 +196,16 @@ const datum = (wert) => new Date(wert).toLocaleDateString(kultur(), { dateStyle:
 
   <SperrHinweis v-if="profil?.verifizierung === 4" :grund="profil.sperrgrund ?? ''" class="mt-5" />
 
+  <!-- Noch nicht freigegeben: Anfragen kommen erst nach der Prüfung durch die Koordination -->
+  <p
+    v-if="profil && [0, 1, 3].includes(profil.verifizierung)"
+    class="mt-5 rounded-xl border-l-4 border-tanne bg-tanne-blass px-4 py-3 text-sm text-tinte"
+    data-test="freigabe-hinweis"
+  >
+    {{ t(`helfen.freigabe${profil.verifizierung}`) }}
+    <RouterLink v-if="profil.verifizierung !== 1" :to="{ name: 'helferprofil' }" class="underline underline-offset-2">{{ t('helfen.zumProfil') }}</RouterLink>
+  </p>
+
   <HinweisFeld v-if="meldung" :meldung="meldung" class="mt-5 rounded-xl" />
   <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" class="mt-5 rounded-xl" />
 

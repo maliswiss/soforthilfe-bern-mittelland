@@ -76,9 +76,9 @@ watch(
   { immediate: true }
 );
 
-// Titel des Browserfensters folgt der Region
+// Titel des Browserfensters folgt der angezeigten Region (Plattformbetrieb: alle Regionen)
 watch(
-  () => konto.regionName,
+  () => regionAnzeige.value,
   (region) => {
     document.title = `Soforthilfe ${region}`;
   },
@@ -120,9 +120,10 @@ const navAktiv = 'bg-tanne-blass text-tanne';
           </span>
         </RouterLink>
 
+        <!-- Der Plattformbetrieb hat die meisten Menüpunkte; sein Menü steht darum immer in einer eigenen Zeile -->
         <nav
-          class="order-3 flex w-full flex-wrap items-center gap-1 rounded-[22px] p-1.5 text-[15px] shadow-[0_2px_10px_rgba(19,59,51,0.08)] md:order-none md:w-auto"
-          :class="startseite ? 'bg-white' : 'bg-white/60 backdrop-blur-xl'"
+          class="order-3 flex w-full flex-wrap items-center gap-1 rounded-[22px] p-1.5 text-[15px] shadow-[0_2px_10px_rgba(19,59,51,0.08)]"
+          :class="[startseite ? 'bg-white' : 'bg-white/60 backdrop-blur-xl', konto.istPlattformbetrieb ? '' : 'md:order-none md:w-auto']"
           :aria-label="t('kopf.navigation')"
         >
           <template v-if="konto.angemeldet">

@@ -45,6 +45,11 @@
     "konten": "Konten und Rollen",
     "regionen": "Regionen"
   },
+  "nichtGefunden": {
+    "titel": "Seite nicht gefunden",
+    "text": "Diese Adresse gibt es auf der Plattform nicht. Vielleicht enthält sie einen Tippfehler.",
+    "startseite": "Zur Startseite"
+  },
   "notfall": {
     "titel": "Bitte sofort 144 anrufen",
     "text": "Ihre Beschreibung enthält Hinweise auf einen akuten gesundheitlichen Notfall. Die Vermittlung wurde deshalb gestoppt.",
@@ -138,6 +143,7 @@
     "sucheHilfeText": "Anliegen schildern",
     "bieteHilfe": "Ich biete Hilfe",
     "bieteHilfeText": "Profil anlegen",
+    "bieteHilfeTextHelfende": "Anfragen und Einsätze",
     "frageText": "Wählen Sie eine Kategorie oder beschreiben Sie Ihr Anliegen in eigenen Worten, auf Deutsch oder Französisch.",
     "vertrauenGeprueft": "Geprüft",
     "vertrauenGeschuetzt": "Geschützt",
@@ -238,6 +244,7 @@
     "registrierenUmZuSehen": "Registrieren, um Namen zu sehen und anzufragen",
     "weiterTitel": "Weiter mit einer Anfrage",
     "weiterText": "Mit einem Konto sehen Sie die Namen und können eine Anfrage senden. Sobald jemand zusagt, werden die Telefonnummern beider Seiten freigegeben, und der Einsatz läuft über die Plattform bis zur Bewertung.",
+    "weiterTextAngemeldet": "Erfassen Sie die Anfrage mit Adresse und Zeitfenster. Sobald jemand zusagt, werden die Telefonnummern beider Seiten freigegeben, und der Einsatz läuft über die Plattform bis zur Bewertung.",
     "kontoErstellen": "Konto erstellen und Angaben freischalten",
     "anfrageErfassen": "Anfrage erfassen",
     "kategorieWaehlen": "Bitte wählen"
@@ -427,7 +434,7 @@
     "suchen": "Name, Postleitzahl oder Ort suchen",
     "keineHelfenden": "Kein passendes Profil gefunden.",
     "mehrHelfende": "{anzahl} weitere Profile; bitte grenzen Sie die Suche ein.",
-    "einsaetze": "{anzahl} Einsätze, davon {laufend} laufend",
+    "einsaetze": "keine Einsätze | 1 Einsatz, davon {laufend} laufend | {anzahl} Einsätze, davon {laufend} laufend",
     "sperren": "Profil sperren",
     "sperrenFrage": "Profil von {name} wirklich sperren?",
     "sperrenFolgen": "Das Profil erscheint danach in keinem Vorschlag mehr. Die Person sieht den Grund in ihrem Profil.",
@@ -569,6 +576,10 @@
     "unterwegsStand": "{name} ist unterwegs zu Ihnen."
   },
   "helfen": {
+    "freigabe0": "Ihr Profil ist noch nicht freigegeben. Reichen Sie einen Nachweis ein; nach der Prüfung durch die Koordination erhalten Sie Anfragen aus Ihrem Einsatzgebiet.",
+    "freigabe1": "Die Koordination prüft Ihre Angaben. Danach erhalten Sie Anfragen aus Ihrem Einsatzgebiet.",
+    "freigabe3": "Ihr Nachweis wurde abgelehnt. Reichen Sie einen neuen Nachweis ein, damit die Koordination Ihr Profil freigeben kann.",
+    "zumProfil": "Zum Helferprofil",
     "titel1": "Willkommen bei",
     "titel2": "Soforthilfe",
     "untertitel": "Gemeinsam helfen. Schnell und unkompliziert.",
@@ -838,7 +849,10 @@
     "einleitung": "Eine neue Region entsteht hier im laufenden Betrieb, ohne Deployment. Ausgeschaltete Regionen nehmen keine Registrierungen und Anmeldungen an; ihre Daten bleiben erhalten.",
     "zuSprachen": "Zu den Sprachen der Oberfläche",
     "liste": "Bestehende Regionen",
-    "zahlen": "{gemeinden} Gemeinden · {konten} Konten · {profile} Helferprofile · {anfragen} Anfragen",
+    "anzahlGemeinden": "keine Gemeinden | 1 Gemeinde | {anzahl} Gemeinden",
+    "anzahlKonten": "keine Konten | 1 Konto | {anzahl} Konten",
+    "anzahlProfile": "keine Helferprofile | 1 Helferprofil | {anzahl} Helferprofile",
+    "anzahlAnfragen": "keine Anfragen | 1 Anfrage | {anzahl} Anfragen",
     "aktiv": "aktiv",
     "inaktiv": "ausgeschaltet",
     "einschalten": "Einschalten",

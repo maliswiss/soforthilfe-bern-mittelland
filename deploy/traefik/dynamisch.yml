@@ -35,11 +35,19 @@ http:
         servers:
           - url: "http://api-1:8080"
           - url: "http://api-2:8080"
+        serversTransport: schnittstelle
 
     frontend:
       loadBalancer:
         servers:
           - url: "http://frontend:8080"
+
+  serversTransports:
+    # Fällt eine Instanz abrupt aus, gilt ein Verbindungsversuch nach 2 Sekunden als gescheitert (statt nach den
+    # vorgegebenen 30 Sekunden); die Wiederholung schickt die Anfrage dann an die andere Instanz.
+    schnittstelle:
+      forwardingTimeouts:
+        dialTimeout: 2s
 
   middlewares:
     # Nur wenn keine Verbindung zur Instanz zustande kommt oder sie vor der Antwort abbricht, höchstens drei

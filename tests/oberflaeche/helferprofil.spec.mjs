@@ -50,6 +50,10 @@ test('Helfende richten nach der Registrierung ihr Profil ein und reichen einen N
   await page.getByRole('button', { name: 'Nachweis einreichen' }).click();
   await expect(page.getByRole('status')).toHaveText('Der Nachweis liegt bei der Koordination zur Prüfung.');
   await expect(page.locator('[data-test=verifizierungsstand]')).toHaveText('Aktueller Stand: in Prüfung');
+  // Auf der Seite «Helfen» steht, dass Anfragen erst nach der Prüfung kommen
+  await page.getByRole('link', { name: 'Helfen', exact: true }).click();
+  await expect(page.locator('[data-test=freigabe-hinweis]')).toHaveText('Die Koordination prüft Ihre Angaben. Danach erhalten Sie Anfragen aus Ihrem Einsatzgebiet.');
+  await page.getByRole('link', { name: 'Helferprofil', exact: true }).click();
   const liste = page.locator('[data-test=nachweise] li');
   await expect(liste).toHaveCount(1);
   await expect(liste.first()).toContainText('Bestätigte Telefonnummer');

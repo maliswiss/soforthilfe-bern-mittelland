@@ -156,7 +156,7 @@ async function hilfeFinden() {
         >
           <img :src="bildHilfeAnbieten" alt="" width="64" height="64" class="mx-auto h-16 w-16" />
           <span class="mt-1.5 block font-titel font-semibold text-tanne">{{ t('start.bieteHilfe') }}</span>
-          <span class="block text-sm text-grau">{{ t('start.bieteHilfeText') }}</span>
+          <span class="block text-sm text-grau">{{ konto.istHelfende ? t('start.bieteHilfeTextHelfende') : t('start.bieteHilfeText') }}</span>
           <span class="mx-auto mt-2.5 grid h-7.5 w-7.5 place-items-center rounded-full bg-tanne text-white"><Ikone name="arrow-right" :groesse="16" /></span>
         </RouterLink>
       </div>
