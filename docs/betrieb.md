@@ -171,3 +171,5 @@ Die CI prüft Sicherung und Alarmregeln bei jedem Push im Job «Containerplattfo
 | [`deploy/prometheus/regeln.test.yml`](../deploy/prometheus/regeln.test.yml) | jede Alarmregel mit erfundenen Messreihen: Bedingung, Wartezeit, Merkmale und Texte; kein Alarm unter der Schwelle (2 Prozent Serverfehler) und keiner für das Ziel `schnittstelle` | `docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/regeln.test.yml` |
 
 Die Datenbank der Plattform bleibt bei beiden Tests unberührt.
+
+Der Lasttest mit k6 läuft nicht in der CI, sondern auf dem eigenen Rechner gegen die laufende Plattform: `powershell -ExecutionPolicy Bypass -File tests/last/lasttest.ps1` ([Messprotokoll](messprotokolle/r3-last-2026-12-14.md), [Skalierung](containerplattform.md#skalierung)).

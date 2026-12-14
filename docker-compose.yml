@@ -61,6 +61,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-soforthilfe}
       POSTGRES_USER: ${POSTGRES_USER:-soforthilfe}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD in der .env setzen}
+      # Höchstens so viele Datenbankverbindungen je Instanz; zwei Instanzen bleiben so unter der Grenze von PostgreSQL
+      # (100). Mehr Instanzen brauchen einen kleineren Wert oder eine höhere Grenze.
+      POSTGRES_POOL_GROESSE: ${POSTGRES_POOL_GROESSE:-40}
       JWT_KEY: ${JWT_KEY:?JWT_KEY in der .env setzen}
       JWT_ISSUER: ${JWT_ISSUER:-soforthilfe}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-soforthilfe}
@@ -171,9 +174,10 @@ services:
     volumes:
       - ./deploy/alertmanager:/etc/alertmanager:ro
       - alertmanager:/alertmanager
-    # Token und Chat-ID nur im Arbeitsspeicher, nie auf der Festplatte.
+    # Token und Chat-ID nur im Arbeitsspeicher, nie auf der Festplatte. Der Alertmanager läuft als Benutzer «nobody»
+    # (65534); ohne diese Angaben gehört der Ordner je nach Docker-Version root, und start.sh kann nicht schreiben.
     tmpfs:
-      - /run/alertmanager
+      - /run/alertmanager:uid=65534,gid=65534,mode=0700
 
 volumes:
   datenbank:

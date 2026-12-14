@@ -1,6 +1,6 @@
 # Messprotokolle
 
-Protokolle der Messung des Matchings, erzeugt mit [`messen.mjs`](../../tests/messprotokoll/messen.mjs). Ziel, Testfälle, Kriterien und die Auswertung der Ergebnisse beschreibt [messung-matching.md](../messung-matching.md).
+Protokolle der Messungen. Das Matching wurde gemessen mit [`messen.mjs`](../../tests/messprotokoll/messen.mjs). Ziel, Testfälle, Kriterien und die Auswertung der Ergebnisse beschreibt [messung-matching.md](../messung-matching.md).
 
 | Messung | Datum | Protokoll | Tabellen | Ergebnis |
 |---|---|---|---|---|
@@ -9,6 +9,17 @@ Protokolle der Messung des Matchings, erzeugt mit [`messen.mjs`](../../tests/mes
 | 3, nach den Korrekturen | 25.11.2026, 08:27 | [Protokoll](r2-matching-2026-11-25-08-27.md) | [Fälle](r2-matching-2026-11-25-08-27.csv), [Zusatzfälle](r2-matching-2026-11-25-08-27-zusatz.csv) | 20 von 20 geeignet, 4 von 4 Notfälle gestoppt; Zusatzfälle ohne Fehler |
 
 Für die Abnahme von Release 2 gilt Messung 3.
+
+## Lasttest (Release 3)
+
+Protokoll des Lasttests mit k6, erzeugt mit [`lasttest.ps1`](../../tests/last/lasttest.ps1); Szenario, Zielwerte und Befunde beschreibt das Protokoll selbst.
+
+| Messung | Datum | Protokoll | Tabelle | Ergebnis |
+|---|---|---|---|---|
+| 1, vor der Korrektur | 14.12.2026, 14:51 | [Protokoll](r3-last-2026-12-14.md) | [Stufen](r3-last-2026-12-14-14-51.csv) | Nutzung ohne Fehler; Belastungsgrenze mit zwei Instanzen bis 8,18 % Fehler |
+| 2, nach der Korrektur | 14.12.2026, 15:24 | [Protokoll](r3-last-2026-12-14.md) | [Stufen](r3-last-2026-12-14-15-24.csv) | alle zehn Stufen ohne Fehler, Zielwerte erfüllt |
+
+Für Release 3 gilt Messung 2.
 
 ## Aufbau
 

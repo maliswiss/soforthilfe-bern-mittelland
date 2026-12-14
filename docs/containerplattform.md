@@ -46,6 +46,18 @@ Beide Instanzen sind zustandslos: Das Token trägt die Anmeldung, alle Daten lie
 
 Der Anmeldeschutz zählt Fehlversuche je Instanz im Arbeitsspeicher ([anmeldung-und-rollen.md](anmeldung-und-rollen.md)); mit zwei Instanzen sind darum höchstens doppelt so viele Fehlversuche möglich, bevor beide sperren.
 
+## Skalierung
+
+Weil beide Instanzen zustandslos sind, lässt sich die Schnittstelle um weitere Instanzen ergänzen: ein Eintrag in `docker-compose.yml` nach dem Muster von `api-2` und eine Zeile unter `servers` in [`deploy/traefik/dynamisch.yml`](../deploy/traefik/dynamisch.yml). Begrenzt wird die Zahl der Instanzen durch die Verbindungen zur Datenbank: Jede Instanz öffnet höchstens `POSTGRES_POOL_GROESSE` Verbindungen (Standard 40, [`DatenbankVerbindung.cs`](../backend/src/Soforthilfe.Datenzugriff/DatenbankVerbindung.cs)), PostgreSQL nimmt standardmässig 100 an. Es gilt:
+
+```
+POSTGRES_POOL_GROESSE × Anzahl Instanzen ≤ max_connections − Reserve
+```
+
+Mit zwei Instanzen sind das 2 × 40 = 80 Verbindungen; 20 bleiben für Sicherung, Wartung und die Echtzeit. Für eine dritte Instanz sinkt der Wert auf 25 oder `max_connections` wird erhöht. Ist der Vorrat einer Instanz voll, wartet eine Anfrage kurz auf eine freie Verbindung, statt die Datenbank zu überlasten.
+
+Der Lasttest vom 14.12.2026 ([Messprotokoll](messprotokolle/r3-last-2026-12-14.md)) zeigt: Bei üblicher Nutzung mit bis zu 50 gleichzeitig Nutzenden antworten 95 % der Anfragen in höchstens 35 ms, ohne Fehler, und der Lastverteiler verteilt die Anfragen hälftig auf beide Instanzen. Auch an der Belastungsgrenze mit 200 gleichzeitig Nutzenden ohne Denkpause bleibt die Plattform fehlerfrei. Ohne die Begrenzung der Verbindungen traten dort mit zwei Instanzen bis zu 8 % Fehler auf.
+
 ## Echtzeit zwischen den Instanzen
 
 Ein Hinweis oder eine Chat-Nachricht entsteht in der Instanz, die die Anfrage bearbeitet; die Verbindung der empfangenden Person kann an der anderen Instanz hängen. PostgreSQL verteilt darum jede Sendung über den Kanal `echtzeit` (NOTIFY und LISTEN), ohne weiteren Dienst:
