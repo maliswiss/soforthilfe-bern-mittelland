@@ -40,6 +40,22 @@ Protokoll der Messung, erzeugt mit [`sicherungsmessung.ps1`](../../tests/sicheru
 |---|---|---|---|
 | 14.12.2026, 23:01 | [Protokoll](r3-sicherung-2026-12-14.md) | [Schritte](r3-sicherung-2026-12-14-23-01.csv), [Zeilen je Tabelle](r3-sicherung-2026-12-14-23-01-tabellen.csv) | Sicherung 5,6 s, Wiederherstellung gesamt 19,9 s, alle 17 Tabellen gleich, Alarm und Behebung per Telegram |
 
+## Gegenprobe der Sicherheitstests (Release 3)
+
+Protokoll der Gegenprobe, erzeugt mit [`gegenprobe.ps1`](../../tests/sicherheit/gegenprobe.ps1): die Tests nach OWASP mit unverändertem Code, mit drei absichtlichen Sicherheitsfehlern und nach dem Zurücknehmen.
+
+| Datum | Protokoll | Tabelle | Ergebnis |
+|---|---|---|---|
+| 15.12.2026, 21:20 | [Protokoll](r3-owasp-gegenprobe-2026-12-15.md) | [Tests](r3-owasp-gegenprobe-2026-12-15-21-20.csv) | 38 von 38, mit Fehlern 34 von 38, danach wieder 38 von 38 |
+
+## Punkt der Postleitzahl (Release 3)
+
+Protokoll der Messung, erzeugt mit [`plz-genauigkeit.mjs`](../../tests/messprotokoll/plz-genauigkeit.mjs): Abstand zwischen dem verwendeten Punkt einer Postleitzahl und ihren Teilen in anderen Gemeinden.
+
+| Datum | Protokoll | Tabelle | Ergebnis |
+|---|---|---|---|
+| 15.12.2026, 22:52 | [Protokoll](r3-plz-2026-12-15.md) | [Teile](r3-plz-2026-12-15-22-52.csv) | Bern/Mittelland: 90 von 166 Ortschaften in einer Gemeinde; kleinere Teile im Median 1,4 km entfernt, mit 1,3 % der Adressen |
+
 ## Verständniskette (Release 3)
 
 Protokoll der Messung der Verständniskette mit 525 festgelegten Sätzen in Deutsch, Mundart und Französisch über die Schnittstelle `/api/anfragen/verstehen`, mit dem lokalen Sprachmodell.

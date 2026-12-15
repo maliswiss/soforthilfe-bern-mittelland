@@ -1,0 +1,39 @@
+﻿Test;Vorher;MitFehlern;Nachher
+A01: Eine Rolle im Text der Registrierung wird nicht übernommen;bestanden;bestanden;bestanden
+A01: Fremde Anfragen bleiben verborgen, für andere Hilfesuchende und unbeteiligte Helfende;bestanden;bestanden;bestanden
+A01: Jeder Endpunkt ist ausdrücklich öffentlich oder verlangt eine Anmeldung;bestanden;FEHLGESCHLAGEN;bestanden
+A01: Kein Eingabemodell nimmt eine Adresse (URL) entgegen, die der Server aufrufen würde;bestanden;bestanden;bestanden
+A01: Mit einer Rolle ohne Berechtigung antwortet jeder Endpunkt mit 403;bestanden;FEHLGESCHLAGEN;bestanden
+A01: Ohne Token antwortet jeder geschützte Endpunkt mit 401;bestanden;bestanden;bestanden
+A02: Antworten nennen weder Server noch Laufzeit;bestanden;bestanden;bestanden
+A02: Container ohne Administratorrechte, Verwaltungsports nur auf dem eigenen Rechner;bestanden;bestanden;bestanden
+A02: Fehler antworten einheitlich ohne Stacktrace und ohne interne Meldungen;bestanden;bestanden;bestanden
+A02: Fremde Ursprünge erhalten keine CORS-Freigabe;bestanden;bestanden;bestanden
+A02: Keine Entwicklungs- und Verwaltungsoberflächen, keine Konfigurationsdateien erreichbar;bestanden;bestanden;bestanden
+A02: Lastverteiler: nur HTTPS, Sicherheitsköpfe, nur /api und /health an die Schnittstelle;bestanden;bestanden;bestanden
+A02: Oberfläche: strenge Content-Security-Policy, keine Versionsangabe von nginx;bestanden;FEHLGESCHLAGEN;bestanden
+A03: CI nur mit Aktionen von GitHub, Gitleaks mit Prüfsumme, Dependabot für alle Paketquellen;bestanden;bestanden;bestanden
+A03: Container-Images mit Versionsangabe, nie «latest»;bestanden;bestanden;bestanden
+A03: npm-Pakete mit fester Version und Sperrdatei, installiert genau nach Sperrdatei;bestanden;bestanden;bestanden
+A03: NuGet-Pakete mit fester Version;bestanden;bestanden;bestanden
+A04: Abgelaufene Tokens, fremder Herausgeber und fremde Zielgruppe werden abgewiesen;bestanden;FEHLGESCHLAGEN;bestanden
+A04: Passwörter verlassen die Schnittstelle nie, auch nicht als Hash;bestanden;bestanden;bestanden
+A04: Schlüssel und Passwörter nur in der lokalen .env, die Vorlage enthält Platzhalter;bestanden;bestanden;bestanden
+A04: Tokens mit HS256 signiert und höchstens 60 Minuten gültig;bestanden;bestanden;bestanden
+A05: Die Oberfläche setzt nie HTML aus Daten ein;bestanden;bestanden;bestanden
+A05: Eigenes SQL nur an geprüften Stellen, mit Parametern oder festen Texten;bestanden;bestanden;bestanden
+A05: Freitext mit HTML und SQL wird als Text gespeichert und unverändert zurückgegeben;bestanden;bestanden;bestanden
+A05: SQL in Anmeldung, Filtern und Suchfeldern wirkt nicht;bestanden;bestanden;bestanden
+A06: Anfragen nur mit gültiger Dringlichkeit und nur in der Region des Kontos;bestanden;bestanden;bestanden
+A06: Ein Notfall wird auch ohne Oberfläche gestoppt und nicht gespeichert;bestanden;bestanden;bestanden
+A06: Vom Gerät mitgesendete Felder wie Status, Betrag oder Konto übernimmt die Schnittstelle nicht;bestanden;bestanden;bestanden
+A07: Das Cookie der Echtzeit ist kurzlebig und für Skripte und fremde Seiten unzugänglich;bestanden;bestanden;bestanden
+A07: Das Token gilt nur im Kopf Authorization, nicht in der Adresse;bestanden;bestanden;bestanden
+A07: Nach dem Löschen des Kontos gilt das noch nicht abgelaufene Token nicht mehr;bestanden;bestanden;bestanden
+A08: Sicherungen werden bei jedem Lauf mit einer Wiederherstellungsprobe geprüft;bestanden;bestanden;bestanden
+A08: Veränderte, unsignierte und fremd signierte Tokens werden abgewiesen;bestanden;bestanden;bestanden
+A09: Alarme für Ausfall, Fehlerrate und Überwachung, mit Weiterleitung an den Betrieb;bestanden;bestanden;bestanden
+A09: Gesperrte Anmeldung, Rollenwechsel und Löschung stehen im Protokoll, ohne Adressen;bestanden;bestanden;bestanden
+A10: Die zentrale Fehlerbehandlung fängt jeden unerwarteten Fehler ab;bestanden;bestanden;bestanden
+A10: Unbekannte Kennungen und Pfade ergeben 404, falsche Methoden 405;bestanden;bestanden;bestanden
+A10: Ungültige, leere, verschachtelte und zu grosse Eingaben ergeben eine klare Antwort, nie einen Serverfehler;bestanden;bestanden;bestanden

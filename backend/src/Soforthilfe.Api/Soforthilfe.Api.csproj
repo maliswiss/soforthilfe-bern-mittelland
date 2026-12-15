@@ -10,6 +10,10 @@
     <!-- Anmeldung mit JWT -->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
 
+    <!-- Paketprüfung: JwtBearer bringt über Microsoft.IdentityModel.Tokens die Version 10.0.2 mit, die eine bekannte
+         Schwachstelle hat (GHSA-jhxf-6qff-p2jg); die korrigierte Version wird hier festgelegt. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+
     <!-- Nur für die Werkzeuge (dotnet ef), wird nicht mit der Anwendung ausgeliefert. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <PrivateAssets>all</PrivateAssets>

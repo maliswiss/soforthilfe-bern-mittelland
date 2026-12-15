@@ -9,7 +9,7 @@ Die Kennungen A01 bis A10 sind die Kategorien der OWASP Top 10, nicht die Anford
 | [`owasp-a01-a05.test.mjs`](../tests/api/owasp-a01-a05.test.mjs) | Prüfungen zu A01 bis A05 |
 | [`owasp-a06-a10.test.mjs`](../tests/api/owasp-a06-a10.test.mjs) | Prüfungen zu A06 bis A10 |
 
-Weitere Schnittstellentests prüfen einzelne Regeln ausführlich; sie stehen in der Tabelle je Kategorie.
+Weitere Schnittstellentests prüfen einzelne Regeln ausführlich; sie stehen in der Tabelle je Kategorie. Dass die Tests einen Fehler auch finden, zeigt die [Gegenprobe](messprotokolle/r3-owasp-gegenprobe-2026-12-15.md) mit drei absichtlich eingebauten Sicherheitsfehlern.
 
 ## A01 Fehlerhafte Zugriffskontrolle
 
@@ -44,6 +44,16 @@ Weitere Schnittstellentests prüfen einzelne Regeln ausführlich; sie stehen in 
 | CI nur mit Aktionen von GitHub; Gitleaks mit Prüfsumme | Prüfung von [`ci.yml`](../.github/workflows/ci.yml) |
 | Dependabot prüft NuGet, npm, GitHub Actions und Docker jede Woche | Prüfung von [`dependabot.yml`](../.github/dependabot.yml) |
 | Geheimnisprüfung vor jedem Commit und über die ganze Historie | Pre-Commit-Schutz mit Gitleaks; Job «Geheimnisprüfung (Gitleaks)» in der CI |
+
+### Paketprüfung
+
+Geprüft am 15.12.2026 mit `npm audit` in der Oberfläche und den Oberflächentests und mit `dotnet list package --vulnerable --include-transitive` für alle Projekte der Schnittstelle.
+
+| Quelle | Befund | Massnahme | Ergebnis |
+|---|---|---|---|
+| npm, Oberfläche | keine Schwachstelle; Dependabot schlägt neue Versionen von `vue`, `vue-router` und `@vitejs/plugin-vue` vor | `vue` 3.5.47, `vue-router` 5.7.0 und `@vitejs/plugin-vue` 6.1.1 übernommen, mit allen Tests | keine Schwachstelle |
+| npm, Oberflächentests | keine Schwachstelle | – | keine Schwachstelle |
+| NuGet | `Microsoft.Bcl.Cryptography` 10.0.2, mitgebracht von `Microsoft.IdentityModel.Tokens`, mit einer bekannten Schwachstelle (hoch, [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)) | Version 10.0.16 in der Projektdatei der Schnittstelle festgelegt | keine Schwachstelle |
 
 ## A04 Kryptografische Fehler
 
