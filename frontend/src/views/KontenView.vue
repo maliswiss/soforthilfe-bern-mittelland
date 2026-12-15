@@ -103,7 +103,8 @@ async function bestaetigen() {
       <label for="kontorolle" class="etikett">{{ t('konten.rolle') }}</label>
       <select id="kontorolle" v-model="rolle" class="feld">
         <option value="">{{ t('konten.alleRollen') }}</option>
-        <option v-for="r in [...vergebbar, 'Plattformbetrieb']" :key="r" :value="r">{{ t(`rollen.${r}`) }}</option>
+        <!-- Konten des Plattformbetriebs gehören zu keiner Region; nur der Plattformbetrieb sieht sie -->
+        <option v-for="r in alleRegionen ? [...vergebbar, 'Plattformbetrieb'] : vergebbar" :key="r" :value="r">{{ t(`rollen.${r}`) }}</option>
       </select>
     </div>
   </div>

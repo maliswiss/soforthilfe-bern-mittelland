@@ -186,11 +186,21 @@ test('Beanstandung: Kontakte beider Seiten, Hinweis an die Koordination, danach 
   assert.equal(zeile.helfende.telefon, '0315553114');
   assert.ok(stand.anzahlBeanstandungen >= 1);
 
+  // Vor der Klärung: beide Seiten sehen die Beanstandung als offen
+  assert.equal((await aufruf('GET', `/api/anfragen/${id}`, { token: suchende.token })).inhalt.beanstandungGeklaertAm, null);
+
   // Helfende und Anfragende können nicht klären
   assert.equal((await geklaert(helfer.token, id)).status, 403);
   assert.equal((await geklaert(suchende.token, id)).status, 403);
 
   assert.equal((await geklaert(dora, id)).status, 204);
+
+  // Nach der Klärung sehen die anfragende und die helfende Person, wann die Koordination geklärt hat
+  const nachher = (await aufruf('GET', `/api/anfragen/${id}`, { token: suchende.token })).inhalt;
+  assert.ok(nachher.beanstandungGeklaertAm, 'Anfrage zeigt die Klärung');
+  const einsatz = (await aufruf('GET', '/api/einsaetze', { token: helfer.token })).inhalt.find((e) => e.anfrageId === id);
+  assert.equal(einsatz.beanstandungGeklaertAm, nachher.beanstandungGeklaertAm, 'Einsatz zeigt dieselbe Klärung');
+
   assert.equal((await geklaert(dora, id)).status, 409, 'nur einmal');
   assert.equal((await uebersicht(dora)).beanstandungen.some((b) => b.anfrageId === id), false);
   assert.equal((await protokoll('Anfrage.BeanstandungGeklaert', id)).length, 1);

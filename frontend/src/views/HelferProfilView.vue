@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { kultur } from '../i18n';
+import { zeitpunkt } from '../i18n';
 import { holen, senden } from '../api/klient';
 import { betragLesen, prozentLesen } from '../api/betrag';
 import { istKostenpflichtig } from '../api/telefon';
@@ -68,9 +68,7 @@ function alsText(wert) {
   return wert === null || wert === undefined ? '' : String(wert);
 }
 
-function zeit(wert) {
-  return new Date(wert).toLocaleString(kultur(), { dateStyle: 'medium', timeStyle: 'short' });
-}
+const zeit = zeitpunkt;
 
 async function nachweiseLaden() {
   try {

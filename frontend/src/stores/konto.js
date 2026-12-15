@@ -115,10 +115,9 @@ export const useKonto = defineStore('konto', {
     },
 
     abmelden() {
-      // Die Region bleibt gewählt, damit die nächste Anmeldung in derselben Region beginnt
-      if (this.benutzer?.mandantSchluessel) {
-        this.regionWaehlen(this.benutzer.mandantSchluessel);
-      }
+      // Nach der Abmeldung gilt wieder die Pilotregion; die nächste Anmeldung nimmt die Region aus dem Konto,
+      // eine Registrierung aus der Postleitzahl.
+      this.regionWaehlen(standardregion);
       this.token = null;
       this.benutzer = null;
       try {

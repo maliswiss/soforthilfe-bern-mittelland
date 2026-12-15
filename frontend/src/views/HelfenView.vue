@@ -7,7 +7,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
-import { kultur } from '../i18n';
+import { kultur, zeitpunkt } from '../i18n';
 import { betragLesen, franken, gebuehrBerechnen, zahl } from '../api/betrag';
 import { anzeigen as telefonAnzeigen } from '../api/telefon';
 import { useKonto } from '../stores/konto';
@@ -166,7 +166,7 @@ async function abschliessen(einsatz) {
   }
 }
 
-const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' }) : '');
+const zeit = zeitpunkt;
 // Ende der Frist für die Kontaktdaten nach dem Abschluss, als Datum
 const datum = (wert) => new Date(wert).toLocaleDateString(kultur(), { dateStyle: 'medium' });
 </script>
@@ -317,7 +317,12 @@ const datum = (wert) => new Date(wert).toLocaleDateString(kultur(), { dateStyle:
           <div v-if="einsatz.beanstandetAm" class="rounded-lg border border-[#f0d9c4] bg-[#fbf1e7] px-3 py-2" data-test="beanstandung">
             <dt class="flex items-center gap-1.5 font-titel font-semibold text-[#8a4a14]"><Ikone name="flag" :groesse="16" />{{ t('abschluss.beanstandung') }}</dt>
             <dd>«{{ einsatz.beanstandungsgrund }}»</dd>
-            <dd class="mt-1 text-sm text-grau">{{ t('abschluss.koordinationMeldetSich') }}</dd>
+            <!-- Nach der Klärung durch die Koordination steht hier, wann sie geklärt wurde -->
+            <dd class="mt-1 text-sm text-grau" data-test="beanstandung-stand">
+              {{ einsatz.beanstandungGeklaertAm
+                ? t('abschluss.koordinationGeklaert', { zeit: zeit(einsatz.beanstandungGeklaertAm) })
+                : t('abschluss.koordinationMeldetSich') }}
+            </dd>
           </div>
           <div v-if="einsatz.bewertungSterne" data-test="bewertung">
             <dt class="font-titel font-semibold text-tanne">{{ t('abschluss.bewertung') }}</dt>

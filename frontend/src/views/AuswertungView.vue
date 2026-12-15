@@ -3,7 +3,7 @@
 /// Plattformbetrieb alle Regionen oder eine gewählte. Der Bericht lässt sich drucken und als CSV herunterladen.
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { kultur } from '../i18n';
+import { kultur, zeitpunkt } from '../i18n';
 import { holen } from '../api/klient';
 import { betrag, franken, zahl } from '../api/betrag';
 import { kategorieName } from '../api/datentexte';
@@ -60,7 +60,7 @@ async function erstellen() {
 
 const tagFormat = (wert, optionen = { dateStyle: 'medium' }) =>
   new Date(`${wert}T12:00:00`).toLocaleDateString(kultur(), optionen);
-const zeit = (wert) => (wert ? new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' }) : '');
+const zeit = zeitpunkt;
 
 // Bezeichnung des Zeitraums, zum Beispiel «Woche vom 28.11.2026 bis 04.12.2026»
 const bezeichnung = computed(() => {

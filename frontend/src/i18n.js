@@ -43,6 +43,11 @@ export function kultur() {
   return `${aktuelleSprache()}-CH`;
 }
 
+/// Zeitpunkt auf allen Seiten gleich, zum Beispiel «12.12.2026, 03:13»; ohne Wert ein leerer Text.
+export function zeitpunkt(wert) {
+  return wert ? new Date(wert).toLocaleString(kultur(), { dateStyle: 'medium', timeStyle: 'short' }) : '';
+}
+
 /// Kurzform für Texte ausserhalb von Komponenten (Stores, Hilfsfunktionen).
 export function t(schluessel, werte) {
   return i18n.global.t(schluessel, werte ?? {});

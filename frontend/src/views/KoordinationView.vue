@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { kultur } from '../i18n';
+import { zeitpunkt } from '../i18n';
 import { holen, senden } from '../api/klient';
 import { franken, zahl } from '../api/betrag';
 import { anzeigen as telefonAnzeigen } from '../api/telefon';
@@ -32,9 +32,7 @@ const sperrgrund = ref('');
 const suche = ref('');
 const hoechstensProfile = 25;
 
-function zeit(wert) {
-  return new Date(wert).toLocaleString(kultur(), { dateStyle: 'medium', timeStyle: 'short' });
-}
+const zeit = zeitpunkt;
 
 const kategorie = (zeile) => (zeile.kategorieCode ? kategorieName(zeile.kategorieCode, zeile.kategorie) : t('meineAnfragen.ohneKategorie'));
 

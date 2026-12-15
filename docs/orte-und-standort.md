@@ -65,7 +65,7 @@ Die Plattform rechnet nur mit dem Punkt der Postleitzahl aus dem Verzeichnis, ni
 
 ## Region aus der Postleitzahl
 
-Eine Regionswahl gibt es in der Oberfläche nicht. Bei der Registrierung bestimmt die Postleitzahl die Region des Kontos; gespeichert wird die Postleitzahl dafür nicht. Steht sie nicht im Verzeichnis oder in keiner Region, wird die Registrierung mit einem Hinweis nicht gesendet. Die Anmeldung braucht keine Region, sie gilt in der Region des Kontos.
+Eine Regionswahl gibt es in der Oberfläche nicht. Bei der Registrierung bestimmt die Postleitzahl die Region des Kontos; gespeichert wird die Postleitzahl dafür nicht. Steht sie nicht im Verzeichnis oder in keiner Region, wird die Registrierung mit einem Hinweis nicht gesendet. Die Anmeldung braucht keine Region, sie gilt in der Region des Kontos. Nach der Abmeldung zeigt die Oberfläche wieder die Pilotregion Bern/Mittelland.
 
 Eine Anfrage nimmt die Schnittstelle nur mit einer Postleitzahl an, die im Verzeichnis steht und mindestens eine Gemeinde der Region des Kontos berührt; sonst folgt `400` mit `"feld": "plz"`. Postleitzahlen an der Grenze zweier Regionen sind damit in beiden Regionen möglich.
 

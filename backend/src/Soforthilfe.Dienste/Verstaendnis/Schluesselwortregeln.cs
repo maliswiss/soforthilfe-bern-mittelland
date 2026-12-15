@@ -40,6 +40,8 @@ public static class Schluesselwortregeln
             // Halterungen, Vorhänge, Regale und Möbel, auch in Mundart und Französisch
             "halterung", "griff", "anbringen", "vorhang", "vorhangstange", "brett", "gstell", "chette", "aazieh", "tringle", "rideau",
             "charniere", "deambulateur", "vis", "resserrer", "visser",
+            // Möbel zusammenbauen, auch Mundart und Französisch
+            "zusammenbau", "zusammenzubau", "aufbau", "ikea", "zaemebou", "monter un meuble", "monter une armoire", "montage d",
         ],
         ["sanitaer-elektro"] =
         [

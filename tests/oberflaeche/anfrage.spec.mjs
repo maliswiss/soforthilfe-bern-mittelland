@@ -128,6 +128,10 @@ test('Testkonto meldet sich ohne Regionswahl in seiner Region an und sieht seine
   await expect(page.getByRole('banner')).toContainText('Biel/Seeland');
   await expect(page.locator('main')).toContainText('2502 Biel/Bienne');
   await page.getByRole('button', { name: 'Abmelden' }).click();
+
+  // Nach der Abmeldung zeigt die Kopfzeile wieder die Pilotregion
+  await expect(page.getByRole('banner')).toContainText('Bern/Mittelland');
+  await expect(page).toHaveTitle('Soforthilfe Bern/Mittelland');
 });
 
 test('Ohne sichere Kategorie erfasst: Kategorie nachträglich wählen, danach Vorschläge', { tag: '@testdaten' }, async ({ page }) => {

@@ -4,7 +4,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
-import { kultur } from '../i18n';
+import { zeitpunkt } from '../i18n';
 import { useKonto } from '../stores/konto';
 import { useHinweise } from '../stores/hinweise';
 import HinweisFeld from './HinweisFeld.vue';
@@ -77,7 +77,7 @@ function taste(ereignis) {
 }
 
 const absender = (nachricht) => (nachricht.eigene ? t('chat.sie') : t(`chat.seite.${nachricht.seite}`));
-const zeit = (wert) => new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' });
+const zeit = zeitpunkt;
 
 watch(
   () => hinweise.letzteNachricht,

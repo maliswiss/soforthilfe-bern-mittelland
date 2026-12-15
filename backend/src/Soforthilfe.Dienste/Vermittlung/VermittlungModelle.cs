@@ -51,6 +51,7 @@ public sealed record EinsatzInfo(
     decimal? Gebuehrensatz,
     DateTimeOffset? BeanstandetAm,
     string? Beanstandungsgrund,
+    DateTimeOffset? BeanstandungGeklaertAm,
     int? BewertungSterne,
     string? BewertungText);
 

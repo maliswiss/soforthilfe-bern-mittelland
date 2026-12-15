@@ -235,6 +235,7 @@ public sealed partial class AnfrageDienst(
         anfrage.Auftragswert,
         anfrage.BeanstandetAm,
         anfrage.Beanstandungsgrund,
+        anfrage.BeanstandungGeklaertAm,
         anfrage.Bewertung?.Sterne,
         anfrage.Bewertung?.Text);
 }

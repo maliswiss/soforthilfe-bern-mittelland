@@ -706,6 +706,7 @@
     "beanstandung": "Contestation",
     "beanstandetAm": "contesté le {zeit}",
     "koordinationPrueft": "La coordination examine le montant et contacte les deux parties.",
+    "koordinationGeklaert": "La coordination a clarifié le montant le {zeit}.",
     "beanstandenHinweis": "Si le montant ne correspond pas à l’accord ou à la facture, vous pouvez le contester. La coordination clarifie la situation.",
     "beanstanden": "Contester le montant",
     "wasStimmtNicht": "Qu’est-ce qui ne va pas avec le montant ?",
@@ -728,6 +729,7 @@
     "zustandErledigt": "L’intervention est terminée. Veuillez l’évaluer.",
     "zustandBetrag": "L’intervention est terminée. {name} annonce un montant de {betrag}. Veuillez vérifier le montant et évaluer l’intervention.",
     "zustandBeanstandet": "Vous avez contesté le montant annoncé. La coordination examine le cas et vous contactera.",
+    "zustandGeklaert": "L’intervention est terminée. La coordination a clarifié votre contestation.",
     "zustandBewertet": "L’intervention est terminée. Merci pour votre évaluation."
   },
   "sperre": {

@@ -388,6 +388,7 @@ public sealed class VermittlungDienst(
             Gebuehrensatz(anfrage),
             anfrage.BeanstandetAm,
             anfrage.Beanstandungsgrund,
+            anfrage.BeanstandungGeklaertAm,
             anfrage.Bewertung?.Sterne,
             anfrage.Bewertung?.Text);
     }

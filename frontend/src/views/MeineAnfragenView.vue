@@ -3,7 +3,7 @@ import { kategorieName } from '../api/datentexte';
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { kultur } from '../i18n';
+import { zeitpunkt } from '../i18n';
 import { holen } from '../api/klient';
 import { useKonto } from '../stores/konto';
 import HinweisFeld from '../components/HinweisFeld.vue';
@@ -46,7 +46,7 @@ onMounted(async () => {
           <h2 class="text-xl">{{ kategorieName(anfrage.kategorieCode, anfrage.kategorieBezeichnung) ?? t('meineAnfragen.ohneKategorie') }}</h2>
           <p class="text-sm text-grau">
             {{ anfrage.plz }} {{ anfrage.ort }} ·
-            {{ new Date(anfrage.erstelltAm).toLocaleString(kultur()) }}
+            {{ zeitpunkt(anfrage.erstelltAm) }}
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

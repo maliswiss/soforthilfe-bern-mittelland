@@ -3,7 +3,7 @@
 /// neue Sprachdateien importieren. Änderungen gelten sofort, ohne neues Deployment.
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { importierteSprachenLaden, kultur } from '../i18n';
+import { importierteSprachenLaden, zeitpunkt } from '../i18n';
 import { holen, senden } from '../api/klient';
 import { sprachdateiPruefen } from '../api/sprachpruefung';
 import { useKonto } from '../stores/konto';
@@ -31,9 +31,7 @@ const dateifeld = ref(null);
 const zeigeListe = (eintraege, anzahl = 8) =>
   eintraege.slice(0, anzahl).join(', ') + (eintraege.length > anzahl ? ' …' : '');
 
-function zeit(wert) {
-  return new Date(wert).toLocaleString(kultur(), { dateStyle: 'medium', timeStyle: 'short' });
-}
+const zeit = zeitpunkt;
 
 async function laden() {
   try {

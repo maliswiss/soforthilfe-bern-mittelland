@@ -183,7 +183,7 @@ Anfrage nach Beanstandung und Bewertung (Auszug aus `GET /api/anfragen/{id}`):
 
 ```
 { "status": 5, "auftragswert": 215.50, "beanstandetAm": "…", "beanstandungsgrund": "Vereinbart waren CHF 150.",
-  "bewertungSterne": 4, "bewertungText": "Pünktlich und freundlich." }
+  "beanstandungGeklaertAm": null, "bewertungSterne": 4, "bewertungText": "Pünktlich und freundlich." }
 ```
 
 ## Endpunkte

@@ -41,7 +41,7 @@ Am Profil gespeichert werden Grund, Zeitpunkt, das sperrende Konto und der Stand
 
 ## Beanstandung klären
 
-Eine Beanstandung des Auftragswerts ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)) erscheint im Handlungsbedarf mit Betrag, Gebühr, Grund und beiden Kontakten. Nach dem Gespräch mit beiden Seiten markiert die Koordination sie als geklärt: Sie verschwindet aus dem Handlungsbedarf, Auftragswert und Gebühr bleiben gespeichert. Gesetzt wird in einem bedingten Schritt, eine Beanstandung lässt sich nur einmal klären (danach `409`).
+Eine Beanstandung des Auftragswerts ([vermittlung.md](vermittlung.md#beanstandung-und-bewertung)) erscheint im Handlungsbedarf mit Betrag, Gebühr, Grund und beiden Kontakten. Nach dem Gespräch mit beiden Seiten markiert die Koordination sie als geklärt: Sie verschwindet aus dem Handlungsbedarf, Auftragswert und Gebühr bleiben gespeichert. Die anfragende und die helfende Person sehen bei ihrer Anfrage beziehungsweise ihrem Einsatz, wann die Koordination geklärt hat (`beanstandungGeklaertAm`). Gesetzt wird in einem bedingten Schritt, eine Beanstandung lässt sich nur einmal klären (danach `409`).
 
 ## Endpunkte
 
@@ -68,5 +68,5 @@ Alle Endpunkte nur für die Rolle Koordination: ohne Anmeldung `401`, andere Rol
 | Ebene | Ort | Inhalt |
 |---|---|---|
 | Einheitentests | [`SperrregelnTests.cs`](../backend/tests/Soforthilfe.Tests/SperrregelnTests.cs) | Grund der Sperre, Stand nach dem Aufheben |
-| Schnittstellentests | [`koordination.test.mjs`](../tests/api/koordination.test.mjs) | Zugriff nur für die Koordination; offene Anfrage ohne Kontaktdaten; Sperre mit Grund, keine Vorschläge, Nachweise und Zusage, Protokoll ohne Grund, Aufheben; laufender Einsatz bleibt abschliessbar; Beanstandung mit beiden Kontakten, Hinweis an die Koordination, einmal geklärt |
-| Oberflächentests | [`koordination.spec.mjs`](../tests/oberflaeche/koordination.spec.mjs) | Beanstandung ohne Neuladen im Handlungsbedarf mit Anrufknöpfen, «Als geklärt markieren»; Sperre mit Rückfrage und Pflicht des Grunds; der Betrieb sieht den Grund in «Helfen»; Helfende öffnen keine Seiten der Anfragenden; Sperre aufheben |
+| Schnittstellentests | [`koordination.test.mjs`](../tests/api/koordination.test.mjs) | Zugriff nur für die Koordination; offene Anfrage ohne Kontaktdaten; Sperre mit Grund, keine Vorschläge, Nachweise und Zusage, Protokoll ohne Grund, Aufheben; laufender Einsatz bleibt abschliessbar; Beanstandung mit beiden Kontakten, Hinweis an die Koordination, einmal geklärt, Klärung bei Anfrage und Einsatz sichtbar |
+| Oberflächentests | [`koordination.spec.mjs`](../tests/oberflaeche/koordination.spec.mjs) | Beanstandung ohne Neuladen im Handlungsbedarf mit Anrufknöpfen, «Als geklärt markieren», danach sieht der Betrieb die Klärung in «Helfen»; Sperre mit Rückfrage und Pflicht des Grunds; der Betrieb sieht den Grund in «Helfen»; Helfende öffnen keine Seiten der Anfragenden; Sperre aufheben |

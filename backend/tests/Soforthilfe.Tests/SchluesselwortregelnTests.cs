@@ -31,6 +31,10 @@ public sealed class SchluesselwortregelnTests
     [InlineData("Wer kann kurz auf meine Kinder aufpassen, ich muss zum Zahnarzt?", "nachbarschaftshilfe")]
     [InlineData("Ich muss aufs Amt und verstehe die Formulare nicht, wer kommt mit?", "begleitung")]
     [InlineData("Nous déménageons samedi", "transporthilfe")]
+    // Ergänzung aus der Kontrolle der Oberfläche: Möbel zusammenbauen
+    [InlineData("Kann mir jemand beim Aufbau eines IKEA-Schranks helfen?", "kleine-reparatur")]
+    [InlineData("Wer hilft mir, ein Bett zusammenzubauen?", "kleine-reparatur")]
+    [InlineData("J'ai besoin d'aide pour monter une armoire", "kleine-reparatur")]
     public void Eindeutige_Schluesselwoerter_ergeben_die_Kategorie(string freitext, string kennung) =>
         Assert.Equal(kennung, Schluesselwortregeln.Anwenden(freitext)?.Kennung);
 

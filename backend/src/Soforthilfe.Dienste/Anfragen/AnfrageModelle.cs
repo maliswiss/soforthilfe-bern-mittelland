@@ -32,6 +32,7 @@ public sealed record AnfrageInfo(
     decimal? Auftragswert,
     DateTimeOffset? BeanstandetAm,
     string? Beanstandungsgrund,
+    DateTimeOffset? BeanstandungGeklaertAm,
     int? BewertungSterne,
     string? BewertungText);
 

@@ -58,6 +58,8 @@ test('Mandantenadministration: nur die eigene Region, eigene Rolle gesperrt', { 
   await expect(page).toHaveURL(/\/konten$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Konten und Rollen Biel/Seeland');
   await expect(page.getByLabel('Region')).toHaveCount(0);
+  // Der Plattformbetrieb gehört zu keiner Region und steht darum nicht im Rollenfilter
+  await expect(page.locator('#kontorolle option')).toHaveText(['Alle Rollen', 'Hilfesuchende', 'Helfende', 'Koordination', 'Mandantenadministration']);
   await expect(page.locator('[data-test=konto]', { hasText: 'anna.beispiel@beispiel.invalid' })).toHaveCount(0);
   await page.getByLabel('Name oder E-Mail-Adresse suchen').fill('greta.muster');
   await expect(page.locator('[data-test=konto]')).toContainText('Ihr Konto');

@@ -98,6 +98,9 @@ test('Koordination: Beanstandung klären, Betrieb sperren und Sperre aufheben', 
     await expect(helferSeite.locator('[data-test=profilstand]')).toBeVisible();
     await expect(helferSeite.locator('[data-test=sperre]')).toHaveCount(0);
 
+    // Die Beanstandung ist geklärt: Der Betrieb sieht beim Einsatz, wann die Koordination sie geklärt hat
+    await expect(helferSeite.locator('[data-test=beanstandung-stand]')).toHaveText(/^Die Koordination hat den Betrag am .+ geklärt\.$/);
+
     await erwarteKeineFehler(fehler);
     await erwarteKeineFehler(helferFehler);
     await helferKontext.close();

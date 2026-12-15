@@ -706,6 +706,7 @@
     "beanstandung": "Beanstandung",
     "beanstandetAm": "beanstandet am {zeit}",
     "koordinationPrueft": "Die Koordination prüft den Betrag und meldet sich bei beiden Seiten.",
+    "koordinationGeklaert": "Die Koordination hat den Betrag am {zeit} geklärt.",
     "beanstandenHinweis": "Stimmt der Betrag nicht mit der Vereinbarung oder der Rechnung überein, können Sie ihn beanstanden. Die Koordination klärt den Fall.",
     "beanstanden": "Betrag beanstanden",
     "wasStimmtNicht": "Was stimmt am Betrag nicht?",
@@ -728,6 +729,7 @@
     "zustandErledigt": "Der Einsatz ist abgeschlossen. Bitte bewerten Sie ihn.",
     "zustandBetrag": "Der Einsatz ist abgeschlossen. {name} meldet einen Auftragswert von {betrag}. Bitte prüfen Sie den Betrag und bewerten Sie den Einsatz.",
     "zustandBeanstandet": "Sie haben den gemeldeten Betrag beanstandet. Die Koordination prüft den Fall und meldet sich.",
+    "zustandGeklaert": "Der Einsatz ist abgeschlossen. Die Koordination hat Ihre Beanstandung geklärt.",
     "zustandBewertet": "Der Einsatz ist abgeschlossen. Vielen Dank für Ihre Bewertung."
   },
   "sperre": {

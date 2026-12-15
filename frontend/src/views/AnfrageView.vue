@@ -5,7 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { holen, senden } from '../api/klient';
-import { kultur } from '../i18n';
+import { zeitpunkt } from '../i18n';
 import { franken } from '../api/betrag';
 import { useKonto } from '../stores/konto';
 import { useHinweise } from '../stores/hinweise';
@@ -49,7 +49,7 @@ const nameVon = (v) => v.betriebsname ?? v.anzeigename;
 const abbrechbar = computed(() => offen.value || vermittelt.value);
 // Chat nach der Zusage; schreiben bis zum Abschluss, danach nur lesen
 const mitChat = computed(() => Boolean(anfrage.value?.angenommenAm) && [3, 4, 5, 6].includes(anfrage.value.status));
-const zeit = (wert) => new Date(wert).toLocaleString(kultur(), { dateStyle: 'short', timeStyle: 'short' });
+const zeit = zeitpunkt;
 
 async function laden() {
   try {
@@ -188,7 +188,7 @@ const sucheErweitern = () =>
           <span v-if="anfrage.zeitfenster" class="chip bg-tanne-blass text-xs text-tanne sm:text-sm"><Ikone name="clock" :groesse="14" />{{ anfrage.zeitfenster }}</span>
           <span v-if="offen" class="chip bg-tanne-blass text-xs text-tanne sm:text-sm"><Ikone name="radar" :groesse="14" />{{ t('vermittlung.suchradius', { km: anfrage.suchradiusKm }) }}</span>
         </div>
-        <p class="mt-2 text-sm text-grau">{{ t('anfrage.erfasstAm', { datum: new Date(anfrage.erstelltAm).toLocaleString(kultur()) }) }}</p>
+        <p class="mt-2 text-sm text-grau">{{ t('anfrage.erfasstAm', { datum: zeitpunkt(anfrage.erstelltAm) }) }}</p>
       </div>
       <StatusMarke :wert="anfrage.status" />
     </section>
@@ -199,8 +199,9 @@ const sucheErweitern = () =>
       class="mt-4 flex gap-3 rounded-2xl border border-[#cfe0d6] bg-[#eef5f1]/95 px-5 py-4 text-[#244a40]"
       role="status"
     >
-      <template v-if="erledigt && anfrage.beanstandetAm">{{ t('abschluss.zustandBeanstandet') }}</template>
+      <template v-if="erledigt && anfrage.beanstandetAm && !anfrage.beanstandungGeklaertAm">{{ t('abschluss.zustandBeanstandet') }}</template>
       <template v-else-if="erledigt && anfrage.bewertungSterne">{{ t('abschluss.zustandBewertet') }}</template>
+      <template v-else-if="erledigt && anfrage.beanstandungGeklaertAm">{{ t('abschluss.zustandGeklaert') }}</template>
       <template v-else-if="erledigt && anfrage.bezahlpflichtig">
         {{ t('abschluss.zustandBetrag', { name: zugesagt ? nameVon(zugesagt) : t('abschluss.helfendePerson'), betrag: franken(anfrage.auftragswert) }) }}
       </template>
@@ -267,7 +268,10 @@ const sucheErweitern = () =>
               <dt class="w-full shrink-0 text-grau sm:w-40">{{ t('abschluss.beanstandung') }}</dt>
               <dd class="min-w-0 flex-1">
                 «{{ anfrage.beanstandungsgrund }}»
-                <span class="block text-sm text-grau">{{ t('abschluss.beanstandetAm', { zeit: zeit(anfrage.beanstandetAm) }) }} · {{ t('abschluss.koordinationPrueft') }}</span>
+                <span class="block text-sm text-grau">{{ t('abschluss.beanstandetAm', { zeit: zeit(anfrage.beanstandetAm) }) }} ·
+                  {{ anfrage.beanstandungGeklaertAm
+                    ? t('abschluss.koordinationGeklaert', { zeit: zeit(anfrage.beanstandungGeklaertAm) })
+                    : t('abschluss.koordinationPrueft') }}</span>
               </dd>
             </div>
           </dl>
