@@ -7,6 +7,7 @@ Die Kennungen A01 bis A10 sind die Kategorien der OWASP Top 10, nicht die Anford
 | Test | Inhalt |
 |---|---|
 | [`owasp-a01-a05.test.mjs`](../tests/api/owasp-a01-a05.test.mjs) | Prüfungen zu A01 bis A05 |
+| [`owasp-a06-a10.test.mjs`](../tests/api/owasp-a06-a10.test.mjs) | Prüfungen zu A06 bis A10 |
 
 Weitere Schnittstellentests prüfen einzelne Regeln ausführlich; sie stehen in der Tabelle je Kategorie.
 
@@ -63,3 +64,47 @@ Weitere Schnittstellentests prüfen einzelne Regeln ausführlich; sie stehen in 
 | Freitexte werden als Text gespeichert und unverändert zurückgegeben | Freitext mit HTML und SQL |
 | Die Oberfläche setzt nie HTML aus Daten ein | kein `v-html`, `innerHTML`, `document.write` oder `eval` in der Oberfläche |
 | Antworten des Sprachmodells gelten nur, wenn sie eine erlaubte Kategorie nennen | [`SprachmodellTests.cs`](../backend/tests/Soforthilfe.Tests/SprachmodellTests.cs): unbekannte, fehlende oder unlesbare Kennungen ergeben keine Kategorie |
+
+## A06 Unsicheres Design
+
+| Massnahme | Automatische Prüfung |
+|---|---|
+| Status, Beträge und Besitz einer Anfrage bestimmt die Schnittstelle | Mitgesendete Felder wie Status, Auftragswert oder Konto werden nicht übernommen |
+| Regeln gelten in der Schnittstelle, nicht nur in der Oberfläche | ungültige Dringlichkeit und Postleitzahl ausserhalb der eigenen Region ergeben `400` |
+| Notfall-Stopp auch ohne Oberfläche | Eine Anfrage mit Notfallhinweis ergibt `451` und wird nicht gespeichert; [`notfall.test.mjs`](../tests/api/notfall.test.mjs) |
+| Kontaktdaten erst nach der Zusage, Grenzen für Beträge, Bewertungen und Suche | [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs), [`status.test.mjs`](../tests/api/status.test.mjs), [`bewertung.test.mjs`](../tests/api/bewertung.test.mjs), [`erweitern.test.mjs`](../tests/api/erweitern.test.mjs) |
+
+## A07 Fehler bei der Authentifizierung
+
+| Massnahme | Automatische Prüfung |
+|---|---|
+| Anmeldeschutz: nach 5 Fehlversuchen 15 Minuten gesperrt; gleiche Antwort für unbekannte Adresse und falsches Passwort; Passwort mit mindestens 10 Zeichen | [`anmeldung.test.mjs`](../tests/api/anmeldung.test.mjs) |
+| Cookie der Echtzeit: HttpOnly, Secure, SameSite=Strict, nur für `/api/echtzeit`, höchstens eine Minute | Attribute des Cookies |
+| Ein gelöschtes Konto meldet sich nicht mehr an, auch nicht mit einem noch gültigen Token | Token und Anmeldung nach der Löschung ergeben `401` |
+| Das Token gilt nur im Kopf `Authorization`, nie in der Adresse | `?access_token=` ergibt `401`; [`echtzeit.test.mjs`](../tests/api/echtzeit.test.mjs) |
+
+## A08 Fehler bei der Integrität von Software und Daten
+
+| Massnahme | Automatische Prüfung |
+|---|---|
+| Signatur jedes Tokens wird geprüft | Veränderte Rolle, Verfahren «none», entfernte und fremde Signatur ergeben `401` |
+| Sprachdateien werden vor dem Import geprüft | [`sprachen.test.mjs`](../tests/api/sprachen.test.mjs) |
+| Jede Sicherung wird mit einer Wiederherstellungsprobe geprüft; eine beschädigte Sicherung ersetzt die Datenbank nie | Prüfung von [`sicherung.sh`](../deploy/sicherung/sicherung.sh); [`sicherung.test.sh`](../tests/sicherung/sicherung.test.sh) |
+| Abhängigkeiten nur nach Sperrdatei | siehe A03 |
+
+## A09 Fehler bei Protokollierung und Alarmierung
+
+| Massnahme | Automatische Prüfung |
+|---|---|
+| Sicherheitsereignisse im Protokoll, ohne Personendaten | Gesperrte Anmeldung, Rollenwechsel und Löschung stehen im Protokoll, ohne E-Mail-Adressen; [`datenschutz.test.mjs`](../tests/api/datenschutz.test.mjs), [`protokoll.test.mjs`](../tests/api/protokoll.test.mjs) |
+| Alarme bei Ausfall, hoher Fehlerrate und fehlender Überwachung, per Telegram an den Betrieb, mit Behebung | Prüfung der Alarmregeln und der Weiterleitung; [`regeln.test.yml`](../deploy/prometheus/regeln.test.yml) mit `promtool` in der CI |
+| Protokoll 365 Tage aufbewahrt | [`aufbewahrung.test.mjs`](../tests/api/aufbewahrung.test.mjs) |
+
+## A10 Fehlerhafter Umgang mit Ausnahmesituationen
+
+| Massnahme | Automatische Prüfung |
+|---|---|
+| Ungültige, leere, tief verschachtelte und zu lange Eingaben ergeben `400`, zu grosse `413`, ein falscher Inhaltstyp `415` | jeweils mit Problem-Dokument, Text und Kennung für die Oberfläche, nie ein Serverfehler |
+| Unbekannte Kennungen und Pfade ergeben `404`, falsche Methoden `405` | Antworten mit Kennung |
+| Eine zentrale Fehlerbehandlung fängt unerwartete Fehler ab und antwortet nur mit einer Verfolgungsnummer | Prüfung von [`Program.cs`](../backend/src/Soforthilfe.Api/Program.cs) und [`ZentraleFehlerbehandlung.cs`](../backend/src/Soforthilfe.Api/Fehlerbehandlung/ZentraleFehlerbehandlung.cs) |
+| Fällt das Sprachmodell aus, entscheidet die Kette ohne es weiter | [`SprachmodellTests.cs`](../backend/tests/Soforthilfe.Tests/SprachmodellTests.cs): Zeitlimit und Pause nach einem Fehler |
