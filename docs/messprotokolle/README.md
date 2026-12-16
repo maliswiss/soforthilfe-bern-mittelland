@@ -69,11 +69,20 @@ Für Release 3 gilt Messung 2.
 
 ## Sicherheitsprüfung mit ZAP (Release 3)
 
-Protokoll der passiven Prüfung, erzeugt mit [`zap.ps1`](../../tests/sicherheit/zap.ps1): ZAP beobachtet den Verkehr mit der laufenden Plattform, mit einem angemeldeten Prüfkonto.
+Protokolle der passiven und der aktiven Prüfung, erzeugt mit [`zap.ps1`](../../tests/sicherheit/zap.ps1): ZAP beobachtet den Verkehr mit der laufenden Plattform und greift sie bei der aktiven Prüfung an, jeweils mit einem angemeldeten Prüfkonto.
 
 | Prüfung | Datum | Protokoll | Tabelle | Ergebnis |
 |---|---|---|---|---|
 | Passiv | 16.12.2026, 04:11 | [Protokoll](r3-zap-passiv-2026-12-16.md) | [Hinweise](r3-zap-passiv-2026-12-16-04-11.csv) | Hoch 0, Mittel 0, Niedrig 0, Information 3 |
+| Aktiv | 16.12.2026, 04:15 | [Protokoll](r3-zap-aktiv-2026-12-16.md) | [Befunde](r3-zap-aktiv-2026-12-16-04-15.csv) | Hoch 0, Mittel 0, Niedrig 1 (nicht ausnutzbar), Information 4 |
+
+## Manueller Sicherheitstest (Release 3)
+
+Protokoll der Angriffe von Hand im Browser und der Prüfung von Ports und Verschlüsselung mit nmap.
+
+| Datum | Protokoll | Ergebnis |
+|---|---|---|
+| 16.12.2026 | [Protokoll](r3-manueller-sicherheitstest-2026-12-16.md) | 6 von 6 Angriffen abgewehrt; aus dem Netz nur Ports 80 und 443; alle Verfahren der Verschlüsselung mit Stufe A |
 
 ## Aufbau
 

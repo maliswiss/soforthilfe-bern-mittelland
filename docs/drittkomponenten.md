@@ -70,6 +70,7 @@ PostGIS läuft als Erweiterung des Datenbankdienstes im eigenen Container und is
 | xUnit v3 mit Microsoft Testing Platform | Einheitentests des Backends | Apache-2.0 | https://github.com/xunit/xunit |
 | Gitleaks | Suche nach Geheimnissen | MIT | https://github.com/gitleaks/gitleaks |
 | OWASP ZAP 2.17.1 | Passive und aktive Sicherheitsprüfung der laufenden Plattform, als Container `zaproxy/zap-stable:2.17.1`, nicht im Repository | Apache-2.0 | https://github.com/zaproxy/zaproxy |
+| Nmap 7.80 | Prüfung der offenen Ports und der Verfahren der Verschlüsselung auf dem eigenen Rechner, mit winget installiert, nicht im Repository | Nmap-Lizenz (GPLv2 mit Ergänzungen) | https://nmap.org |
 | k6 (Grafana Labs) | Lasttest und Ausfalltest auf dem eigenen Rechner, mit winget installiert, nicht im Repository | AGPL-3.0 | https://github.com/grafana/k6 |
 
 ## Daten

@@ -1,0 +1,6 @@
+﻿"Risiko";"Befund";"Regel";"CWE";"Anzahl";"Beispiel"
+"Niedrig";"Cross Site Scripting Weakness (Persistent in JSON Response)";"40014";"79";"3";"https://lastverteiler/api/anfragen"
+"Information";"Authentication Request Identified";"10111";"-1";"2";"https://lastverteiler/api/auth/anmeldung"
+"Information";"Modern Web Application";"10109";"-1";"3";"https://lastverteiler/"
+"Information";"Re-examine Cache-control Directives";"10015";"525";"5";"https://lastverteiler/api/info"
+"Information";"User Agent Fuzzer";"10104";"0";"3";"https://lastverteiler/api/anfragen/f92b92cb-af6b-4408-86a9-ff457e7c8af9/nachrichten"
