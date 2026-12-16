@@ -11,6 +11,8 @@ Die Kennungen A01 bis A10 sind die Kategorien der OWASP Top 10, nicht die Anford
 
 Weitere Schnittstellentests prüfen einzelne Regeln ausführlich; sie stehen in der Tabelle je Kategorie. Dass die Tests einen Fehler auch finden, zeigt die [Gegenprobe](messprotokolle/r3-owasp-gegenprobe-2026-12-15.md) mit drei absichtlich eingebauten Sicherheitsfehlern.
 
+Zusätzlich prüfe ich die laufende Plattform mit ZAP: [passive Prüfung](messprotokolle/r3-zap-passiv-2026-12-16.md).
+
 ## A01 Fehlerhafte Zugriffskontrolle
 
 | Massnahme | Automatische Prüfung |

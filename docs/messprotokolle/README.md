@@ -67,6 +67,14 @@ Protokoll der Messung der Verständniskette mit 525 festgelegten Sätzen in Deut
 
 Für Release 3 gilt Messung 2.
 
+## Sicherheitsprüfung mit ZAP (Release 3)
+
+Protokoll der passiven Prüfung, erzeugt mit [`zap.ps1`](../../tests/sicherheit/zap.ps1): ZAP beobachtet den Verkehr mit der laufenden Plattform, mit einem angemeldeten Prüfkonto.
+
+| Prüfung | Datum | Protokoll | Tabelle | Ergebnis |
+|---|---|---|---|---|
+| Passiv | 16.12.2026, 04:11 | [Protokoll](r3-zap-passiv-2026-12-16.md) | [Hinweise](r3-zap-passiv-2026-12-16-04-11.csv) | Hoch 0, Mittel 0, Niedrig 0, Information 3 |
+
 ## Aufbau
 
 | Datei | Inhalt |

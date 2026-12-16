@@ -1,0 +1,4 @@
+﻿"Risiko";"Befund";"Regel";"CWE";"Anzahl";"Beispiel"
+"Information";"Authentication Request Identified";"10111";"-1";"2";"https://lastverteiler/api/auth/anmeldung"
+"Information";"Modern Web Application";"10109";"-1";"3";"https://lastverteiler/"
+"Information";"Re-examine Cache-control Directives";"10015";"525";"4";"https://lastverteiler/api/info"
