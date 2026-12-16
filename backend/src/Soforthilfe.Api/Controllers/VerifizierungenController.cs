@@ -44,7 +44,7 @@ public sealed class VerifizierungenController(IVerifizierungDienst nachweise) : 
             VerifizierungFehler.ReferenzUngueltig => Ungueltig("Referenz ungültig",
                 "Bitte Organisation oder Gemeinde und eine Kontaktperson nennen (5 bis 200 Zeichen).", "nachweiswert"),
             _ => Ungueltig("UID ungültig",
-                "Bitte eine gültige UID-Nummer im Format CHE-123.456.789 angeben.", "nachweiswert"),
+                "Bitte eine gültige UID-Nummer im Format CHE-123.456.788 angeben.", "nachweiswert"),
         };
     }
 

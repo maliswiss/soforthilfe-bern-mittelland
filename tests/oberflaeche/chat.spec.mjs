@@ -72,7 +72,8 @@ test('Chat nach der Zusage: beide Seiten schreiben, ohne Neuladen', { tag: '@tes
     await helferChat.getByLabel('Nachricht', { exact: true }).press('Enter');
     await expect(helferChat.locator('[data-test=chat-nachricht]')).toHaveCount(2);
     const antwort = chat.locator('[data-test=chat-nachricht]').nth(1);
-    await expect(antwort).toContainText('Helfende Person');
+    // Bei der anfragenden Person steht der Name des Betriebs statt der Rolle
+    await expect(antwort).toContainText(betriebsname);
     await expect(antwort).toContainText('Ich bin in 15 Minuten bei Ihnen.');
     // Der Chat ist offen: kein zusätzlicher Hinweis für diese Nachricht
     await expect(page.locator('[data-test=echtzeit-hinweis]', { hasText: 'Neue Nachricht' })).toHaveCount(0);

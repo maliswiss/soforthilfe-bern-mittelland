@@ -37,7 +37,12 @@ if (!builder.Environment.IsDevelopment())
     builder.Logging.AddJsonConsole();
 }
 
-builder.Services.AddControllers();
+// Fehler beim Lesen des JSON nennen keine internen Typen; Texte mit Steuerzeichen ergeben 400 statt eines Serverfehlers.
+builder.Services.AddControllers().AddJsonOptions(optionen =>
+{
+    optionen.AllowInputFormatterExceptionMessages = false;
+    optionen.JsonSerializerOptions.Converters.Add(new TextOhneSteuerzeichen());
+});
 
 // Anmeldung mit JWT: Schlüssel, Herausgeber und Zielgruppe stammen aus der Umgebung.
 var jwt = JwtEinstellungen.Lesen(builder.Configuration);

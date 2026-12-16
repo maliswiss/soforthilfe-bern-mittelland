@@ -47,6 +47,8 @@ const nachweise = ref([]);
 const nachweis = ref({ art: 0, nachweiswert: '' });
 const meldung = ref('');
 const fehler = ref('');
+// Meldungen erscheinen dort, wo gerade gehandelt wurde: oben, beim Profil, bei der Verfügbarkeit oder beim Nachweis
+const meldungsort = ref('oben');
 
 const nachweisarten = [0, 1, 2, 3, 4];
 const TELEFON = 2;
@@ -62,7 +64,7 @@ const preiseErforderlich = computed(() =>
   skills.value.some((s) => s.bezahlpflichtig && formular.value.skillIds.includes(s.id))
 );
 
-const platzhalter = computed(() => ({ 0: 'CHE-123.456.789', 1: 'CHE-123.456.789 HR', 2: '031 123 45 67', 4: 'Gemeinde Muri, Frau Muster' })[nachweis.value.art] ?? '');
+const platzhalter = computed(() => ({ 0: 'CHE-123.456.788', 1: 'CHE-123.456.788 HR', 2: '031 123 45 67', 4: 'Gemeinde Muri, Frau Muster' })[nachweis.value.art] ?? '');
 
 function alsText(wert) {
   return wert === null || wert === undefined ? '' : String(wert);
@@ -172,6 +174,7 @@ async function vorschauBerechnen() {
 async function speichern() {
   fehler.value = '';
   meldung.value = '';
+  meldungsort.value = 'profil';
 
   if (formular.value.skillIds.length === 0) {
     fehler.value = t('profil.fehlerFaehigkeit');
@@ -224,6 +227,7 @@ async function speichern() {
 async function verfuegbarkeitUmschalten() {
   fehler.value = '';
   meldung.value = '';
+  meldungsort.value = 'verfuegbarkeit';
   verfuegbarkeitLaeuft.value = true;
   try {
     const antwort = await senden(
@@ -243,6 +247,7 @@ async function verfuegbarkeitUmschalten() {
 async function nachweisEinreichen() {
   fehler.value = '';
   meldung.value = '';
+  meldungsort.value = 'nachweis';
   if (nachweisKostenpflichtig.value) {
     document.getElementById('wert')?.focus();
     return;
@@ -265,8 +270,10 @@ async function nachweisEinreichen() {
   <h1 class="text-3xl">{{ t('profil.titel') }}</h1>
   <p class="mt-2 max-w-lesen text-grau">{{ t('profil.einleitung') }}</p>
 
-  <HinweisFeld v-if="meldung" :meldung="meldung" class="mt-4" />
-  <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" class="mt-4" />
+  <template v-if="meldungsort === 'oben'">
+    <HinweisFeld v-if="meldung" :meldung="meldung" class="mt-4" />
+    <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" class="mt-4" />
+  </template>
 
   <form class="karte mt-6 max-w-2xl space-y-5" novalidate @submit.prevent="speichern">
     <div>
@@ -362,6 +369,10 @@ async function nachweisEinreichen() {
       </div>
     </fieldset>
 
+    <template v-if="meldungsort === 'profil'">
+      <HinweisFeld v-if="meldung" :meldung="meldung" />
+      <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" />
+    </template>
     <button type="submit" class="knopf w-full">{{ t('profil.speichern') }}</button>
   </form>
 
@@ -376,6 +387,7 @@ async function nachweisEinreichen() {
       </button>
     </div>
     <p class="mt-2 text-xs text-grau">{{ t('profil.verfuegbarkeitHinweis') }}</p>
+    <HinweisFeld v-if="meldungsort === 'verfuegbarkeit' && fehler" art="fehler" :meldung="fehler" class="mt-2" />
   </section>
 
   <section class="mt-8 max-w-2xl" aria-labelledby="verifizierung-titel">
@@ -425,6 +437,10 @@ async function nachweisEinreichen() {
           <p id="wert-erklaerung" class="mt-1 text-xs text-grau">{{ t(`profil.angabeHinweis.${nachweis.art}`) }}</p>
         </div>
 
+        <template v-if="meldungsort === 'nachweis'">
+          <HinweisFeld v-if="meldung" :meldung="meldung" />
+          <HinweisFeld v-if="fehler" art="fehler" :meldung="fehler" />
+        </template>
         <button type="submit" class="knopf">{{ t('profil.nachweisEinreichen') }}</button>
       </form>
 

@@ -69,7 +69,7 @@ test('Abschluss mit Gebühr, Beanstandung und Bewertung, ohne Neuladen auf beide
     // Ohne Neuladen bei der anfragenden Person: Hinweis, gemeldeter Betrag, keine Gebühr
     await expect(page.locator('[data-test=echtzeit-hinweis]', { hasText: 'Einsatz erledigt' })).toBeVisible();
     const abschluss = page.locator('[data-test=abschluss]');
-    await expect(abschluss.locator('[data-test=auftragswert]')).toHaveText('CHF 180.50, gemeldet von der helfenden Person');
+    await expect(abschluss.locator('[data-test=auftragswert]')).toHaveText(`CHF 180.50, gemeldet von ${betriebsname}`);
     await expect(page.getByRole('status').filter({ hasText: 'abgeschlossen' }))
       .toContainText(`${betriebsname} meldet einen Auftragswert von CHF 180.50.`);
     await expect(page.getByText('Vermittlungsgebühr')).toHaveCount(0);

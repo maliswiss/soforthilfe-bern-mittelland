@@ -74,7 +74,8 @@ Protokolle der passiven und der aktiven Prüfung, erzeugt mit [`zap.ps1`](../../
 | Prüfung | Datum | Protokoll | Tabelle | Ergebnis |
 |---|---|---|---|---|
 | Passiv | 16.12.2026, 04:11 | [Protokoll](r3-zap-passiv-2026-12-16.md) | [Hinweise](r3-zap-passiv-2026-12-16-04-11.csv) | Hoch 0, Mittel 0, Niedrig 0, Information 3 |
-| Aktiv | 16.12.2026, 04:15 | [Protokoll](r3-zap-aktiv-2026-12-16.md) | [Befunde](r3-zap-aktiv-2026-12-16-04-15.csv) | Hoch 0, Mittel 0, Niedrig 1 (nicht ausnutzbar), Information 4 |
+| Aktiv | 16.12.2026, 04:15 | [Protokoll](r3-zap-aktiv-2026-12-16.md) | [Befunde](r3-zap-aktiv-2026-12-16-04-15.csv) | Hoch 0, Mittel 0, Niedrig 1 (behoben), Information 4 |
+| Aktiv, nach der Härtung | 16.12.2026, 23:54 | [Protokoll](r3-zap-aktiv-2026-12-16.md#härtung-und-nachprüfung) | [Befunde](r3-zap-aktiv-2026-12-16-23-54.csv) | Hoch 0, Mittel 0, Niedrig 0, Information 4 |
 
 ## Manueller Sicherheitstest (Release 3)
 

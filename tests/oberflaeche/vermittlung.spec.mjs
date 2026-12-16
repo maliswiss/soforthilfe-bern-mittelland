@@ -88,7 +88,7 @@ test('Anfragen, Zusage und Unterwegs in Echtzeit mit Kontaktdaten beider Seiten'
     const verlauf = page.locator('[data-test=verlauf] li');
     await expect(verlauf).toHaveCount(4);
     await expect(verlauf.last()).toContainText('unterwegs');
-    await expect(verlauf.last()).toContainText('durch die helfende Person');
+    await expect(verlauf.last()).toContainText(`durch ${betriebsname}`);
 
     // Die Echtzeit läuft über WebSocket, ohne Token in der Adresse
     expect(verbindungen.some((adresse) => adresse.includes('/api/echtzeit'))).toBe(true);

@@ -49,7 +49,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Redundanz mit zwei API-Instanzen und Zustandsprüfung, tägliche Sicherung mit Wiederherstellungsprobe, Überwachung mit Prometheus und Alertmanager | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md)) |
 | Alarmierung per Telegram an den Betrieb | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#alarmierung-per-telegram)) |
 | Betriebskennzahlen der Schnittstelle: Anfragen je Weg, Dauer der Einordnung, Notfall-Stopps, Zusagen, Eskalationen | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#kennzahlen-der-schnittstelle)) |
-| Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | geplant |
+| Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | umgesetzt ([docs/sicherheit.md](docs/sicherheit.md)) |
 
 Der Stand der einzelnen Aufgaben steht im [Kanban](https://github.com/users/maliswiss/projects/3).
 
@@ -156,7 +156,7 @@ Alle Regeln stehen in [docs/commit-konvention.md](docs/commit-konvention.md).
 
 ## Tests und Messergebnisse
 
-Die CI führt bei jedem Push alle automatisierten Tests aus: 273 Einheitentests, 132 Schnittstellentests mit der Attrappe des Sprachmodells und 38 Oberflächentests, dazu die Tests der Messung, der Attrappe und der Hygieneprüfung.
+Die CI führt bei jedem Push alle automatisierten Tests aus: 581 Einheitentests, 242 Schnittstellentests mit der Attrappe des Sprachmodells und 55 Oberflächentests, dazu die Tests der Messung, der Attrappe und der Hygieneprüfung.
 
 Messung des Matchings in Release 2 am 25.11.2026 auf dem Arbeitsgerät, mit echtem Sprachmodell und vor der Messung festgelegten Testfällen ([Messung des Matchings](docs/messung-matching.md), [Messprotokolle](docs/messprotokolle/README.md)):
 

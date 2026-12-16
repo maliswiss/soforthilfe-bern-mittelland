@@ -56,17 +56,17 @@ public static partial class FehlerAntwort
         {
             // Deutscher Titel statt «One or more validation errors occurred.»
             problem.Title = Pruefen;
-            if (pruefung.Errors.FirstOrDefault(e => e.Value.Contains(FreitextZuLang)) is { Key: not null } zuLang)
-            {
-                problem.Extensions["feld"] = Feldname(zuLang.Key);
-                problem.Extensions["fehler"] = FreitextZuLang;
-                problem.Extensions["code"] = "freitext-zu-lang";
-                return;
-            }
+            var zuLang = pruefung.Errors.FirstOrDefault(e => e.Value.Contains(FreitextZuLang));
+            // Ein Fehler im JSON trägt den Pfad («$.eMail»); er ist genauer als der Name des ganzen Parameters.
+            var feld = Feldname(zuLang.Key
+                ?? pruefung.Errors.Keys.FirstOrDefault(k => k.StartsWith("$.", StringComparison.Ordinal))
+                ?? pruefung.Errors.Keys.First());
 
-            problem.Extensions["feld"] = Feldname(pruefung.Errors.Keys.First());
-            problem.Extensions["fehler"] = Pruefen;
-            problem.Extensions["code"] = "eingaben-pruefen";
+            // Die englischen Texte der Prüfung bleiben intern; die Antwort nennt nur Feld, Text und Kennung.
+            pruefung.Errors.Clear();
+            problem.Extensions["feld"] = feld;
+            problem.Extensions["fehler"] = zuLang.Key is null ? Pruefen : FreitextZuLang;
+            problem.Extensions["code"] = zuLang.Key is null ? "eingaben-pruefen" : "freitext-zu-lang";
             return;
         }
 

@@ -106,7 +106,11 @@ const saetze = computed(() => {
   if (k.medianMinutenBisZusage !== null) {
     liste.push(t('auswertung.satzMedian', { minuten: k.medianMinutenBisZusage }, k.medianMinutenBisZusage));
   }
-  liste.push(t('auswertung.satzAktuell', { offen: k.aktuellOffen, koordination: k.aktuellBeiKoordination, beanstandet: k.aktuellBeanstandet }));
+  liste.push(t('auswertung.satzAktuell', {
+    offen: t('auswertung.anzahlOhneZusage', { anzahl: k.aktuellOffen }, k.aktuellOffen),
+    koordination: k.aktuellBeiKoordination,
+    beanstandet: t('auswertung.anzahlBeanstandungen', { anzahl: k.aktuellBeanstandet }, k.aktuellBeanstandet)
+  }));
   return liste;
 });
 

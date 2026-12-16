@@ -57,6 +57,14 @@ Geprüft am 15.12.2026 mit `npm audit` in der Oberfläche und den Oberflächente
 | npm, Oberflächentests | keine Schwachstelle | – | keine Schwachstelle |
 | NuGet | `Microsoft.Bcl.Cryptography` 10.0.2, mitgebracht von `Microsoft.IdentityModel.Tokens`, mit einer bekannten Schwachstelle (hoch, [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)) | Version 10.0.16 in der Projektdatei der Schnittstelle festgelegt | keine Schwachstelle |
 
+Am 16.12.2026 habe ich die Pakete mit denselben Befehlen erneut geprüft und die neuen Versionen übernommen, mit allen Tests.
+
+| Quelle | Befund | Massnahme | Ergebnis |
+|---|---|---|---|
+| npm, Oberfläche | `vite` 8.3.6 mit einer bekannten Schwachstelle im Entwicklungsserver (kritisch, [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)); sie betrifft nur `npm run dev` mit Zugriff aus dem Netz, nicht die ausgelieferte Plattform | `vite` 8.4.4 übernommen, dazu `vue-router` 5.7.2, `vue-i18n` 11.5.2, `pinia` 4.1.1, `tailwindcss` 4.3.5 und die Schriften | keine Schwachstelle |
+| npm, Oberflächentests | keine Schwachstelle | – | keine Schwachstelle |
+| NuGet | keine Schwachstelle; neue Versionen von Npgsql (10.0.4) und xUnit v3 (4.0.4) | übernommen | keine Schwachstelle |
+
 ## A04 Kryptografische Fehler
 
 | Massnahme | Automatische Prüfung |
@@ -73,7 +81,8 @@ Geprüft am 15.12.2026 mit `npm audit` in der Oberfläche und den Oberflächente
 |---|---|
 | Datenbankzugriffe über Entity Framework mit Parametern | SQL in Anmeldung, Protokollfilter, Auswertung und Ortssuche wirkt nicht; die Daten bleiben unverändert |
 | Eigenes SQL nur an vier geprüften Stellen, mit Parametern oder festen Texten | Eine neue Stelle mit eigenem SQL lässt den Test scheitern, bis sie geprüft und aufgeführt ist |
-| Freitexte werden als Text gespeichert und unverändert zurückgegeben | Freitext mit HTML und SQL |
+| Freitext, Adresse und Zeitfenster einer Anfrage mit HTML-Code ergeben `400` mit dem Feld ([Härtung nach der aktiven ZAP-Prüfung](messprotokolle/r3-zap-aktiv-2026-12-16.md#härtung-und-nachprüfung)) | `<script>`, `<img …>`, schliessende Elemente und Kommentare ergeben `400`; Zeichen wie «< 5 m» bleiben erlaubt |
+| Übrige Texte werden als Text gespeichert und unverändert zurückgegeben | Freitext mit SQL |
 | Die Oberfläche setzt nie HTML aus Daten ein | kein `v-html`, `innerHTML`, `document.write` oder `eval` in der Oberfläche |
 | Antworten des Sprachmodells gelten nur, wenn sie eine erlaubte Kategorie nennen | [`SprachmodellTests.cs`](../backend/tests/Soforthilfe.Tests/SprachmodellTests.cs): unbekannte, fehlende oder unlesbare Kennungen ergeben keine Kategorie |
 
@@ -117,6 +126,8 @@ Geprüft am 15.12.2026 mit `npm audit` in der Oberfläche und den Oberflächente
 | Massnahme | Automatische Prüfung |
 |---|---|
 | Ungültige, leere, tief verschachtelte und zu lange Eingaben ergeben `400`, zu grosse `413`, ein falscher Inhaltstyp `415` | jeweils mit Problem-Dokument, Text und Kennung für die Oberfläche, nie ein Serverfehler |
+| Texte mit Steuerzeichen wie dem Nullzeichen ergeben `400` mit dem Feld; Tabulator und Zeilenumbruch bleiben erlaubt ([Härtung nach der aktiven ZAP-Prüfung](messprotokolle/r3-zap-aktiv-2026-12-16.md#härtung-und-nachprüfung)) | Anmeldung, Freitext, Anfrage und Adresse mit Nullzeichen: `400` mit Feld und Kennung |
+| Fehler beim Lesen der Eingaben nennen keine internen Typen und keine englischen Prüftexte | Antwort enthält nur Feld, Text und Kennung |
 | Unbekannte Kennungen und Pfade ergeben `404`, falsche Methoden `405` | Antworten mit Kennung |
 | Eine zentrale Fehlerbehandlung fängt unerwartete Fehler ab und antwortet nur mit einer Verfolgungsnummer | Prüfung von [`Program.cs`](../backend/src/Soforthilfe.Api/Program.cs) und [`ZentraleFehlerbehandlung.cs`](../backend/src/Soforthilfe.Api/Fehlerbehandlung/ZentraleFehlerbehandlung.cs) |
 | Fällt das Sprachmodell aus, entscheidet die Kette ohne es weiter | [`SprachmodellTests.cs`](../backend/tests/Soforthilfe.Tests/SprachmodellTests.cs): Zeitlimit und Pause nach einem Fehler |

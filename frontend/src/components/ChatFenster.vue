@@ -13,7 +13,9 @@ import Ikone from './Ikone.vue';
 const props = defineProps({
   anfrageId: { type: String, required: true },
   // Zwischen Zusage und Abschluss; danach bleibt der Verlauf lesbar
-  schreibbar: { type: Boolean, default: false }
+  schreibbar: { type: Boolean, default: false },
+  // Name der anderen Seite, zum Beispiel der Betrieb; ohne Namen steht ihre Rolle
+  gegenueber: { type: String, default: null }
 });
 
 const hoechstlaenge = 1000;
@@ -76,7 +78,8 @@ function taste(ereignis) {
   }
 }
 
-const absender = (nachricht) => (nachricht.eigene ? t('chat.sie') : t(`chat.seite.${nachricht.seite}`));
+const absender = (nachricht) =>
+  nachricht.eigene ? t('chat.sie') : (props.gegenueber ?? t(`chat.seite.${nachricht.seite}`));
 const zeit = zeitpunkt;
 
 watch(

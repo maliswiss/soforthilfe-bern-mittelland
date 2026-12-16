@@ -199,6 +199,41 @@ test('A10: Ungültige, leere, verschachtelte und zu grosse Eingaben ergeben eine
   }
 });
 
+test('A10: Fehler beim Lesen der Eingaben nennen keine internen Typen und keine englischen Prüftexte', async () => {
+  const faelle = [
+    ['/api/auth/anmeldung', '{"eMail": '],
+    ['/api/auth/anmeldung', '{"eMail":"a@beispiel.invalid","passwort":123}'],
+    ['/api/auth/registrierung', '{"eMail":"a@beispiel.invalid","passwort":"kurz","anzeigename":"A","kontoart":0}'],
+    ['/api/anfragen/verstehen', '[1,2,3]'],
+  ];
+  for (const [pfad, inhalt] of faelle) {
+    const antwort = await senden(pfad, inhalt);
+    assert.equal(antwort.status, 400, `${pfad} ${inhalt}`);
+    assert.doesNotMatch(antwort.text, /Soforthilfe\.|System\.|The JSON|The field|could not be converted/, `${pfad} ${inhalt}`);
+    const fehler = JSON.parse(antwort.text);
+    assert.equal(fehler.fehler, 'Bitte prüfen Sie die Eingaben.');
+    assert.deepEqual(fehler.errors ?? {}, {}, 'keine Prüftexte der Bibliothek');
+  }
+});
+
+test('A10: Steuerzeichen wie das Nullzeichen ergeben 400, nie einen Serverfehler', async () => {
+  const { token } = await neuesKonto();
+  const faelle = [
+    ['/api/auth/anmeldung', { eMail: 'a\u0000@beispiel.invalid', passwort: 'x', mandant: 'bern-mittelland' }, 'eMail'],
+    ['/api/anfragen/verstehen', { freitext: 'Wasser\u0000hahn tropft' }, 'freitext'],
+    ['/api/anfragen', { freitext: 'Einkauf\u0000', plz: '3011', ort: 'Bern' }, 'freitext'],
+    ['/api/anfragen', { freitext: 'Einkauf', plz: '3011', ort: 'Bern', adresse: 'Weg\u00001' }, 'adresse'],
+  ];
+  for (const [pfad, daten, feld] of faelle) {
+    const { status, inhalt } = await aufruf('POST', pfad, { token, daten });
+    assert.equal(status, 400, `${pfad} ${feld}`);
+    assert.equal(inhalt.feld, feld);
+    assert.equal(inhalt.code, 'eingaben-pruefen');
+  }
+  // Tabulator und Zeilenumbruch bleiben erlaubt
+  assert.equal((await aufruf('POST', '/api/anfragen/verstehen', { daten: { freitext: 'Der Wasserhahn\ttropft.\nBitte kommen.' } })).status, 200);
+});
+
 test('A10: Unbekannte Kennungen und Pfade ergeben 404, falsche Methoden 405', async () => {
   for (const pfad of ['/api/anfragen/keine-kennung', '/api/gibt-es-nicht', '/api/anfragen/00000000-0000-0000-0000-000000000001/gibt-es-nicht']) {
     const { status, inhalt } = await aufruf('GET', pfad);

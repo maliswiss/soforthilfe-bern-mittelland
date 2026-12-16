@@ -255,7 +255,7 @@ const entsperren = (profil) =>
     <ul class="mt-3 space-y-3">
       <li v-for="eintrag in offene" :key="eintrag.id" class="karte" data-test="pruefung">
         <h3 class="text-xl">
-          {{ eintrag.anzeigename }}<template v-if="eintrag.betriebsname"> · {{ eintrag.betriebsname }}</template>
+          {{ eintrag.anzeigename }}<template v-if="eintrag.betriebsname && eintrag.betriebsname !== eintrag.anzeigename"> · {{ eintrag.betriebsname }}</template>
         </h3>
         <p class="mt-1 text-sm text-grau">
           {{ t('koordination.profil', {

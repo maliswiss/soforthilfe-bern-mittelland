@@ -261,7 +261,7 @@ const sucheErweitern = () =>
             </div>
             <div v-if="anfrage.bezahlpflichtig" class="flex flex-wrap gap-x-4 py-2">
               <dt class="w-full shrink-0 text-grau sm:w-40">{{ t('abschluss.auftragswert') }}</dt>
-              <dd data-test="auftragswert">{{ t('abschluss.auftragswertGemeldet', { betrag: franken(anfrage.auftragswert) }) }}</dd>
+              <dd data-test="auftragswert">{{ zugesagt ? t('abschluss.auftragswertGemeldetVon', { betrag: franken(anfrage.auftragswert), name: nameVon(zugesagt) }) : t('abschluss.auftragswertGemeldet', { betrag: franken(anfrage.auftragswert) }) }}</dd>
             </div>
             <div v-else class="py-2 text-grau">{{ t('abschluss.kostenlos') }}</div>
             <div v-if="anfrage.beanstandetAm" class="flex flex-wrap gap-x-4 py-2" data-test="beanstandung">
@@ -333,7 +333,7 @@ const sucheErweitern = () =>
           </form>
         </section>
 
-        <ChatFenster v-if="mitChat" :anfrage-id="anfrage.id" :schreibbar="vermittelt" />
+        <ChatFenster v-if="mitChat" :anfrage-id="anfrage.id" :schreibbar="vermittelt" :gegenueber="zugesagt ? nameVon(zugesagt) : null" />
         <VorschlagListe
           v-if="vorschlaege"
           :vorschlaege="vorschlaege"
@@ -366,7 +366,7 @@ const sucheErweitern = () =>
 
         <div v-if="vermittelt" class="karte">
           <h2 class="mb-2 text-lg">{{ t('vermittlung.weiterTitel') }}</h2>
-          <p class="text-[14.5px] text-grau">{{ t('vermittlung.weiterText') }}</p>
+          <p class="text-[14.5px] text-grau">{{ zugesagt ? t('vermittlung.weiterTextName', { name: nameVon(zugesagt) }) : t('vermittlung.weiterText') }}</p>
         </div>
 
         <!-- Verlauf: jeder Statuswechsel mit Zeitpunkt und auslösender Seite -->
@@ -376,7 +376,7 @@ const sucheErweitern = () =>
             <li v-for="(eintrag, nummer) in verlauf" :key="nummer" class="relative">
               <span class="absolute top-1.5 -left-[21px] h-2.5 w-2.5 rounded-full bg-tanne-hell" aria-hidden="true"></span>
               <b class="font-titel text-tanne">{{ t(`status.${eintrag.status}`) }}</b>
-              <span class="block text-grau">{{ zeit(eintrag.zeitpunkt) }} · {{ t(`vermittlung.ausloeser.${eintrag.ausloeser}`) }}</span>
+              <span class="block text-grau">{{ zeit(eintrag.zeitpunkt) }} · {{ eintrag.ausloeser === 2 && zugesagt ? t('vermittlung.ausloeserName', { name: nameVon(zugesagt) }) : t(`vermittlung.ausloeser.${eintrag.ausloeser}`) }}</span>
             </li>
           </ol>
         </div>

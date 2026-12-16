@@ -450,14 +450,28 @@ test('A05: SQL in Anmeldung, Filtern und Suchfeldern wirkt nicht', { skip: OHNE_
   assert.ok((await aufruf('GET', '/api/konten', { token: hans })).inhalt.length >= 8);
 });
 
-test('A05: Freitext mit HTML und SQL wird als Text gespeichert und unverändert zurückgegeben', async () => {
+test('A05: Freitext mit SQL wird als Text gespeichert und unverändert zurückgegeben', async () => {
   const konto = await neuesKonto();
-  const freitext = '<script>alert("x")</script> \'; DROP TABLE "Anfragen"; -- Mein Schlüssel ist abgebrochen';
+  const freitext = '\'; DROP TABLE "Anfragen"; -- Mein Schlüssel ist abgebrochen, Abstand < 5 m, Kind <3 Jahre';
   const erfasst = await aufruf('POST', '/api/anfragen', { token: konto.token, daten: { freitext, prioritaet: 1, plz: '3011', ort: 'Bern' } });
   assert.equal(erfasst.status, 201);
   const gelesen = (await aufruf('GET', `/api/anfragen/${erfasst.inhalt.id}`, { token: konto.token })).inhalt;
   assert.equal(gelesen.freitext, freitext);
   assert.equal(gelesen.kategorieCode, 'schluesseldienst');
+});
+
+test('A05: Freitext, Adresse und Zeitfenster mit HTML-Code ergeben 400 mit dem Feld', async () => {
+  const konto = await neuesKonto();
+  const grund = { freitext: 'Mein Schlüssel ist abgebrochen', plz: '3011', ort: 'Bern' };
+  for (const [feld, code] of [['freitext', '<script>alert(1);</script>'], ['adresse', 'Weg 1 <img src=x onerror=alert(1)>'], ['zeitfenster', 'ab 18 Uhr </b>']]) {
+    const { status, inhalt } = await aufruf('POST', '/api/anfragen', { token: konto.token, daten: { ...grund, [feld]: code } });
+    assert.equal(status, 400, feld);
+    assert.equal(inhalt.feld, feld);
+    assert.equal(inhalt.code, 'eingaben-pruefen');
+  }
+  const verstehen = await aufruf('POST', '/api/anfragen/verstehen', { daten: { freitext: 'Hilfe <!-- Kommentar -->' } });
+  assert.equal(verstehen.status, 400);
+  assert.equal(verstehen.inhalt.feld, 'freitext');
 });
 
 test('A05: Die Oberfläche setzt nie HTML aus Daten ein', () => {

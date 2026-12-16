@@ -7,21 +7,22 @@ namespace Soforthilfe.Api.Modelle;
 
 /// <summary>
 /// Eingabe für eine neue Anfrage: Kategorie, Freitext oder beides, dazu Postleitzahl und Ort des Einsatzes.
+/// Freitext, Adresse und Zeitfenster dürfen keinen HTML-Code enthalten.
 /// Prioritaet: 0 tief, 1 mittel, 2 hoch; ohne Angabe aus Text und Kategorie abgeleitet.
 /// </summary>
 public sealed record AnfrageErstellen(
     Guid? KategorieId,
-    [StringLength(2000, ErrorMessage = FehlerAntwort.FreitextZuLang)] string? Freitext,
+    [StringLength(2000, ErrorMessage = FehlerAntwort.FreitextZuLang), OhneHtml] string? Freitext,
     [Required, StringLength(10)] string Plz,
     [Required, StringLength(120)] string Ort,
-    [StringLength(250)] string? Adresse = null,
-    [StringLength(120)] string? Zeitfenster = null,
+    [StringLength(250), OhneHtml] string? Adresse = null,
+    [StringLength(120), OhneHtml] string? Zeitfenster = null,
     int? Prioritaet = null);
 
 /// <summary>
 /// Eingabe für den Verständnis-Schritt vor dem Erfassen: Kategorie, Freitext oder beides.
 /// </summary>
-public sealed record VerstaendnisAnfrage(Guid? KategorieId, [StringLength(2000, ErrorMessage = FehlerAntwort.FreitextZuLang)] string? Freitext);
+public sealed record VerstaendnisAnfrage(Guid? KategorieId, [StringLength(2000, ErrorMessage = FehlerAntwort.FreitextZuLang), OhneHtml] string? Freitext);
 
 /// <summary>
 /// Antwort des Verständnis-Schritts. Bei «Notfall» ist die Vermittlung gestoppt und die Einordnung bleibt leer.
