@@ -111,6 +111,8 @@ echo "== Verschlüsselte Kopie für den USB-Stick"
 export SICHERUNG_SCHLUESSEL="Schluessel-nur-fuer-den-Test-2026"
 ausgang="${SICHERUNG_ORDNER}/usb-ausgang"
 stick="$(mktemp -d)"
+# Lesbar für den Benutzer postgres, unter dem das Skript im Container arbeitet, wie ein eingesteckter Stick.
+chmod 755 "$stick"
 fall "zu kurzer Schlüssel wird abgewiesen" bash -c "! SICHERUNG_SCHLUESSEL=kurz bash '$SKRIPT' usb-vorbereiten > /dev/null 2>&1"
 fall "Fehler der Vorbereitung protokolliert" protokoll_enthaelt "FEHLER Kopie auf den USB-Stick fehlgeschlagen: Vorbereitung"
 sql "UPDATE \"Werte\" SET wert = 'gesichert'"
