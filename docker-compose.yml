@@ -76,12 +76,33 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODELL: ${OLLAMA_MODELL:-llama3.2:3b}
       OLLAMA_ZEITLIMIT_SEKUNDEN: ${OLLAMA_ZEITLIMIT_SEKUNDEN:-7}
+      # E-Mail-Benachrichtigung: ohne eigene Angaben an Mailpit, das alle E-Mails lokal annimmt und nichts weiterleitet.
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-benachrichtigung@soforthilfe.invalid}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      # Adresse der Plattform für den Link in der E-Mail.
+      PLATTFORM_ADRESSE: ${PLATTFORM_ADRESSE:-https://localhost}
 
   api-2:
     <<: *schnittstelle
     environment:
       <<: *schnittstelle-umgebung
       INSTANZ: api-2
+
+  # Mailpit nimmt die E-Mail-Benachrichtigungen an und zeigt sie an; es sendet nichts nach aussen.
+  # Oberfläche nur auf dem eigenen Rechner: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    profiles: [plattform]
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "500"
+      TZ: Europe/Zurich
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
   # Tägliche Sicherung der Datenbank mit Wiederherstellungsprobe (deploy/sicherung/sicherung.sh). Dasselbe Image wie
   # die Datenbank, damit pg_dump und pg_restore zur Version des Servers passen. Sofort einmal sichern und prüfen:

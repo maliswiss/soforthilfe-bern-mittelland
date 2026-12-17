@@ -369,11 +369,14 @@ jobs:
         with:
           node-version: 22
 
-      # Statt des echten Sprachmodells: schnelle, immer gleiche Antworten im Format von Ollama.
-      - name: Attrappe des Sprachmodells starten
+      # Statt des echten Sprachmodells: schnelle, immer gleiche Antworten im Format von Ollama. Statt eines
+      # Mailservers: eine Attrappe, die E-Mails nur annimmt und für die Tests anzeigt.
+      - name: Attrappen des Sprachmodells und des Mailservers starten
         working-directory: .
         run: |
           nohup node tests/attrappe/sprachmodell.mjs > attrappe.log 2>&1 &
+          # Attrappe des Mailservers für die E-Mail-Benachrichtigung (SMTP 2525, Anzeige 2526)
+          nohup node tests/attrappe/mailserver.mjs > mailserver.log 2>&1 &
           for versuch in $(seq 1 15); do
             if curl -fsS http://localhost:11434/api/tags > /dev/null 2>&1; then
               echo "Attrappe ist gestartet."
@@ -390,6 +393,8 @@ jobs:
           Testdaten__Laden: "true"
           INSTANZ: api-1
           OLLAMA_BASE_URL: http://localhost:11434
+          SMTP_HOST: localhost
+          SMTP_PORT: "2525"
           # Kurze Antwortfrist für tiefe Dringlichkeit, damit der Schnittstellentest die Eskalation in Sekunden prüft.
           Vermittlung__AntwortfristSekunden__Niedrig: "2"
           Vermittlung__PruefintervallSekunden: "1"
@@ -452,6 +457,8 @@ jobs:
           ASPNETCORE_URLS: http://localhost:5001
           INSTANZ: api-2
           OLLAMA_BASE_URL: http://localhost:11434
+          SMTP_HOST: localhost
+          SMTP_PORT: "2525"
           Vermittlung__AntwortfristSekunden__Niedrig: "2"
           Vermittlung__PruefintervallSekunden: "1"
         run: |
@@ -481,6 +488,7 @@ jobs:
           API_URL: http://localhost:5000
           ZWEITE_API_URL: http://localhost:5001
           SPRACHMODELL_ATTRAPPE: http://localhost:11434
+          MAILSERVER_URL: http://localhost:2526
           ANTWORTFRIST_SEKUNDEN: "2"
         run: |
           set -o pipefail

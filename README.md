@@ -49,6 +49,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Redundanz mit zwei API-Instanzen und Zustandsprüfung, tägliche Sicherung mit Wiederherstellungsprobe und verschlüsselter Kopie auf einen USB-Stick, Überwachung mit Prometheus und Alertmanager | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md)) |
 | Alarmierung per Telegram an den Betrieb | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#alarmierung-per-telegram)) |
 | Betriebskennzahlen der Schnittstelle: Anfragen je Weg, Dauer der Einordnung, Notfall-Stopps, Zusagen, Eskalationen | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#kennzahlen-der-schnittstelle)) |
+| E-Mail-Benachrichtigung zusätzlich zu den Echtzeit-Hinweisen (Anforderung A6) | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#e-mail-benachrichtigung)) |
 | Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | umgesetzt ([docs/sicherheit.md](docs/sicherheit.md)) |
 
 Der Stand der einzelnen Aufgaben steht im [Kanban](https://github.com/users/maliswiss/projects/3).
@@ -156,7 +157,7 @@ Alle Regeln stehen in [docs/commit-konvention.md](docs/commit-konvention.md).
 
 ## Tests und Messergebnisse
 
-Die CI führt bei jedem Push alle automatisierten Tests aus: 581 Einheitentests, 242 Schnittstellentests mit der Attrappe des Sprachmodells und 55 Oberflächentests, dazu die Tests der Messung, der Attrappe und der Hygieneprüfung.
+Die CI führt bei jedem Push alle automatisierten Tests aus: 595 Einheitentests, 243 Schnittstellentests mit der Attrappe des Sprachmodells und 55 Oberflächentests, dazu die Tests der Messung, der Attrappe und der Hygieneprüfung.
 
 Messung des Matchings in Release 2 am 25.11.2026 auf dem Arbeitsgerät, mit echtem Sprachmodell und vor der Messung festgelegten Testfällen ([Messung des Matchings](docs/messung-matching.md), [Messprotokolle](docs/messprotokolle/README.md)):
 
@@ -176,15 +177,16 @@ Zusätzlich zu den 20 Fällen wurden 17 schwierige Texte gemessen: Mundart, Tipp
 | Profil | Dienste | Zweck |
 |---|---|---|
 | ohne Profil | `datenbank` | Entwicklung mit `dotnet run` und `npm run dev` |
-| `plattform` | Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank, Sicherung | Containerplattform unter `https://localhost` |
+| `plattform` | Lastverteiler, zwei Instanzen der Schnittstelle, Oberfläche, Datenbank, Sicherung, Mailpit | Containerplattform unter `https://localhost` |
 | `ueberwachung` | Prometheus, Alertmanager | Kennzahlen und Alarmregeln |
 | `sprachmodell` | Ollama | letzte Stufe der Verständniskette |
 
 - **Redundanz:** Traefik verteilt die Anfragen auf zwei Instanzen, prüft beide alle 5 Sekunden über `/health/ready` und schickt einer ausgefallenen Instanz keinen Verkehr; Echtzeit über PostgreSQL, Migration mit Datenbanksperre ([docs/containerplattform.md](docs/containerplattform.md)).
 - **Sicherung:** täglich um 02:30 mit Wiederherstellungsprobe in eine leere Datenbank, 7 Tage aufbewahrt; wöchentlich verschlüsselt auf einen USB-Stick als zweiter Ort; Alarm per Telegram nur bei einem Fehler.
+- **E-Mail-Benachrichtigung:** zusätzlich zu den Hinweisen in Echtzeit, ohne Namen und Kontaktdaten; auf der Plattform nimmt Mailpit alle E-Mails lokal an.
 - **Überwachung und Alarmierung:** Prometheus sammelt die Kennzahlen von Lastverteiler und beiden Instanzen der Schnittstelle und wertet vier Alarmregeln aus; der Alertmanager fasst die Alarme zusammen und schickt sie per Telegram an den Betrieb, wenn Token und Chat-ID in der `.env` stehen.
 
-Anleitung für Betrieb, Ausfall, Sicherung, Kopie auf den USB-Stick, Wiederherstellung und Alarme: [docs/betrieb.md](docs/betrieb.md).
+Anleitung für Betrieb, Ausfall, Sicherung, Kopie auf den USB-Stick, Wiederherstellung, Alarme und E-Mail: [docs/betrieb.md](docs/betrieb.md).
 
 ## Abgrenzung
 

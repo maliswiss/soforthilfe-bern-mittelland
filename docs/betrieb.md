@@ -200,6 +200,20 @@ $alarm = '[{"labels":{"alertname":"Probealarm","schwere":"warnung"},"annotations
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9093/api/v2/alerts -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($alarm))
 ```
 
+## E-Mail-Benachrichtigung
+
+Zusätzlich zu den Hinweisen in Echtzeit schickt die Schnittstelle bei jedem Hinweis an eine Person eine E-Mail, zum Beispiel bei einer neuen Anfrage, einer Zusage oder einem Abschluss (Anforderung A6). Die E-Mail ist zweisprachig (Deutsch und Französisch) und enthält nur den Hinweis und einen Link auf die Anfrage, keine Namen, Adressen oder Telefonnummern. Hinweise an die Koordination gehen nur in Echtzeit, weil sie im eigenen Arbeitsplatz arbeitet.
+
+Gesendet wird im Hintergrund: Ein langsamer oder fehlender Mailserver hält keine Anfrage auf. Jede Instanz sendet nur, was bei ihr ausgelöst wurde; so geht jede E-Mail genau einmal hinaus. Ein Fehler steht ohne Adresse im Protokoll der Schnittstelle.
+
+| Umgebung | Mailserver | Einstellung |
+|---|---|---|
+| Containerplattform, Test und Vorführung | Mailpit im Profil `plattform`; nimmt alle E-Mails an und sendet nichts nach aussen; Anzeige unter `http://localhost:8025` | keine |
+| Pilotbetrieb | Mailserver der Organisation | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SSL=true` und `PLATTFORM_ADRESSE` in der `.env` |
+| Entwicklung mit `dotnet run` | keiner | ohne `SMTP_HOST` ist die E-Mail aus |
+
+Beim Start meldet jede Instanz im Protokoll, ob die E-Mail eingeschaltet ist und über welchen Server sie sendet.
+
 ## Tests des Betriebs
 
 Die CI prüft Sicherung und Alarmregeln bei jedem Push im Job «Containerplattform starten», mit den Images der Plattform. Beide Tests lassen sich lokal gleich ausführen.

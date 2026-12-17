@@ -13,7 +13,7 @@ const punkte = ['sparsam', 'kontakt', 'standort', 'befristung', 'auskunft', 'aus
 // Abschnitte vor und nach den Aufbewahrungsfristen; «punkte» erscheinen als Liste, «text» als Absatz
 const abschnitteVorher = [
   { id: 'daten', punkte: ['konto', 'anfrage', 'helferprofil', 'nachweise', 'einsatz', 'protokoll'] },
-  { id: 'zwecke', punkte: ['vermittlung', 'kontakt', 'abrechnung', 'klaerung', 'sicherheit'] },
+  { id: 'zwecke', punkte: ['vermittlung', 'kontakt', 'benachrichtigung', 'abrechnung', 'klaerung', 'sicherheit'] },
   { id: 'freitext', text: true },
   { id: 'weitergabe', punkte: ['vorschau', 'vorZusage', 'gegenseite', 'koordination', 'mandant', 'betrieb'], nachsatz: true },
   { id: 'browser', text: true }

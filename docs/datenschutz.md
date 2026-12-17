@@ -18,7 +18,7 @@ Die Plattform bearbeitet nur die Daten, die sie für die Vermittlung braucht, ze
 
 | Kategorie | Daten | Herkunft | Zweck |
 |---|---|---|---|
-| Konto | Name, E-Mail-Adresse, Rolle, Region, Passwort als Hash; Telefonnummer (für Hilfesuchende freiwillig) | Registrierung | Anmeldung, Kontakt nach der Zusage |
+| Konto | Name, E-Mail-Adresse, Rolle, Region, Passwort als Hash; Telefonnummer (für Hilfesuchende freiwillig) | Registrierung | Anmeldung, Kontakt nach der Zusage, Benachrichtigung per E-Mail |
 | Anfrage | Kategorie oder Freitext, Postleitzahl und Ort, Dringlichkeit, Weg der Einordnung; freiwillig genaue Adresse und Zeitfenster | Erfassung durch die hilfesuchende Person | Vermittlung, Einsatz vor Ort |
 | Helferprofil | Name oder Betriebsname, Beschreibung, Postleitzahl und Ort mit Punkt der Postleitzahl, Fähigkeiten, Einsatzradius, Preisangaben, Einsatzbereitschaft; bei Betrieben auf Wunsch die Adresse | helfende Person | Vorschläge und Preisangaben |
 | Nachweise | UID-Nummer, Handelsregister, bestätigte Telefonnummer oder E-Mail-Adresse, Referenz; Entscheid der Koordination | helfende Person, Koordination | Verifizierung |

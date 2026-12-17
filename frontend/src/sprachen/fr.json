@@ -970,6 +970,7 @@
         "punkte": {
           "vermittlung": "proposer des personnes aidantes adaptées et mettre les demandes en relation",
           "kontakt": "établir le contact entre les personnes concernées après une acceptation",
+          "benachrichtigung": "vous informer par e-mail des nouveautés concernant vos demandes ; l’e-mail ne contient qu’une indication et un lien, sans noms ni coordonnées",
           "abrechnung": "calculer les frais de mise en relation et les enregistrer pour la comptabilité",
           "klaerung": "permettre à la coordination de la région de valider les personnes aidantes, de clarifier les contestations et de prévenir les abus",
           "sicherheit": "exploiter la plateforme de manière sûre et retracer les incidents"

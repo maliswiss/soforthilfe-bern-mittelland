@@ -6,6 +6,7 @@ using Soforthilfe.Dienste.Anfragen;
 using Soforthilfe.Dienste.Anfragestatus;
 using Soforthilfe.Dienste.Aufbewahrung;
 using Soforthilfe.Dienste.Auswertung;
+using Soforthilfe.Dienste.Benachrichtigung;
 using Soforthilfe.Dienste.Chat;
 using Soforthilfe.Dienste.Datenschutz;
 using Soforthilfe.Dienste.Helfende;
@@ -130,6 +131,16 @@ public static class DiensteErweiterungen
             TimeSpan.FromMinutes(konfiguration.GetValue("Aufbewahrung:PruefintervallMinuten", aufbewahrung.Pruefintervall.TotalMinutes))).Geprueft());
         dienste.AddSingleton<IBereinigungDienst, BereinigungDienst>();
         dienste.AddHostedService<AufbewahrungsPruefung>();
+
+        // E-Mail-Benachrichtigung (Anforderung A6): ohne SMTP_HOST aus, sonst über diesen Mailserver.
+        dienste.AddSingleton(new EmailEinstellungen(
+            konfiguration["SMTP_HOST"],
+            konfiguration.GetValue("SMTP_PORT", 25),
+            konfiguration["SMTP_USER"],
+            konfiguration["SMTP_PASSWORD"],
+            konfiguration["SMTP_FROM"] is { Length: > 0 } absender ? absender : "benachrichtigung@soforthilfe.invalid",
+            konfiguration["PLATTFORM_ADRESSE"] is { Length: > 0 } adresse ? adresse : "https://localhost",
+            konfiguration.GetValue("SMTP_SSL", false)));
 
         // Der Klassifikator wird beim Start einmal trainiert und danach nur noch gelesen.
         dienste.AddSingleton<ITextKlassifikator, TfIdfKlassifikator>();
