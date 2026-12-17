@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Soforthilfe.Datenzugriff;
 using Soforthilfe.Datenzugriff.Mandanten;
 using Soforthilfe.Datenzugriff.Modell;
@@ -28,6 +29,38 @@ public sealed class MatchingDienst(
     AufbewahrungEinstellungen aufbewahrung) : IMatchingDienst
 {
     public async Task<int> VorschlaegeErzeugenAsync(Guid anfrageId, CancellationToken abbruch)
+    {
+        try
+        {
+            return await ErzeugenAsync(anfrageId, abbruch);
+        }
+        catch (DbUpdateException fehler) when (fehler.InnerException is PostgresException
+                   { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        {
+            // Ein Helferprofil wurde zwischen Suche und Speichern gelöscht, zum Beispiel weil die Person gleichzeitig ihr
+            // Konto gelöscht hat: Änderungen verwerfen und die Vorschläge einmal neu berechnen, ohne dieses Profil.
+            Verwerfen();
+            return await ErzeugenAsync(anfrageId, abbruch);
+        }
+    }
+
+    private void Verwerfen()
+    {
+        foreach (var eintrag in datenbank.ChangeTracker.Entries().ToList())
+        {
+            if (eintrag.State == EntityState.Added)
+            {
+                eintrag.State = EntityState.Detached;
+            }
+            else if (eintrag.State == EntityState.Modified)
+            {
+                eintrag.CurrentValues.SetValues(eintrag.OriginalValues);
+                eintrag.State = EntityState.Unchanged;
+            }
+        }
+    }
+
+    private async Task<int> ErzeugenAsync(Guid anfrageId, CancellationToken abbruch)
     {
         var anfrage = await datenbank.Anfragen.Include(a => a.Kategorie).FirstOrDefaultAsync(a => a.Id == anfrageId, abbruch);
 
