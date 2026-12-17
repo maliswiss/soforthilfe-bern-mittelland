@@ -56,6 +56,7 @@ Das Impressum nennt im Abschnitt «Quellen und Lizenzen» die Daten, Fotos und I
 | Prometheus | Kennzahlen | Apache-2.0 | https://github.com/prometheus/prometheus |
 | Alertmanager | Alarmierung | Apache-2.0 | https://github.com/prometheus/alertmanager |
 | Telegram Bot API (Dienst, kein Code im Repository) | Alarme an den Betrieb, nur wenn Token und Chat-ID in der lokalen `.env` stehen | Nutzungsbedingungen der Telegram Bot API | https://core.telegram.org/bots/api |
+| GnuPG (im Container-Image postgis/postgis enthalten) | Verschlüsselung der Sicherungskopie auf dem USB-Stick | GPL-3.0-or-later | https://gnupg.org |
 | Ollama (Container-Image `ollama/ollama:0.40.16`) | lokales Sprachmodell als letzte Stufe der Verständniskette | MIT | https://github.com/ollama/ollama |
 | Llama 3.2 3B (Modell in Ollama, nicht im Repository) | Einordnung unsicherer Freitexte | Llama 3.2 Community License | https://www.llama.com/llama3_2/license/ |
 

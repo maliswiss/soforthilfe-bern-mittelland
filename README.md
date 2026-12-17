@@ -46,7 +46,7 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 | Abschluss, Vermittlungsgebühr, Bewertung und Auswertung | R3 | umgesetzt ([docs/vermittlung.md](docs/vermittlung.md#abschluss-und-vermittlungsgebühr), [docs/auswertung.md](docs/auswertung.md)) |
 | Arbeitsplatz der Koordination: Handlungsbedarf, Beanstandungen klären, Profile sperren | R3 | umgesetzt ([docs/koordination.md](docs/koordination.md)) |
 | Datenschutz: Datenschutzerklärung (de, fr), gestaffelte Preisgabe, Auskunft, Löschung, Aufbewahrungsfristen | R3 | umgesetzt ([Datenschutzkonzept](docs/datenschutz.md), [docs/anmeldung-und-rollen.md](docs/anmeldung-und-rollen.md#auskunft-und-löschung)) |
-| Redundanz mit zwei API-Instanzen und Zustandsprüfung, tägliche Sicherung mit Wiederherstellungsprobe, Überwachung mit Prometheus und Alertmanager | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md)) |
+| Redundanz mit zwei API-Instanzen und Zustandsprüfung, tägliche Sicherung mit Wiederherstellungsprobe und verschlüsselter Kopie auf einen USB-Stick, Überwachung mit Prometheus und Alertmanager | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md)) |
 | Alarmierung per Telegram an den Betrieb | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#alarmierung-per-telegram)) |
 | Betriebskennzahlen der Schnittstelle: Anfragen je Weg, Dauer der Einordnung, Notfall-Stopps, Zusagen, Eskalationen | R3 | umgesetzt ([docs/betrieb.md](docs/betrieb.md#kennzahlen-der-schnittstelle)) |
 | Sicherheitsprüfung nach OWASP Top 10 (Ausgabe 2025) | R3 | umgesetzt ([docs/sicherheit.md](docs/sicherheit.md)) |
@@ -181,10 +181,10 @@ Zusätzlich zu den 20 Fällen wurden 17 schwierige Texte gemessen: Mundart, Tipp
 | `sprachmodell` | Ollama | letzte Stufe der Verständniskette |
 
 - **Redundanz:** Traefik verteilt die Anfragen auf zwei Instanzen, prüft beide alle 5 Sekunden über `/health/ready` und schickt einer ausgefallenen Instanz keinen Verkehr; Echtzeit über PostgreSQL, Migration mit Datenbanksperre ([docs/containerplattform.md](docs/containerplattform.md)).
-- **Sicherung:** täglich um 02:30 mit Wiederherstellungsprobe in eine leere Datenbank, 7 Tage aufbewahrt.
+- **Sicherung:** täglich um 02:30 mit Wiederherstellungsprobe in eine leere Datenbank, 7 Tage aufbewahrt; wöchentlich verschlüsselt auf einen USB-Stick als zweiter Ort; Alarm per Telegram nur bei einem Fehler.
 - **Überwachung und Alarmierung:** Prometheus sammelt die Kennzahlen von Lastverteiler und beiden Instanzen der Schnittstelle und wertet vier Alarmregeln aus; der Alertmanager fasst die Alarme zusammen und schickt sie per Telegram an den Betrieb, wenn Token und Chat-ID in der `.env` stehen.
 
-Anleitung für Betrieb, Ausfall, Sicherung, Wiederherstellung und Alarme: [docs/betrieb.md](docs/betrieb.md).
+Anleitung für Betrieb, Ausfall, Sicherung, Kopie auf den USB-Stick, Wiederherstellung und Alarme: [docs/betrieb.md](docs/betrieb.md).
 
 ## Abgrenzung
 

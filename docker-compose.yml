@@ -100,6 +100,8 @@ services:
       TZ: Europe/Zurich
       SICHERUNG_UHRZEIT: ${SICHERUNG_UHRZEIT:-02:30}
       SICHERUNG_AUFBEWAHRUNG_TAGE: ${SICHERUNG_AUFBEWAHRUNG_TAGE:-7}
+      # Verschlüsselte Kopie auf den USB-Stick (deploy/sicherung/usb-kopie.ps1); ohne Schlüssel keine Kopie.
+      SICHERUNG_SCHLUESSEL: ${SICHERUNG_SCHLUESSEL:-}
     volumes:
       - ./deploy/sicherung:/sicherung:ro
       - sicherungen:/sicherungen

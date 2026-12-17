@@ -15,6 +15,8 @@ export PGDATABASE=sicherungstest
 export SICHERUNG_ORDNER
 SICHERUNG_ORDNER="$(mktemp -d)"
 export PGOPTIONS="-c client_min_messages=warning"
+# Kein Alertmanager im Test: Alarme ergeben nur einen Hinweis im Protokoll.
+export ALERTMANAGER_ADRESSE=127.0.0.1:1
 FEHLER=0
 
 fall() { # fall <Beschreibung> <Befehl…>
@@ -81,6 +83,66 @@ echo "== Fehler beim Sichern"
 fall "Exit-Code nicht 0 ohne Datenbank" bash -c "! PGDATABASE=sicherungstest_fehlt bash '$SKRIPT' einmal > /dev/null 2>&1"
 fall "Fehler protokolliert" protokoll_enthaelt "FEHLER Sicherung oder Wiederherstellungsprobe fehlgeschlagen"
 fall "keine halbfertige Datei zurück" test -z "$(find "$SICHERUNG_ORDNER" -name '*.teil')"
+
+echo "== Alarm bei einem Fehler"
+fall "Alertmanager nicht erreichbar: nur ein Hinweis im Protokoll" protokoll_enthaelt "Hinweis: Alarm SicherungFehlgeschlagen nicht zugestellt"
+if command -v python3 > /dev/null; then
+  # Kleiner Ersatz für den Alertmanager: nimmt eine Anfrage an, antwortet mit 200 und hält den Inhalt fest.
+  anfrage="${SICHERUNG_ORDNER}/alarm-anfrage.txt"
+  python3 - "$anfrage" <<'PYTHON' &
+import socket, sys
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("127.0.0.1", 19093)); s.listen(1)
+for _ in range(2):
+    k, _ = s.accept(); daten = k.recv(65536); k.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"); k.close()
+    open(sys.argv[1], "ab").write(daten + b"\n----\n")
+PYTHON
+  sleep 1
+  ALERTMANAGER_ADRESSE=127.0.0.1:19093 PGDATABASE=sicherungstest_fehlt bash "$SKRIPT" einmal > /dev/null 2>&1
+  fall "Alarm SicherungFehlgeschlagen an den Alertmanager gesendet" grep -q '"alertname":"SicherungFehlgeschlagen"' "$anfrage"
+  fall "Alarm enthält nur Name und festen Text" grep -q '"zusammenfassung":"Die tägliche Sicherung der Datenbank ist fehlgeschlagen."' "$anfrage"
+  ALERTMANAGER_ADRESSE=127.0.0.1:19093 bash "$SKRIPT" einmal > /dev/null 2>&1
+  fall "nächste erfolgreiche Sicherung hebt den Alarm auf" test "$(grep -c '"alertname":"SicherungFehlgeschlagen"' "$anfrage")" = "2"
+  wait
+else
+  echo "Hinweis: Zustellung an den Alertmanager wird ohne python3 im Image nicht nachgestellt."
+fi
+
+echo "== Verschlüsselte Kopie für den USB-Stick"
+export SICHERUNG_SCHLUESSEL="Schluessel-nur-fuer-den-Test-2026"
+ausgang="${SICHERUNG_ORDNER}/usb-ausgang"
+stick="$(mktemp -d)"
+fall "zu kurzer Schlüssel wird abgewiesen" bash -c "! SICHERUNG_SCHLUESSEL=kurz bash '$SKRIPT' usb-vorbereiten > /dev/null 2>&1"
+fall "Fehler der Vorbereitung protokolliert" protokoll_enthaelt "FEHLER Kopie auf den USB-Stick fehlgeschlagen: Vorbereitung"
+sql "UPDATE \"Werte\" SET wert = 'gesichert'"
+sicherung einmal
+ausgabe="$(bash "$SKRIPT" usb-vorbereiten 2> /dev/null)"
+fall "Vorbereitung endet mit Exit-Code 0" test -n "$ausgabe"
+name="$(echo "$ausgabe" | grep '^KOPIE ' | cut -d ' ' -f 2)"
+summe="$(echo "$ausgabe" | grep '^KOPIE ' | cut -d ' ' -f 3)"
+kopie="${ausgang}/${name}"
+fall "legt die Kopie in den Ausgang" test -f "$kopie"
+fall "nennt die Prüfsumme der Kopie" test "$(sha256sum "$kopie" | cut -d ' ' -f 1)" = "$summe"
+fall "Kopie ist verschlüsselt, nicht lesbar" bash -c "! head -c 5 '$kopie' | grep -q PGDMP"
+fall "keine halbfertige Datei zurück" test -z "$(find "$ausgang" -name '*.teil')"
+cp "$kopie" "$stick/"
+fall "Abschluss nach der Übertragung endet mit Exit-Code 0" sicherung usb-abschliessen "$name" ok
+fall "Kopie protokolliert" protokoll_enthaelt "OK Kopie auf USB-Stick: ${name} .*auf dem Stick geprüft"
+fall "Ausgang danach leer" test ! -e "$ausgang"
+sql "UPDATE \"Werte\" SET wert = 'geändert'"
+fall "Wiederherstellung aus der Kopie endet mit Exit-Code 0" sicherung wiederherstellen "${stick}/${name}"
+fall "stellt den gesicherten Wert wieder her" test "$(sql 'SELECT wert FROM "Werte"')" = "gesichert"
+fall "keine entschlüsselte Datei zurück" test -z "$(find "$SICHERUNG_ORDNER" -name '*.entschluesselt')"
+sql "UPDATE \"Werte\" SET wert = 'aktuell'"
+fall "falscher Schlüssel wird abgewiesen" bash -c "! SICHERUNG_SCHLUESSEL=falscher-Schluessel-2026-xx bash '$SKRIPT' wiederherstellen '${stick}/${name}' > /dev/null 2>&1"
+veraendert="${stick}/veraendert.dump.gpg"
+cp "${stick}/${name}" "$veraendert"
+printf 'X' | dd of="$veraendert" bs=1 seek=$(($(stat -c '%s' "$veraendert") / 2)) conv=notrunc 2> /dev/null
+fall "veränderte Kopie wird abgewiesen" bash -c "! bash '$SKRIPT' wiederherstellen '$veraendert' > /dev/null 2>&1"
+fall "Datenbank bleibt unverändert" test "$(sql 'SELECT wert FROM "Werte"')" = "aktuell"
+bash "$SKRIPT" usb-vorbereiten > /dev/null 2>&1
+fall "misslungene Übertragung: Exit-Code 0, Fehler protokolliert" sicherung usb-abschliessen "$name" fehler
+fall "Fehler der Übertragung protokolliert" protokoll_enthaelt "FEHLER Kopie auf den USB-Stick fehlgeschlagen: Übertragung auf den Stick"
+rm -rf "$stick"
 
 echo "----"
 if [ "$FEHLER" = "0" ]; then echo "Alle Fälle bestanden."; else echo "${FEHLER} Fall/Fälle mit Fehler."; fi

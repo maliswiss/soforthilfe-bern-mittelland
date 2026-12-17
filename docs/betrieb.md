@@ -51,7 +51,7 @@ Der Dienst `sicherung` sichert die Datenbank jeden Tag um 02:30 Uhr (Zeitzone Eu
 | `SICHERUNG_UHRZEIT` | `02:30` | Uhrzeit der täglichen Sicherung |
 | `SICHERUNG_AUFBEWAHRUNG_TAGE` | `7` | so lange bleibt jede Sicherung erhalten |
 
-Die Sicherungen enthalten Personendaten; die Dateien sind nur für ihren Eigentümer lesbar (Rechte `600`) und verlassen den Rechner nicht. Ergebnis jeder Sicherung steht im Protokoll des Dienstes und in der Datei `protokoll.txt` im Volume:
+Die Sicherungen enthalten Personendaten; die Dateien sind nur für ihren Eigentümer lesbar (Rechte `600`). Den Rechner verlassen sie nur verschlüsselt als [Kopie auf den USB-Stick](#kopie-auf-den-usb-stick). Ergebnis jeder Sicherung steht im Protokoll des Dienstes und in der Datei `protokoll.txt` im Volume:
 
 ```
 2026-12-10 02:30:01 OK Sicherung soforthilfe-2026-12-10-023000.dump (240K), Wiederherstellungsprobe bestanden: 17 Tabellen, 23 Migrationen, 2 Regionen, 5718 Ortschaften
@@ -63,7 +63,33 @@ Die Sicherungen enthalten Personendaten; die Dateien sind nur für ihren Eigent�
 | Vorhandene Sicherungen | `docker compose --profile plattform run --rm --entrypoint sh sicherung -c 'ls -l /sicherungen'` |
 | Protokoll der Sicherungen | `docker compose --profile plattform logs sicherung` |
 
-Schlägt eine Sicherung oder ihre Probe fehl, steht im Protokoll `FEHLER`; der Dienst läuft weiter und sichert am nächsten Tag wieder.
+Schlägt eine Sicherung oder ihre Probe fehl, steht im Protokoll `FEHLER` und der Alertmanager meldet den Alarm `SicherungFehlgeschlagen` per Telegram an den Betrieb. Der Dienst läuft weiter und sichert am nächsten Tag wieder; gelingt die nächste Sicherung, hebt er den Alarm selbst auf. Eine erfolgreiche Sicherung meldet er nicht, damit jede Meldung eine Handlung verlangt. Ohne laufende Überwachung steht nur ein Hinweis im Protokoll.
+
+### Kopie auf den USB-Stick
+
+Die Sicherungen im Volume liegen auf demselben Rechner wie die Datenbank. Nach der 3-2-1-Regel kommt darum regelmässig eine Kopie an einen zweiten Ort: verschlüsselt auf einen USB-Stick, der danach getrennt vom Rechner aufbewahrt wird.
+
+| Schritt | Umsetzung |
+|---|---|
+| Wann | einmal pro Woche und vor jedem Update |
+| Welche Sicherung | die jüngste Sicherung mit bestandener Probe laut `protokoll.txt` |
+| Verschlüsselung | im Dienst `sicherung` mit GnuPG und AES-256; das Passwort kommt aus `SICHERUNG_SCHLUESSEL` in der `.env` und erscheint nie auf der Befehlszeile |
+| Kontrolle im Container | die Kopie wird gleich danach entschlüsselt und mit der Sicherung verglichen |
+| Übertragung | das Skript holt die Kopie mit `docker compose cp` auf den Stick und vergleicht dort ihre Prüfsumme (SHA-256); Docker Desktop bindet Wechseldatenträger nicht in Container ein |
+| Aufbewahrung | auf dem Stick bleiben die jüngsten 8 Kopien (Parameter `-Anzahl`), ältere werden gelöscht |
+| Fehler | Meldung im Protokoll und Alarm `UsbKopieFehlgeschlagen` per Telegram; die nächste gelungene Kopie hebt ihn auf |
+
+Ablauf unter Windows, bei laufender Plattform:
+
+1. USB-Stick einstecken und seinen Laufwerksbuchstaben im Explorer ablesen, zum Beispiel `E`.
+2. Im Ordner des Repositorys ausführen:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy/sicherung/usb-kopie.ps1 -Laufwerk E
+   ```
+3. Die Ausgabe meldet «Kopie fertig: E:\soforthilfe-sicherungen\soforthilfe-….dump.gpg, Prüfsumme auf dem Stick bestätigt». Im Protokoll der Sicherung steht `OK Kopie auf USB-Stick`.
+4. Stick über «Hardware sicher entfernen» abmelden und getrennt vom Rechner aufbewahren.
+
+Das Skript [`usb-kopie.ps1`](../deploy/sicherung/usb-kopie.ps1) prüft vorher, dass das Laufwerk vorhanden und nicht das Systemlaufwerk ist. Ohne den Schlüssel lässt sich keine Kopie lesen; `SICHERUNG_SCHLUESSEL` darum zusätzlich ausserhalb des Rechners aufbewahren, zum Beispiel ausgedruckt an einem sicheren Ort.
 
 ## Wiederherstellung
 
@@ -76,6 +102,17 @@ Die Wiederherstellung ersetzt die ganze Datenbank durch den Stand einer Sicherun
 4. Prüfen wie unter [Zustand prüfen](#zustand-prüfen).
 
 Vor dem Ersetzen spielt das Skript die Sicherung zuerst in die Probe ein; ist die Datei beschädigt, bricht es ab und die Datenbank bleibt unverändert.
+
+**Aus einer Kopie vom USB-Stick**, zum Beispiel nach dem Verlust des Rechners: Plattform nach dem [Schnellstart](../README.md#schnellstart) neu aufsetzen, mit demselben `SICHERUNG_SCHLUESSEL` in der `.env`. Dann die Kopie vom Stick (Laufwerk `E`) in den Dienst `sicherung` holen und wie oben einspielen:
+
+```powershell
+docker compose --profile plattform cp E:\soforthilfe-sicherungen\soforthilfe-2026-12-10-023000.dump.gpg sicherung:/sicherungen/
+docker compose --profile plattform stop api-1 api-2
+docker compose --profile plattform run --rm sicherung wiederherstellen soforthilfe-2026-12-10-023000.dump.gpg
+docker compose --profile plattform start api-1 api-2
+```
+
+Das Skript entschlüsselt die Kopie zuerst; ein falsches Passwort oder eine veränderte Datei bricht vor jeder Änderung ab.
 
 ## Überwachung
 
@@ -169,7 +206,7 @@ Die CI prüft Sicherung und Alarmregeln bei jedem Push im Job «Containerplattfo
 
 | Test | Prüft | Befehl |
 |---|---|---|
-| [`tests/sicherung/sicherung.test.sh`](../tests/sicherung/sicherung.test.sh) | auf einer eigenen Datenbank `sicherungstest`: Sicherung mit bestandener Probe, Rechte `600`, keine halbfertige Datei, Aufbewahrung (8 Tage alt gelöscht, 6 Tage alt bleibt), Wiederherstellung des gesicherten Werts, beschädigte und unbekannte Sicherung abgewiesen ohne Änderung der Datenbank, Exit-Code und Protokoll bei einem Fehler | `docker compose --profile plattform run --rm --no-deps -v "$PWD/tests/sicherung:/tests:ro" --entrypoint bash sicherung /tests/sicherung.test.sh` |
+| [`tests/sicherung/sicherung.test.sh`](../tests/sicherung/sicherung.test.sh) | auf einer eigenen Datenbank `sicherungstest`: Alarm bei einem Fehler und Aufhebung nach der nächsten Sicherung; verschlüsselte Kopie für den USB-Stick: nicht lesbar ohne Schlüssel, entschlüsselt geprüft, Prüfsumme für die Übertragung, Abschluss und Fehler protokolliert, Wiederherstellung aus der Kopie, falscher Schlüssel und veränderte Kopie abgewiesen; Sicherung mit bestandener Probe, Rechte `600`, keine halbfertige Datei, Aufbewahrung (8 Tage alt gelöscht, 6 Tage alt bleibt), Wiederherstellung des gesicherten Werts, beschädigte und unbekannte Sicherung abgewiesen ohne Änderung der Datenbank, Exit-Code und Protokoll bei einem Fehler | `docker compose --profile plattform run --rm --no-deps -v "$PWD/tests/sicherung:/tests:ro" --entrypoint bash sicherung /tests/sicherung.test.sh` |
 | [`deploy/prometheus/regeln.test.yml`](../deploy/prometheus/regeln.test.yml) | jede Alarmregel mit erfundenen Messreihen: Bedingung, Wartezeit, Merkmale und Texte; kein Alarm unter der Schwelle (2 Prozent Serverfehler) und keiner für das Ziel `schnittstelle` | `docker compose --profile ueberwachung run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/regeln.test.yml` |
 
 Die Datenbank der Plattform bleibt bei beiden Tests unberührt.

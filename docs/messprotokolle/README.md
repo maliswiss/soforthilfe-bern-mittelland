@@ -85,6 +85,14 @@ Protokoll der Angriffe von Hand im Browser und der Prüfung von Ports und Versch
 |---|---|---|
 | 16.12.2026 | [Protokoll](r3-manueller-sicherheitstest-2026-12-16.md) | 6 von 6 Angriffen abgewehrt; aus dem Netz nur Ports 80 und 443; alle Verfahren der Verschlüsselung mit Stufe A |
 
+## Verschlüsselte Kopie auf dem USB-Stick (Release 3)
+
+Protokoll der Prüfung auf meinem Rechner mit [`usb-kopie.ps1`](../../deploy/sicherung/usb-kopie.ps1): Kopie auf den Stick, Alarme bei Fehlern und Wiederherstellung aus der Kopie.
+
+| Datum | Protokoll | Ergebnis |
+|---|---|---|
+| 17.12.2026, 12:49 bis 13:21 | [Protokoll](r3-sicherung-usb-2026-12-17.md) | Kopie mit AES-256 verschlüsselt und auf dem Stick geprüft; zwei Alarme und ihre Behebung per Telegram; Wiederherstellung aus der Kopie mit 17 Tabellen |
+
 ## Aufbau
 
 | Datei | Inhalt |
