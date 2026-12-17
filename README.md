@@ -24,6 +24,8 @@ Hilfesuchende beschreiben ihre Lage in eigenen Worten. Die Plattform erkennt den
 - [Drittkomponenten und Lizenz](#drittkomponenten-und-lizenz)
 - [Autor](#-autor)
 
+**Handbücher:** [Installationsanleitung](docs/installation.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md) · [Betriebshandbuch](docs/betrieb.md) · [Pilotbetrieb mit Abnahmeliste](docs/pilotbetrieb.md)
+
 ## Funktionen
 
 | Funktion | Release | Stand |
@@ -92,6 +94,8 @@ Jede Region ist ein Mandant; Konten, Helferprofile, Verifizierungen und Anfragen
 | CI | GitHub Actions, Dependabot |
 
 ## Schnellstart
+
+Die vollständige Anleitung mit Anforderungen an den Rechner, Einstellungen, Prüfung und häufigen Problemen steht in der [Installationsanleitung](docs/installation.md). Kurzfassung für die Entwicklung:
 
 Voraussetzungen: Docker, .NET SDK 10, Node.js 22 (ab 22.12), Git und Gitleaks.
 
@@ -186,7 +190,7 @@ Zusätzlich zu den 20 Fällen wurden 17 schwierige Texte gemessen: Mundart, Tipp
 - **E-Mail-Benachrichtigung:** zusätzlich zu den Hinweisen in Echtzeit, ohne Namen und Kontaktdaten; auf der Plattform nimmt Mailpit alle E-Mails lokal an.
 - **Überwachung und Alarmierung:** Prometheus sammelt die Kennzahlen von Lastverteiler und beiden Instanzen der Schnittstelle und wertet vier Alarmregeln aus; der Alertmanager fasst die Alarme zusammen und schickt sie per Telegram an den Betrieb, wenn Token und Chat-ID in der `.env` stehen.
 
-Anleitung für Betrieb, Ausfall, Sicherung, Kopie auf den USB-Stick, Wiederherstellung, Alarme und E-Mail: [docs/betrieb.md](docs/betrieb.md).
+Anleitung für Betrieb, Ausfall, Sicherung, Kopie auf den USB-Stick, Wiederherstellung, Alarme, E-Mail, Konten und Rollen, Wartung und Updates: [Betriebshandbuch](docs/betrieb.md).
 
 ## Abgrenzung
 

@@ -103,7 +103,7 @@ Die Wiederherstellung ersetzt die ganze Datenbank durch den Stand einer Sicherun
 
 Vor dem Ersetzen spielt das Skript die Sicherung zuerst in die Probe ein; ist die Datei beschädigt, bricht es ab und die Datenbank bleibt unverändert.
 
-**Aus einer Kopie vom USB-Stick**, zum Beispiel nach dem Verlust des Rechners: Plattform nach dem [Schnellstart](../README.md#schnellstart) neu aufsetzen, mit demselben `SICHERUNG_SCHLUESSEL` in der `.env`. Dann die Kopie vom Stick (Laufwerk `E`) in den Dienst `sicherung` holen und wie oben einspielen:
+**Aus einer Kopie vom USB-Stick**, zum Beispiel nach dem Verlust des Rechners: Plattform nach der [Installationsanleitung](installation.md) neu aufsetzen, mit demselben `SICHERUNG_SCHLUESSEL` in der `.env`. Dann die Kopie vom Stick (Laufwerk `E`) in den Dienst `sicherung` holen und wie oben einspielen:
 
 ```powershell
 docker compose --profile plattform cp E:\soforthilfe-sicherungen\soforthilfe-2026-12-10-023000.dump.gpg sicherung:/sicherungen/
@@ -213,6 +213,54 @@ Gesendet wird im Hintergrund: Ein langsamer oder fehlender Mailserver hält kein
 | Entwicklung mit `dotnet run` | keiner | ohne `SMTP_HOST` ist die E-Mail aus |
 
 Beim Start meldet jede Instanz im Protokoll, ob die E-Mail eingeschaltet ist und über welchen Server sie sendet.
+
+## Konten und Rollen
+
+| Vorgang | Wer | Wie |
+|---|---|---|
+| Erstes Konto im Plattformbetrieb | Betrieb, einmalig | [Installationsanleitung, Schritt 6](installation.md#6-erstes-konto-für-den-plattformbetrieb) |
+| Koordination oder Mandantenadministration einer Region einsetzen | Plattformbetrieb oder Mandantenadministration der Region | Person registriert sich selbst; danach unter **Konten und Rollen** die Rolle wählen |
+| Helfende freigeben | Koordination | Nachweis prüfen und freigeben ([Benutzerhandbuch](benutzerhandbuch.md#4-koordination)) |
+| Person verlässt die Koordination | Plattformbetrieb oder Mandantenadministration | Rolle auf «Hilfesuchende» zurücksetzen; die Änderung steht im Protokoll |
+| Missbrauch durch Helfende | Koordination | **Profil sperren** mit Grund; laufende Einsätze dürfen beendet werden |
+| Konto löschen | die Person selbst | **Meine Daten** → **Konto löschen**; abgeschlossene Einsätze bleiben ohne Personenbezug |
+
+Jede Rollenänderung, Freigabe und Sperre steht mit Zeitpunkt und handelnder Person im Protokoll. Eine Rolle wird erst bei der nächsten Anmeldung wirksam, spätestens nach Ablauf des Tokens (60 Minuten).
+
+## Wartung und Updates
+
+Die Plattform soll über mehrere Jahre laufen. Dafür gelten feste Abläufe:
+
+| Häufigkeit | Aufgabe | Wie |
+|---|---|---|
+| täglich, automatisch | Sicherung mit Wiederherstellungsprobe | Dienst `sicherung`; Alarm nur bei einem Fehler |
+| täglich, automatisch | alte Daten löschen nach den Aufbewahrungsfristen | Bereinigung in der Schnittstelle ([datenschutz.md](datenschutz.md)) |
+| wöchentlich | Kopie auf den USB-Stick | [Kopie auf den USB-Stick](#kopie-auf-den-usb-stick) |
+| wöchentlich | Meldungen von Dependabot prüfen | GitHub, Reiter «Security» und offene Pull Requests |
+| monatlich | Paketprüfung | `npm audit` in `frontend` und `tests/oberflaeche`, `dotnet list package --vulnerable --include-transitive` in `backend` ([sicherheit.md](sicherheit.md#paketprüfung)) |
+| monatlich | Speicherplatz | `docker system df`; Images ohne Verwendung mit `docker image prune` entfernen (nie `docker volume prune`, das löscht die Daten) |
+| bei jedem Update | Update nach dem Ablauf unten | – |
+
+Ablauf eines Updates:
+
+1. Änderung auf einem eigenen Zweig umsetzen; die CI prüft Build, alle Tests, Sicherung und Alarmregeln.
+2. Vor dem Einspielen sichern und die Kopie auf den USB-Stick erstellen.
+3. `git pull` und `docker compose --profile plattform --profile ueberwachung --profile sprachmodell up -d --build`. Die Instanzen starten nacheinander; neue Migrationen führt nur eine Instanz unter einer Datenbanksperre aus.
+4. Zustand prüfen wie unter [Zustand prüfen](#zustand-prüfen).
+5. Bei einem Fehler zurück auf die vorherige Version: `git checkout <vorheriger Tag>`, neu bauen und bei einer geänderten Datenbank die Sicherung aus Schritt 2 [wiederherstellen](#wiederherstellung).
+
+Jede abgenommene Version trägt einen Tag (`r1-abnahme`, `r2-abnahme`, `r3-abnahme`); darauf lässt sich jederzeit zurückkehren.
+
+## Ressourcen und Kosten im Betrieb
+
+| Thema | Stand |
+|---|---|
+| Belastung | Lasttest mit einer und zwei Instanzen: [Messprotokoll](messprotokolle/r3-last-2026-12-14.md); mehr Instanzen nach [Skalierung](containerplattform.md#skalierung) |
+| Datenwachstum | Texte, Chat und Vorschläge nach 90 Tagen gelöscht, Protokoll nach einem Jahr; Beträge und Gebühren 10 Jahre ohne Personenbezug ([datenschutz.md](datenschutz.md)) |
+| Sicherungen | 7 Tage im Volume, 8 Kopien auf dem USB-Stick |
+| Kennzahlen | 15 Tage in Prometheus |
+| Bezogene Dienste | keine kostenpflichtigen: alle Programme sind quelloffen und kostenlos ([drittkomponenten.md](drittkomponenten.md)); Telegram und Let's Encrypt sind kostenlos |
+| Laufende Kosten im Pilot | Server, Domain und Mailserver der Organisation |
 
 ## Tests des Betriebs
 
