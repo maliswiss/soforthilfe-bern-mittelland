@@ -675,6 +675,7 @@
     "titel": "Nachrichten",
     "ausblenden": "Nachrichten ausblenden",
     "leer": "Noch keine Nachrichten. Schreiben Sie zum Beispiel, wann Sie da sind oder wo die Klingel ist.",
+    "leerGeschlossen": "In diesem Einsatz wurden keine Nachrichten geschrieben.",
     "eingabe": "Nachricht",
     "platzhalter": "Nachricht schreiben …",
     "senden": "Nachricht senden",

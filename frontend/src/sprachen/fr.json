@@ -675,6 +675,7 @@
     "titel": "Messages",
     "ausblenden": "Masquer les messages",
     "leer": "Pas encore de messages. Écrivez par exemple quand vous arrivez ou où se trouve la sonnette.",
+    "leerGeschlossen": "Aucun message n’a été écrit pour cette intervention.",
     "eingabe": "Message",
     "platzhalter": "Écrire un message …",
     "senden": "Envoyer le message",

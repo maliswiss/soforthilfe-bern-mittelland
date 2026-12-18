@@ -74,6 +74,11 @@ test('Abschluss mit Gebühr, Beanstandung und Bewertung, ohne Neuladen auf beide
       .toContainText(`${betriebsname} meldet einen Auftragswert von CHF 180.50.`);
     await expect(page.getByText('Vermittlungsgebühr')).toHaveCount(0);
 
+    // Ohne Nachrichten lädt der geschlossene Chat nicht mehr zum Schreiben ein
+    const chat = page.locator('[data-test=chat]');
+    await expect(chat).toContainText('In diesem Einsatz wurden keine Nachrichten geschrieben.');
+    await expect(chat).not.toContainText('Schreiben Sie zum Beispiel');
+
     // Beanstandung: zu kurzer Grund wird abgewiesen, danach erfasst
     await abschluss.getByRole('button', { name: 'Betrag beanstanden' }).click();
     await abschluss.getByLabel('Was stimmt am Betrag nicht?').fill('zu');

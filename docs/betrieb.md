@@ -135,6 +135,10 @@ docker compose --profile plattform --profile ueberwachung up -d --build
 
 Die Kennzahlen enthalten keine Personendaten: keine Pfade, keine IP-Adressen, keine Inhalte. Prometheus bewahrt sie 15 Tage auf (Volume `prometheus`). Einstellungen: [`deploy/prometheus/prometheus.yml`](../deploy/prometheus/prometheus.yml), [`deploy/alertmanager/alertmanager.yml`](../deploy/alertmanager/alertmanager.yml).
 
+![Prometheus: alle Ziele erreichbar, beide Instanzen der Schnittstelle «UP»](bilder/prometheus-ziele.png)
+
+![Prometheus: Alarmregeln mit Ausdruck, Wartezeit, Schwere und Beschreibung (Ausschnitt)](bilder/prometheus-alarmregeln.png)
+
 ### Kennzahlen der Schnittstelle
 
 Jede Instanz stellt ihre Kennzahlen unter `/metrics` bereit (`http://api-1:8080/metrics`, `http://api-2:8080/metrics`, nur im internen Netz). Der Lastverteiler leitet nur `/api` und `/health` an die Schnittstelle; `https://localhost/metrics` liefert die Oberfläche. Prometheus unterscheidet die Instanzen am Merkmal `instance`.

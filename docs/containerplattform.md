@@ -25,6 +25,8 @@ flowchart LR
 | `prometheus` | `prom/prometheus:v3.16.0` | Kennzahlen von Lastverteiler und Schnittstelle sammeln, Alarmregeln auswerten (Profil `ueberwachung`, [betrieb.md](betrieb.md#überwachung)) | `127.0.0.1:9090` |
 | `alertmanager` | `prom/alertmanager:v0.35.1` | Alarme zusammenfassen und per Telegram an den Betrieb senden (Profil `ueberwachung`, [betrieb.md](betrieb.md#alarmierung-per-telegram)) | `127.0.0.1:9093` |
 
+![Übersicht des Lastverteilers: 7 Router, 7 Dienste und 5 Middlewares, alle ohne Warnung und Fehler](bilder/traefik-uebersicht.png)
+
 ## Profile
 
 | Aufruf | Startet | Zweck |
@@ -114,6 +116,8 @@ Traefik prüft jede Instanz selbst und schickt Anfragen nur an Instanzen, die be
 
 Die Zustandsprüfung erkennt eine ausgefallene Instanz spätestens nach einer Runde (5 Sekunden plus 3 Sekunden Wartezeit); in dieser Zeit fängt die Wiederholung Anfragen an eine nicht erreichbare Instanz ab. Im Ausfalltest vom 14.12.2026 ([Messprotokoll](messprotokolle/r3-ausfall-2026-12-14.md)) erkannte Traefik den abrupten Ausfall von `api-2` nach 3 Sekunden; 13 028 Anfragen von 20 gleichzeitig Nutzenden blieben ohne Fehler. Den Zustand jeder Instanz zeigt die Übersicht von Traefik unter `http://localhost:8081` (Dienst `api@file`, Spalte «Status»). Was im Betrieb bei einem Ausfall zu tun ist, steht in [betrieb.md](betrieb.md#ausfall-einer-instanz).
 
+![Dienst api@file: Zustandsprüfung von /health/ready alle 5 Sekunden, beide Instanzen «UP»](bilder/traefik-dienst-api.png)
+
 ## Konfiguration
 
 Alle Werte kommen aus der lokalen `.env` (Vorlage [`.env.example`](../.env.example)). Ohne `POSTGRES_PASSWORD` und `JWT_KEY` startet die Plattform nicht. Innerhalb des Containernetzes erreicht die Schnittstelle die Datenbank unter `datenbank:5432`, unabhängig vom lokalen `POSTGRES_PORT`. Die Schnittstelle läuft im Container in der Umgebung `Production` und liest keine `.env`-Datei.
@@ -132,6 +136,10 @@ Lokal verwendet Traefik ein selbst erzeugtes Zertifikat, das beim Start im Conta
 | Kleine Images | Laufzeit-Images ohne SDK und ohne Build-Werkzeuge |
 | Keine Geheimnisse im Image | `.dockerignore` schliesst `.env`, Build-Ausgaben und Entwicklungseinstellungen aus |
 | Datenbank nur lokal | Port der Datenbank nur auf `127.0.0.1` |
+
+![Router: Schnittstelle und Oberfläche nur über HTTPS (websecure), HTTP leitet auf HTTPS um](bilder/traefik-router.png)
+
+![Middleware sicherheitskopf: HSTS für ein Jahr, Frame Deny, nosniff, Referrer-Policy und Permissions-Policy](bilder/traefik-sicherheitskopf.png)
 
 ## Prüfung in der CI
 

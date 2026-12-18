@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 import { holen, senden } from '../api/klient';
 import { kultur } from '../i18n';
 import { anzeigen as telefonAnzeigen } from '../api/telefon';
-import { useKonto } from '../stores/konto';
+import { regionKurzname, useKonto } from '../stores/konto';
 import HinweisFeld from '../components/HinweisFeld.vue';
 import PasswortFeld from '../components/PasswortFeld.vue';
 import Ikone from '../components/Ikone.vue';
@@ -96,7 +96,7 @@ async function loeschen() {
         <div><dt class="etikett">{{ t('meineDaten.eMail') }}</dt><dd class="break-all">{{ daten.konto.eMail }}</dd></div>
         <div><dt class="etikett">{{ t('meineDaten.telefon') }}</dt><dd>{{ daten.konto.telefon ? telefonAnzeigen(daten.konto.telefon) : t('meineDaten.keineAngabe') }}</dd></div>
         <div><dt class="etikett">{{ t('meineDaten.rolle') }}</dt><dd>{{ t(`rollen.${daten.konto.rolle}`) }}</dd></div>
-        <div v-if="daten.konto.region"><dt class="etikett">{{ t('meineDaten.region') }}</dt><dd>{{ daten.konto.region }}</dd></div>
+        <div v-if="daten.konto.region"><dt class="etikett">{{ t('meineDaten.region') }}</dt><dd>{{ regionKurzname(daten.konto.region) }}</dd></div>
         <div><dt class="etikett">{{ t('meineDaten.seit') }}</dt><dd>{{ datum(daten.konto.erstelltAm) }}</dd></div>
       </dl>
     </section>

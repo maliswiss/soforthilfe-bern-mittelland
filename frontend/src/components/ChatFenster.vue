@@ -106,7 +106,7 @@ onBeforeUnmount(() => hinweise.chatSchliessen(props.anfrageId));
     </h2>
 
     <ol ref="liste" class="max-h-80 space-y-3 overflow-y-auto px-5 py-4" role="log" aria-live="polite" data-test="chat-verlauf">
-      <li v-if="nachrichten.length === 0" class="text-sm text-grau">{{ t('chat.leer') }}</li>
+      <li v-if="nachrichten.length === 0" class="text-sm text-grau">{{ schreibbar ? t('chat.leer') : t('chat.leerGeschlossen') }}</li>
       <li
         v-for="nachricht in nachrichten"
         :key="nachricht.id"

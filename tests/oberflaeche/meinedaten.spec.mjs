@@ -17,6 +17,9 @@ test('Meine Daten: Auskunft herunterladen und Konto löschen', async ({ page, re
   await expect(kontoDaten).toContainText(eMail);
   await expect(kontoDaten).toContainText('031 555 31 26');
   await expect(kontoDaten).toContainText('Hilfesuchende');
+  // Die Region mit ihrem Kurznamen, wie in der Kopfzeile
+  await expect(kontoDaten).toContainText('Bern/Mittelland');
+  await expect(kontoDaten).not.toContainText('Soforthilfe Bern/Mittelland');
   await expect(page.locator('[data-test=umfang]')).toContainText('keine Anfrage');
 
   // Herunterladen: eine JSON-Datei mit denselben Angaben
