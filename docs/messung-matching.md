@@ -51,7 +51,7 @@ Die Texte stehen weder in den Trainingsdaten noch im Kalibrierungssatz der Verst
 
 ## Messdaten
 
-Fiktive Helfende, die vor der Messung über die Schnittstelle angelegt und von der Koordination verifiziert werden. Alle sind jetzt verfügbar, ohne Bewertungen und ohne Einsätze; die Reihenfolge ergibt sich darum aus der Distanz. Aus den Testdaten kommt Bruno Muster (3012 Bern, Sanitär und Kleine Reparatur) dazu.
+Fiktive Helfende, die vor der Messung über die Schnittstelle angelegt und von der Koordination verifiziert werden. Alle sind jetzt verfügbar, ohne Bewertungen und ohne Einsätze; die Reihenfolge ergibt sich darum aus der Distanz. Wie Bewertungen und Einsatzerfahrung die Reihenfolge verändern, zeigt die [Messung in Release 3](#messung-in-release-3-bewertungen-einsatzerfahrung-und-sprachmodell). Aus den Testdaten kommt Bruno Muster (3012 Bern, Sanitär und Kleine Reparatur) dazu.
 
 | Name | Typ | Ort | Einsatzradius | Fähigkeiten | Preis |
 |---|---|---|---|---|---|
@@ -250,3 +250,77 @@ Beobachtungen:
 - Die drei Notfälle in ungewohnter Form stoppen mit den Begriffen «schnuufet nümm», «chest pain» und «spricht undeutlich».
 - Z12 ist der einzige Fall, der das Sprachmodell erreicht. Mit 4.1 s liegt er im Zielbereich, braucht aber ein Vielfaches der anderen Wege. Die Aussage beruht auf einer einzigen Entscheidung des Sprachmodells auf dem Prozessor des Arbeitsgeräts; die Zusatzmessung misst nur den Verständnis-Schritt.
 
+## Messung in Release 3: Bewertungen, Einsatzerfahrung und Sprachmodell
+
+In den Messungen 1 bis 3 hatten alle Helfenden noch keine Bewertungen und keine Einsätze, und die 20 Fälle entschieden Regeln und maschinelles Lernen. Mit dem Abschluss und der Bewertung aus Release 3 habe ich deshalb gezielt gemessen, wie Bewertung (Gewicht 0.20) und Erfahrung (Gewicht 0.10), zusammen 30 % der Gewichtung, die Reihenfolge der Vorschläge verändern, und wie lange ein Fall über das Sprachmodell vom Absenden bis zu den Vorschlägen dauert. Fälle und erwartete Reihenfolge sind vor der Messung festgelegt, in [`tests/messprotokoll/r3-faelle.json`](../tests/messprotokoll/r3-faelle.json).
+
+### Teil A: Bewertungen und Einsatzerfahrung
+
+Vier fiktive Helfende mit derselben Fähigkeit (Schlüsseldienst), denselben Preisen und demselben Einsatzradius (15 km), verifiziert und jetzt verfügbar: A, B und C in 3150 Schwarzenburg, D in 3152 Mamishaus (2.6 km entfernt). Sie unterscheiden sich nur in Einsätzen, Bewertungen und Ort. Jeder Einsatz ist ein echter Ablauf über die Schnittstelle: Anfrage, Anfragen der Person, Zusage, Abschluss mit Auftragswert, danach die Bewertung durch die anfragende Person. Nach jedem Schritt erfasst ein weiteres Konto eine neue Anfrage und liest die drei Vorschläge.
+
+| Schritt | Was vorher geschieht | Anfrage | Erwartete Reihenfolge |
+|---|---|---|---|
+| S1 | – (Ausgangslage) | Schwarzenburg, mittel (10 km) | A = B = C |
+| S2 | B schliesst 5 Einsätze ab, ohne Bewertung | Schwarzenburg, mittel | B > A = C |
+| S3 | C schliesst 5 Einsätze ab: 5, 5, 4, 5 und 5 Sterne | Schwarzenburg, mittel | C > B > A |
+| S4 | die 5 Einsätze von B erhalten 1, 2, 1, 2 und 1 Stern | Schwarzenburg, mittel | C > A > B |
+| S5 | – | Mamishaus, mittel (10 km) | C > D > A |
+| S6 | – | Mamishaus, tief (5 km) | D > C > A |
+
+Die erwartete Reihenfolge folgt aus den Gewichten in `appsettings.json`, der Formel in [`Punktzahl.cs`](../backend/src/Soforthilfe.Dienste/Matching/Punktzahl.cs) und den Punkten der Postleitzahlen. [`r3-faelle.test.mjs`](../tests/messprotokoll/r3-faelle.test.mjs) rechnet sie bei jedem Lauf der CI nach.
+
+### Teil B: Antwortzeit über das Sprachmodell
+
+17 Texte aus der [Messung der Verständniskette](messprotokolle/r3-verstaendnis-2026-12-14.md), die dort das Sprachmodell erreicht haben: 12 hat es entschieden, bei 5 lieferte es keine sichere Kategorie. Je Text ein vollständiger Ablauf wie in der Oberfläche: Verständnis, Anfrage erfassen mit Matching, Vorschläge laden. Ohne sichere Kategorie wählt die Person eine Kategorie aus den Vorschlägen; gemessen wird die Zeit der Plattform. Ziel wie bei Ziel 2: höchstens 7 s je Fall.
+
+### Messskript
+
+[`tests/messprotokoll/messen-r3.mjs`](../tests/messprotokoll/messen-r3.mjs) misst gegen die laufende Plattform, mit denselben Umgebungsvariablen wie [`messen.mjs`](#messskript):
+
+```
+node tests/messprotokoll/messen-r3.mjs
+```
+
+| Schritt | Ablauf |
+|---|---|
+| Vorprüfung | in Schwarzenburg darf niemand sonst für den Schlüsseldienst vorgeschlagen werden |
+| Teil A | Helfende anlegen und freigeben, Einsätze und Bewertungen je Schritt, neue Anfrage, Vorschläge mit Punktzahl und Teilpunkten lesen, mit der Erwartung vergleichen |
+| Teil B | je Text Verständnis, Erfassen und Vorschläge, Zeit je Schritt |
+| Aufräumen | alle Anfragen der Messung abbrechen, alle angelegten Konten löschen |
+| Protokoll | Markdown und CSV in `docs/messprotokolle/`, Name `r3-matching-<Datum>-<Zeit>` |
+| Ergebnis | Exit-Code 0 nur, wenn alle Schritte wie erwartet und alle Fälle im Zielbereich sind |
+
+### Ergebnis (18.12.2026)
+
+[Messprotokoll](messprotokolle/r3-matching-2026-12-18-19-36.md) und [Tabelle](messprotokolle/r3-matching-2026-12-18-19-36.csv), Stand des Codes `98d49d9`, Plattform mit zwei Instanzen der Schnittstelle hinter dem Lastverteiler, Sprachmodell `llama3.2:3b` auf dem Prozessor des Arbeitsgeräts.
+
+| Messgrösse | Erwartung | Ergebnis | Bewertung |
+|---|---|---|---|
+| Reihenfolge der Vorschläge mit Bewertungen und Einsatzerfahrung | wie aus Gewichten und Formel berechnet | 6 von 6 Schritten wie erwartet | erfüllt |
+| Antwortzeit über das Sprachmodell, vom Absenden bis zu den Vorschlägen | höchstens 7 s je Fall | Median 2.9 s, höchstens 4.2 s; 17 von 17 im Zielbereich | erfüllt |
+
+Damit ist Ziel 2 auch mit dem vollständigen Matching belegt: Bewertung und Erfahrung, zusammen 30 % der Gewichtung, bestimmen die Reihenfolge genau wie berechnet, und auch Anfragen über das Sprachmodell erhalten ihre Vorschläge in höchstens 4.2 s, deutlich unter dem Ziel von 7 s.
+
+| Schritt | Rang 1 | Rang 2 | Rang 3 | Was der Schritt zeigt |
+|---|---|---|---|---|
+| S1 | B 0.820 | A 0.820 | C 0.820 | ohne Einsätze und Bewertungen gleiche Punktzahl; neue Helfende erhalten für die Bewertung 0.6 Teilpunkte, so viel wie 3 von 5 Sternen |
+| S2 | B 0.870 | A 0.820 | C 0.820 | 5 Einsätze geben 0.5 Teilpunkte für die Erfahrung: B steht vorn |
+| S3 | C 0.942 | B 0.870 | A 0.820 | die Bewertung 4.8 von 5 gibt 0.96 Teilpunkte: C überholt B |
+| S4 | C 0.942 | A 0.820 | B 0.806 | die Bewertung 1.4 von 5 gibt 0.28 Teilpunkte: B fällt trotz 5 Einsätzen hinter die neue Person A |
+| S5 | C 0.851 | D 0.820 | A 0.729 | Suchradius 10 km: C mit guter Bewertung und Erfahrung steht 2.6 km entfernt vor der neuen Person D am Ort |
+| S6 | D 0.820 | C 0.759 | A 0.637 | Suchradius 5 km: dieselben 2.6 km wiegen schwerer, die Nähe gewinnt |
+
+| Weg der Einordnung | Fälle | Verständnis, Median | Gesamt, Median | Gesamt, höchstens |
+|---|---|---|---|---|
+| Sprachmodell entscheidet | 12 | 2825 ms | 2896 ms | 4173 ms |
+| keine sichere Kategorie, Person wählt | 5 | 2602 ms | 2664 ms | 4205 ms |
+| alle | 17 | 2771 ms | 2859 ms | 4205 ms |
+
+Beobachtungen:
+
+- Bewertung und Erfahrung wirken genau so, wie sie gewichtet sind: In allen sechs Schritten stimmen Reihenfolge und Punktzahlen mit der vorher berechneten Erwartung überein, und die Begründung nennt Bewertung und Einsätze.
+- Gute Arbeit bringt nach vorn, schlechte Bewertungen kosten den Rang, und neue Helfende behalten eine Chance (S1 bis S4).
+- Die Distanz bleibt das stärkste Kriterium; wie weit ein guter Ruf sie aufwiegt, hängt vom Suchradius ab (S5, S6), wie unter [Wahl der Gewichte](matching.md#wahl-der-gewichte) beschrieben.
+- Fast die ganze Zeit eines Falls über das Sprachmodell braucht der Schritt Verständnis; Erfassen mit Matching und Vorschläge laden brauchen zusammen im Median 68 ms. Ohne Sprachmodell dauert ein Fall im Median 81 ms (Messung 3).
+- Der längste Fall (P56) braucht 4.2 s, 60 % des Zielbereichs von 7 s.
+- Nach der Messung hat das Skript seine 34 Anfragen abgebrochen und alle 8 angelegten Konten gelöscht.

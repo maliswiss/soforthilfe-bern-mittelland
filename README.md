@@ -151,9 +151,9 @@ Zugangsdaten gehören nie ins Repository; Vorlage für die lokale Konfiguration 
 - **Kanban:** [Soforthilfe Bern/Mittelland Kanban](https://github.com/users/maliswiss/projects/3)
 - **Aufgaben:** Jede Aufgabe ist ein Issue, jede Aufgabe ein Commit.
 - **Commits:** `<Release>: <Kurzbeschreibung> (Refs #<Issue>)`, zum Beispiel `R1: Backend-Projektstruktur mit Schichten angelegt (Refs #4)`.
-- **Tests:** Einheitentests im Ordner `backend` mit `dotnet test --solution Soforthilfe.slnx`; `node --test "tests/api/*.test.mjs"` gegen die laufende Schnittstelle (`API_URL`, Testkonten mit `TESTDATEN_PASSWORT`, die [Eskalation](docs/vermittlung.md#antwortfrist-und-eskalation) nur mit kurzer Frist in `ANTWORTFRIST_SEKUNDEN`; in der CI mit einer [Attrappe des Sprachmodells](docs/verstaendniskette.md#attrappe-in-der-ci)); `node --test "tests/messprotokoll/*.test.mjs"` prüft die [Testfälle der Messung](docs/messung-matching.md), `node tests/messprotokoll/messen.mjs` misst gegen die laufende Schnittstelle; Oberflächentests in `tests/oberflaeche` mit `npm ci`, `npx playwright install chromium` und `npx playwright test` gegen die laufende Oberfläche (`OBERFLAECHE_URL`, Standard `http://localhost:4173`). Die CI führt alle Tests bei jedem Push aus und zeigt je Job eine Testübersicht; Umfang und Ergebnisse stehen in den Testprotokollen von [Release 1](docs/testprotokoll-r1.md), [Release 2](docs/testprotokoll-r2.md) und [Release 3](docs/testprotokoll-r3.md).
+- **Tests:** Einheitentests im Ordner `backend` mit `dotnet test --solution Soforthilfe.slnx`; `node --test "tests/api/*.test.mjs"` gegen die laufende Schnittstelle (`API_URL`, Testkonten mit `TESTDATEN_PASSWORT`, die [Eskalation](docs/vermittlung.md#antwortfrist-und-eskalation) nur mit kurzer Frist in `ANTWORTFRIST_SEKUNDEN`; in der CI mit einer [Attrappe des Sprachmodells](docs/verstaendniskette.md#attrappe-in-der-ci)); `node --test "tests/messprotokoll/*.test.mjs"` prüft die [Testfälle der Messung](docs/messung-matching.md), `node tests/messprotokoll/messen.mjs` und `node tests/messprotokoll/messen-r3.mjs` messen gegen die laufende Schnittstelle; Oberflächentests in `tests/oberflaeche` mit `npm ci`, `npx playwright install chromium` und `npx playwright test` gegen die laufende Oberfläche (`OBERFLAECHE_URL`, Standard `http://localhost:4173`). Die CI führt alle Tests bei jedem Push aus und zeigt je Job eine Testübersicht; Umfang und Ergebnisse stehen in den Testprotokollen von [Release 1](docs/testprotokoll-r1.md), [Release 2](docs/testprotokoll-r2.md) und [Release 3](docs/testprotokoll-r3.md).
 - **Prüfung vor dem Commit:** Hygieneprüfung und Gitleaks, Einrichtung mit `git config core.hooksPath .githooks`.
-- **Releases und Tags:** R1 (19.10. bis 06.11.2026), R2 (09.11. bis 27.11.2026), R3 (30.11. bis 18.12.2026); jede Abnahme erhält den Tag `r1-abnahme`, `r2-abnahme` oder `r3-abnahme`. Release 1 und Release 2 sind abgenommen: Abnahmeprotokolle von [Release 1](docs/abnahme-r1.md) und [Release 2](docs/abnahme-r2.md).
+- **Releases und Tags:** R1 (19.10. bis 06.11.2026), R2 (09.11. bis 27.11.2026), R3 (30.11. bis 18.12.2026); jede Abnahme erhält den Tag `r1-abnahme`, `r2-abnahme` oder `r3-abnahme`. Alle drei Releases sind abgenommen: Abnahmeprotokolle von [Release 1](docs/abnahme-r1.md), [Release 2](docs/abnahme-r2.md) und [Release 3](docs/abnahme-r3.md).
 
 Alle Regeln stehen in [docs/commit-konvention.md](docs/commit-konvention.md).
 
@@ -175,6 +175,15 @@ Messung des Matchings in Release 2 am 25.11.2026 auf dem Arbeitsgerät, mit echt
 | Sprachmodell als letzte Stufe | höchstens 7 s | 4.1 s |
 
 Zusätzlich zu den 20 Fällen wurden 17 schwierige Texte gemessen: Mundart, Tippfehler, Umschreibungen, ein langer Text und andere Sprachen (die Oberfläche ist deutsch und französisch, die Beschreibung in eigenen Worten darf aber auch Englisch oder Italienisch sein; die Notfallprüfung erkennt beide Sprachen). Die vier Fehler der ersten Messung, ein Tippfehler und drei Notfälle in Mundart, Englisch und Alltagssprache, wurden behoben; die wiederholte Messung bestätigt das.
+
+Messung des Matchings in Release 3 am 18.12.2026 mit echten Einsätzen und Bewertungen und mit Texten über das Sprachmodell ([Messung in Release 3](docs/messung-matching.md#messung-in-release-3-bewertungen-einsatzerfahrung-und-sprachmodell)):
+
+| Messgrösse | Ziel | Ergebnis |
+|---|---|---|
+| Reihenfolge mit Bewertungen und Einsatzerfahrung | wie aus Gewichten und Formel berechnet | 6 von 6 Schritten |
+| Antwortzeit über das Sprachmodell, vom Absenden bis zu den Vorschlägen | höchstens 7 s | Median 2.9 s, höchstens 4.2 s, 17 von 17 |
+
+Insgesamt erfüllt das Matching seine Aufgabe auch mit echten Bewertungen und Einsätzen: Wer gute Arbeit leistet, steht vorn, neue Helfende behalten eine Chance, und mit dem Sprachmodell bleibt jeder gemessene Fall unter 7 s.
 
 ## Betrieb
 

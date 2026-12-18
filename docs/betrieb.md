@@ -51,7 +51,7 @@ Der Dienst `sicherung` sichert die Datenbank jeden Tag um 02:30 Uhr (Zeitzone Eu
 | `SICHERUNG_UHRZEIT` | `02:30` | Uhrzeit der täglichen Sicherung |
 | `SICHERUNG_AUFBEWAHRUNG_TAGE` | `7` | so lange bleibt jede Sicherung erhalten |
 
-Die Sicherungen enthalten Personendaten; die Dateien sind nur für ihren Eigentümer lesbar (Rechte `600`). Den Rechner verlassen sie nur verschlüsselt als [Kopie auf den USB-Stick](#kopie-auf-den-usb-stick). Ergebnis jeder Sicherung steht im Protokoll des Dienstes und in der Datei `protokoll.txt` im Volume:
+Die Sicherungen enthalten Personendaten; die Dateien sind nur für ihren Eigentümer lesbar (Rechte `600`). Den Rechner verlassen sie nur verschlüsselt als [Kopie auf den USB-Stick](#kopie-auf-den-usb-stick) (OWASP A04 Kryptografische Fehler und A08 Integrität mit der Wiederherstellungsprobe, [sicherheit.md](sicherheit.md#a04-kryptografische-fehler)). Ergebnis jeder Sicherung steht im Protokoll des Dienstes und in der Datei `protokoll.txt` im Volume:
 
 ```
 2026-12-10 02:30:01 OK Sicherung soforthilfe-2026-12-10-023000.dump (240K), Wiederherstellungsprobe bestanden: 17 Tabellen, 23 Migrationen, 2 Regionen, 5718 Ortschaften
@@ -174,7 +174,7 @@ Die Regeln stehen in [`deploy/prometheus/regeln.yml`](../deploy/prometheus/regel
 
 ### Alarmierung per Telegram
 
-Der Alertmanager schickt jeden Alarm und seine Behebung per Telegram an den Betrieb, wenn in der `.env` ein Token und eine Chat-ID stehen; sonst erscheinen die Alarme nur in seiner Oberfläche. Das Skript [`deploy/alertmanager/start.sh`](../deploy/alertmanager/start.sh) schreibt beide Werte beim Start in Dateien im Arbeitsspeicher des Containers (`/run/alertmanager`); sie stehen nie im Repository und in keinem Volume. Eine Meldung enthält nur Name, Schwere und Text der Alarmregel, keine Personendaten:
+Der Alertmanager schickt jeden Alarm und seine Behebung per Telegram an den Betrieb (OWASP A09 Protokollierung und Alarmierung), wenn in der `.env` ein Token und eine Chat-ID stehen; sonst erscheinen die Alarme nur in seiner Oberfläche. Das Skript [`deploy/alertmanager/start.sh`](../deploy/alertmanager/start.sh) schreibt beide Werte beim Start in Dateien im Arbeitsspeicher des Containers (`/run/alertmanager`); sie stehen nie im Repository und in keinem Volume. Eine Meldung enthält nur Name, Schwere und Text der Alarmregel, keine Personendaten:
 
 ```
 Soforthilfe Bern/Mittelland – Betrieb
@@ -243,6 +243,9 @@ Die Plattform soll über mehrere Jahre laufen. Dafür gelten feste Abläufe:
 | wöchentlich | Meldungen von Dependabot prüfen | GitHub, Reiter «Security» und offene Pull Requests |
 | monatlich | Paketprüfung | `npm audit` in `frontend` und `tests/oberflaeche`, `dotnet list package --vulnerable --include-transitive` in `backend` ([sicherheit.md](sicherheit.md#paketprüfung)) |
 | monatlich | Speicherplatz | `docker system df`; Images ohne Verwendung mit `docker image prune` entfernen (nie `docker volume prune`, das löscht die Daten) |
+| vierteljährlich | Wiederherstellung üben: im Wartungsfenster `tests/sicherung/sicherungsmessung.ps1` ausführen; die Schnittstelle steht dabei rund 20 Sekunden still | [Wiederherstellung](#wiederherstellung) |
+| jährlich | Konten und Rollen prüfen, nicht mehr benötigte Rollen entziehen | Oberfläche **Konten und Rollen** |
+| jährlich und nach grösseren Änderungen | Sicherheitsprüfung wiederholen: Gegenprobe der Tests und ZAP | [`gegenprobe.ps1`](../tests/sicherheit/gegenprobe.ps1), [`zap.ps1`](../tests/sicherheit/zap.ps1) |
 | bei jedem Update | Update nach dem Ablauf unten | – |
 
 Ablauf eines Updates:
@@ -255,6 +258,21 @@ Ablauf eines Updates:
 
 Jede abgenommene Version trägt einen Tag (`r1-abnahme`, `r2-abnahme`, `r3-abnahme`); darauf lässt sich jederzeit zurückkehren.
 
+## Löschen und Aufbewahren
+
+Die Plattform löscht abgelaufene Daten selbst (Datenschutz nach revDSG, [datenschutz.md](datenschutz.md#aufbewahrungsfristen)): Die Bereinigung läuft jede Stunde und schreibt nur Anzahlen ins Protokoll ([datenschutz.md](datenschutz.md#bereinigung)). Der Plattformbetrieb kann sie mit `POST /api/aufbewahrung/bereinigung` sofort starten.
+
+| Daten | Frist |
+|---|---|
+| Genaue Adresse und Kontaktdaten eines Einsatzes | 7 Tage nach dem Abschluss, nach einem Abbruch sofort |
+| Texte, Chat und Vorschläge | 90 Tage |
+| Abgelehnte Nachweise | 90 Tage nach dem Entscheid |
+| Protokoll | 365 Tage |
+| Auftragswert und Vermittlungsgebühr, ohne Personendaten | 10 Jahre (Art. 958f OR) |
+| Sicherungen im Volume, Kopien auf dem USB-Stick | 7 Tage, jüngste 8 Kopien |
+
+Ein Konto löscht die Person selbst unter **Meine Daten**; ein laufender Einsatz verhindert die Löschung, abgeschlossene Einsätze bleiben ohne Personendaten für die Abrechnung erhalten. Unter **Meine Daten** lädt sie zudem alle ihre Daten als JSON herunter ([anmeldung-und-rollen.md](anmeldung-und-rollen.md#auskunft-und-löschung)). Eine gelöschte Angabe verschwindet spätestens nach 7 Tagen auch aus den Sicherungen.
+
 ## Ressourcen und Kosten im Betrieb
 
 | Thema | Stand |
@@ -264,7 +282,184 @@ Jede abgenommene Version trägt einen Tag (`r1-abnahme`, `r2-abnahme`, `r3-abnah
 | Sicherungen | 7 Tage im Volume, 8 Kopien auf dem USB-Stick |
 | Kennzahlen | 15 Tage in Prometheus |
 | Bezogene Dienste | keine kostenpflichtigen: alle Programme sind quelloffen und kostenlos ([drittkomponenten.md](drittkomponenten.md)); Telegram und Let's Encrypt sind kostenlos |
-| Laufende Kosten im Pilot | Server, Domain und Mailserver der Organisation |
+| Laufende Kosten | [Kosten im Betrieb](#kosten-im-betrieb) |
+
+### Kosten im Betrieb
+
+Für den Betrieb habe ich in der Studie Anbieter mit Datenstandort Schweiz verglichen (Diplombericht, Anhang F.11). Listenpreise vom 09.10.2026, ohne MWST:
+
+| Position | Lösung | CHF pro Monat | Quelle |
+|---|---|---|---|
+| Server für Schnittstelle, Datenbank und Sprachmodell | Infomaniak VPS Lite, 4 vCPU, 8 GB Arbeitsspeicher, 160 GB | 18.00 | [infomaniak.com › VPS Lite](https://www.infomaniak.com/de/hosting/vps-lite) |
+| Sicherung an einem zweiten Ort | Infomaniak Swiss Backup, 1 TB | 4.18 | [infomaniak.com › Swiss Backup](https://www.infomaniak.com/de/swiss-backup/tarife) |
+| Domain `.ch` | rund CHF 12 pro Jahr | 1.00 | InfoSwitch, «Infomaniak Pricing 2026» (Diplombericht, Anhang, Quelle Q41) |
+| E-Mail-Benachrichtigung | Infomaniak Mail-Service | 2.29 | [infomaniak.com › Service Mail](https://www.infomaniak.com/de/hosting/service-mail) |
+| Zertifikat, Überwachung, Alarmierung | Let's Encrypt, Prometheus, Alertmanager, Telegram auf demselben Server | 0.00 | [drittkomponenten.md](drittkomponenten.md) |
+| **Total** | | **25.47** | |
+
+Die Studie rechnete mit CHF 23.18; die E-Mail-Benachrichtigung stand dort als erweiterte Version mit CHF 2.29 und ist mit Release 3 umgesetzt. 8 GB Arbeitsspeicher reichen: Docker Desktop zeigte am 18.12.2026 für die ganze Plattform mit beiden Instanzen und geladenem Sprachmodell rund 2.3 GB.
+
+### Kosten bei Wachstum
+
+| Stufe | Wann | Server | CHF pro Monat gesamt | Quelle |
+|---|---|---|---|---|
+| Pilot und eine Region | bis zur gemessenen Last von 50 gleichzeitig Nutzenden mit Reserve | VPS Lite, CHF 18.00 | 25.47 | [infomaniak.com › VPS Lite](https://www.infomaniak.com/de/hosting/vps-lite) |
+| Mehrere Regionen in der Cloud | wenn die Überwachung dauerhaft hohe Auslastung meldet oder weitere Regionen dazukommen | Infomaniak VPS Cloud, ab CHF 38.41 | ab 45.88 | [infomaniak.com › VPS Cloud](https://www.infomaniak.com/de/hosting/vps-cloud) |
+
+Weitere Instanzen der Schnittstelle kommen nach der Regel unter [Skalierung](containerplattform.md#skalierung) dazu; die Container laufen beim Anbieter unverändert.
+
+### Kosten über fünf Jahre
+
+Grundlage ist die gewählte Variante C der Studie: Entwicklung in Eigenleistung 164 h × CHF 60 = CHF 9 840 (einmalig), Wartung 16 h × CHF 60 = CHF 960 pro Jahr. Beträge in CHF, ohne MWST, kumuliert.
+
+| | Jahr 1 | Jahr 2 | Jahr 3 (TCO) | Jahr 4 | Jahr 5 |
+|---|---|---|---|---|---|
+| Betrieb mit E-Mail (CHF 25.47 × 12 = 306) und Wartung (960), pro Jahr | 1 266 | 1 266 | 1 266 | 1 266 | 1 266 |
+| **Kumuliert mit Entwicklung** | **11 106** | **12 371** | **13 637** | **14 903** | **16 168** |
+| Studie, ohne E-Mail | 11 078 | 12 316 | 13 554 | 14 793 | 16 031 |
+| Mit VPS Cloud ab Jahr 1 | 11 351 | 12 861 | 14 372 | 15 882 | 17 393 |
+
+Die E-Mail erhöht den TCO über drei Jahre um CHF 83 auf CHF 13 637. Die Nachkalkulation im Diplombericht vergleicht diese Werte mit dem tatsächlichen Aufwand.
+
+## Betriebsplan für drei bis fünf Jahre
+
+Die Plattform ist auf einen Betrieb von drei bis fünf Jahren ausgelegt (Ziel 3). Der Plan legt fest, wer was tut, wann die Komponenten erneuert werden und wie die Plattform mitwächst.
+
+### Rollen im Betrieb
+
+| Rolle | Aufgaben |
+|---|---|
+| Plattformbetrieb | Regionen, Sprachen, Konten und Rollen aller Regionen; Auswertung aller Regionen; Verrechnung |
+| Mandantenadministration | Rollen der eigenen Region |
+| Koordination | Alltag der Region: Helfende und Betriebe prüfen und freigeben, Eskalationen und Beanstandungen bearbeiten, Profile mit Grund sperren, Auswertung der Region |
+| Technischer Betrieb | Server, Sicherung, Überwachung, Updates und Sicherheitsprüfung nach diesem Handbuch; im Pilot die Projektleitung |
+
+### Jahresplan
+
+| Jahr | Schwerpunkt |
+|---|---|
+| 1 (2027) | Pilot in Bern/Mittelland nach [pilotbetrieb.md](pilotbetrieb.md), danach Regelbetrieb mit einer Region; Rückmeldungen umsetzen; Node.js 24 für den Bau der Oberfläche |
+| 2 (2028) | weitere Regionen über die Mandanten-Lizenz; Wechsel auf .NET 12 LTS und eine neuere PostgreSQL-Version vor dem Ende der Unterstützung im November 2028 |
+| 3 (2029) | Rückblick auf den TCO über drei Jahre; bei Bedarf Wechsel auf VPS Cloud |
+| 4 und 5 (2030, 2031) | Regelbetrieb, jährliche Sicherheitsprüfung, Entscheid über die Weiterentwicklung |
+
+### Lebenszyklus der Komponenten
+
+| Komponente | Version | Unterstützt bis | Plan |
+|---|---|---|---|
+| .NET für die Schnittstelle | 10 (LTS) | November 2028 | 2028 auf .NET 12 (LTS) |
+| PostgreSQL mit PostGIS | 16 mit 3.4 | November 2028 | 2028 auf eine neuere Version, mit Sicherung und Wiederherstellungsprobe vorher |
+| Node.js, nur für den Bau der Oberfläche | 22 (LTS) | April 2027 | 2027 auf Node.js 24 (LTS) |
+| Traefik, nginx, Prometheus, Alertmanager, Mailpit, Ollama | feste Versionen | laufend | Dependabot wöchentlich, Paketprüfung monatlich ([Wartung und Updates](#wartung-und-updates)) |
+
+### Kapazität
+
+| Thema | Wert |
+|---|---|
+| Erwartete Nutzung | 15 bis 40 bezahlte Einsätze pro Monat (Studie, konservativ und realistisch) |
+| Gemessene Last | 50 gleichzeitig Nutzende ohne Fehler; mit zwei Instanzen 609 statt 299 Anfragen pro Sekunde bei 100 Nutzenden ([Lasttest](messprotokolle/r3-last-2026-12-14.md)) |
+| Ausfall einer Instanz | ohne Fehler für die Nutzenden ([Ausfalltest](messprotokolle/r3-ausfall-2026-12-14.md)) |
+| Datenmenge | Datenbank mit den Testdaten 18 MB (17 Tabellen, 14 947 Zeilen); die Fristen halten sie klein, 1 TB Swiss Backup reicht für die ganze Laufzeit |
+| Arbeitsspeicher | rund 2.3 GB für die ganze Plattform mit geladenem Sprachmodell (Docker Desktop, 18.12.2026) |
+
+## Service und SLA
+
+### Leistungsbeschreibung
+
+Soforthilfe Bern/Mittelland bringt Menschen, die im Alltag rasch Hilfe brauchen, mit geprüften Helfenden und Betrieben in der Nähe zusammen: vom Schlüsseldienst über die Pannenhilfe bis zur Begleitung zum Arzttermin.
+
+```mermaid
+flowchart LR
+    H["Hilfesuchende<br/>beschreiben ihr Anliegen"] --> P["Soforthilfe Bern/Mittelland<br/>versteht das Anliegen und<br/>schlägt bis zu drei Helfende vor"]
+    P --> B["Geprüfte Helfende und Betriebe<br/>sagen zu und helfen vor Ort"]
+    K["Koordination der Region<br/>prüft Helfende, hilft bei offenen Anfragen"] --> P
+```
+
+| Kunde | Nutzen |
+|---|---|
+| Gemeinde, Verein, Organisation | eine eigene Region mit eigener Koordination, ohne eigene Informatik; Auswertung für Bericht und Planung |
+| Betriebe und Helfende | Aufträge aus der Nähe; Preise vor der Zusage sichtbar; Kontaktdaten erst nach der Zusage |
+| Hilfesuchende | kostenlos; in Sekunden bis zu drei begründete Vorschläge; bei einem medizinischen Notfall sofort der Hinweis auf 144 |
+
+| Leistung | Inhalt |
+|---|---|
+| Funktionen | Anliegen in eigenen Worten oder per Kategorie, Vorschläge mit Begründung und Preis, Zusage, Chat, Abschluss mit Bewertung, Hinweise in Echtzeit und per E-Mail, Arbeitsplatz und Auswertung für die Koordination, Verwaltung von Regionen, Sprachen und Rollen |
+| Qualität | Deutsch und Französisch; Antwort mit Vorschlägen in höchstens 4.2 s gemessen; zwei Instanzen, der Ausfall einer Instanz bleibt ohne Fehler; tägliche Sicherung mit Probe; Daten in der Schweiz; Sicherheitsprüfung nach den OWASP Top 10 |
+| Mitwirkung des Kunden | stellt die Koordination der Region (1st Level), nennt die Gemeinden, prüft und gibt Helfende frei, informiert die Bevölkerung, meldet Störungen |
+| Optionen | weitere Region, weitere Sprache, Partner-Abonnement für Betriebe, Betrieb in der Cloud, eigene Adresse mit öffentlichem Zertifikat |
+
+### Servicezeiten und Verfügbarkeit
+
+Diese Werte sind der SLA-Entwurf für den Pilotbetrieb; sie werden mit dem ersten Kunden vereinbart.
+
+| Punkt | Wert |
+|---|---|
+| Servicezeiten | Montag bis Freitag 09–17 Uhr, ohne Feiertage im Kanton Bern |
+| Verfügbarkeit | 98 % während der Servicezeiten, pro Monat: rund 173 Servicestunden × 2 % ≈ 3.5 Stunden Ausfall höchstens |
+| Wartungsfenster | Sonntag 06–08 Uhr, angekündigt mindestens 3 Tage vorher; zählt nicht als Ausfall |
+| Datenverlust höchstens (RPO) | 24 Stunden: tägliche Sicherung um 02:30 Uhr |
+| Wiederherstellung (RTO) | 3 Stunden; die Wiederherstellung selbst dauerte gemessen 19.9 s, die übrige Zeit dient der Analyse und dem Neustart des Servers ([Messprotokoll](messprotokolle/r3-sicherung-2026-12-14.md)) |
+
+| Priorität | Beispiel | Reaktion | Lösung |
+|---|---|---|---|
+| 1 kritisch | Plattform nicht erreichbar, Datenbank gestört | 1 Stunde; ausserhalb der Servicezeiten über den Notfall-Support | 3 Stunden |
+| 2 hoch | eine Funktion gestört, zum Beispiel keine E-Mails oder kein Sprachmodell | 4 Stunden | 1 Arbeitstag |
+| 3 normal | Frage, Konto, einzelne Anzeige | 1 Arbeitstag | 5 Arbeitstage |
+
+Alarme per Telegram melden den Ausfall der Schnittstelle oder einer Instanz, eine hohe Fehlerrate und Fehler der Sicherung innert Minuten an den technischen Betrieb, auch ausserhalb der Servicezeiten ([Alarmregeln](#alarmregeln)).
+
+### Supportorganisation
+
+| Stufe | Wer | Aufgaben | Kontakt |
+|---|---|---|---|
+| 1st Level | Koordination der Region | Fragen der Nutzenden, Freigaben, Eskalationen, Beanstandungen | Support per E-Mail und Telefon |
+| 2nd Level | Plattformbetrieb | Konten und Rollen, Regionen, Sprachen, Alarme, Sicherung und Wiederherstellung nach diesem Handbuch | intern, Alarme per Telegram |
+| 3rd Level | Entwicklung, im Pilot die Projektleitung | Fehler im Code, Updates, Sicherheitslücken; jede Änderung als Issue im Repository und über die CI | Issue im Repository |
+
+| Service Access Point (SAP) | Angabe |
+|---|---|
+| E-Mail | `support@soforthilfe.example` |
+| Telefon in den Servicezeiten | `031 000 00 00` |
+| Notfall-Support ausserhalb der Servicezeiten | `031 000 00 99`, nur Priorität 1 |
+
+Die Adresse und die Nummern sind bewusst Platzhalter, solange die Plattform nicht im Betrieb ist; sie stehen an einer Stelle im Code ([`kontakt.js`](../frontend/src/api/kontakt.js)) und werden vor dem Start ersetzt.
+
+### Eskalation
+
+1. Die Koordination löst die Anfrage in der Region; was sie nicht lösen kann oder technisch ist, gibt sie an den Plattformbetrieb.
+2. Der Plattformbetrieb behebt Störungen nach diesem Handbuch; liegt die Ursache im Code, eröffnet er ein Issue für die Entwicklung.
+3. Droht die Lösungszeit überschritten zu werden, informiert der Plattformbetrieb die Mandantenadministration der betroffenen Region und nennt Ursache und erwarteten Zeitpunkt.
+
+### Reporting
+
+Der Plattformbetrieb sendet jeder Region monatlich einen kurzen Bericht:
+
+| Inhalt | Quelle |
+|---|---|
+| Anfragen, Zusagen, Abschlüsse, Auftragswert und Gebühren | Auswertung, Zeitraum «Monat» ([auswertung.md](auswertung.md)) |
+| Störungen mit Dauer, Ursache und Verfügbarkeit | Alarme und Behebungen per Telegram |
+| Sicherungen und Wiederherstellungsproben | Protokoll des Dienstes `sicherung` |
+| Geplante Wartung und Updates | dieses Handbuch, Abschnitt [Wartung und Updates](#wartung-und-updates) |
+
+### Verrechnungsmodell
+
+Das Verrechnungsmodell entspricht dem Erlösmodell aus dem Projektauftrag: Provision und Partner-Abonnement bei bezahlten Einsätzen sowie die Mandanten-Lizenz. Nachbarschaftshilfe bleibt bewusst kostenlos.
+
+| Leistung | Wer bezahlt | Preis | Verrechnung |
+|---|---|---|---|
+| **Vermittlungsprovision (Haupteinnahme)** | Betriebe und Helfende in kostenpflichtigen Kategorien | 10 % des gemeldeten Auftragswerts | die Plattform berechnet die Gebühr beim Abschluss und speichert sie mit dem Satz; monatliche Rechnung je Betrieb aus der Auswertung «Monat», Abschnitt «Erledigte Einsätze nach Helfenden»; bei einer offenen Beanstandung bleibt die Gebühr bis zur Klärung zurückgestellt |
+| Partner-Abonnement | Betriebe | Annahme der Studie CHF 10 bis 25 pro Monat | monatlich; ein Partner rückt bei gleichwertiger Punktzahl vor und ist gekennzeichnet, die fachliche Eignung bleibt unverändert ([matching.md](matching.md#wahl-der-gewichte)) |
+| Mandanten-Lizenz | Gemeinden, Vereine, Organisationen mit eigener Region | nach Vereinbarung; Vergleich aus der Studie: Gemeinden zahlten bei Crossiety CHF 10 000 bis 23 300 pro Jahr | jährlich |
+| Kostenlos | Hilfesuchende; Nachbarschaftshilfe, Orientierung und freiwillige Begleitung | CHF 0 | – |
+
+Den Auftrag selbst bezahlt die hilfesuchende Person direkt der helfenden Person oder dem Betrieb; die Plattform wickelt keine Zahlungen ab. Der Satz der Provision ist einstellbar (`Abrechnung:GebuehrensatzProzent`, [vermittlung.md](vermittlung.md#abschluss-und-vermittlungsgebühr)). Das Partner-Abonnement setzt der Plattformbetrieb nach dem Vertragsabschluss im Helferprofil:
+
+```sql
+UPDATE "Helferprofile" SET "Partner" = true
+WHERE "KontoId" = (SELECT "Id" FROM "Konten" WHERE "EMail" = 'betrieb@beispiel.ch');
+```
+
+Mit den Annahmen der Studie ergibt sich ein Ertrag von CHF 230 (konservativ) bis CHF 1 225 (realistisch) pro Monat (Diplombericht, Anhang F.11.3).
 
 ## Tests des Betriebs
 

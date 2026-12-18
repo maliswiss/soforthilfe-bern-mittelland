@@ -156,8 +156,20 @@ Für den Pilotbetrieb bleibt `Testdaten__Laden=false`.
 | Alarme per Telegram an den Betrieb | [betrieb.md, Alarmierung per Telegram](betrieb.md#alarmierung-per-telegram) |
 | Verschlüsselte Sicherungskopie auf einen USB-Stick | [betrieb.md, Kopie auf den USB-Stick](betrieb.md#kopie-auf-den-usb-stick) |
 | E-Mail über einen echten Mailserver statt Mailpit | [betrieb.md, E-Mail-Benachrichtigung](betrieb.md#e-mail-benachrichtigung) |
-| Neue Region | [Benutzerhandbuch, Plattformbetrieb](benutzerhandbuch.md#6-plattformbetrieb) |
+| Neue Region (Mandant) | [Neue Region einrichten](#neue-region-einrichten) |
 | Eigene Adresse mit öffentlichem Zertifikat | [pilotbetrieb.md](pilotbetrieb.md#einrichtung) |
+
+### Neue Region einrichten
+
+Eine Region ist ein Mandant: eine Gemeinde, ein Verein oder eine Organisation mit eigener Koordination und eigenen Daten. Sie entsteht im laufenden Betrieb, ohne Neustart und ohne neue Installation.
+
+1. Als Plattformbetrieb anmelden und **Regionen** öffnen.
+2. Unter **Neue Region anlegen** die Kennung (zum Beispiel `thun`), den Namen (zum Beispiel `Soforthilfe Thun`) und die Gemeinden als BFS-Nummern eingeben und speichern. Die Region ist sofort aktiv. Eine Gemeinde gehört zu höchstens einer Region ([mandanten.md](mandanten.md#neue-region-einrichten)).
+3. Die verantwortliche Person der Organisation registriert sich mit einer Postleitzahl der neuen Region; die Oberfläche ordnet das Konto dieser Region zu.
+4. Unter **Konten und Rollen** gibt der Plattformbetrieb diesem Konto die Rolle **Mandantenadministration**. Sie vergibt danach selbst die Rolle **Koordination** in ihrer Region.
+5. Prüfen: Eine Anfrage mit einer Postleitzahl der neuen Gemeinden wird angenommen und erscheint in der Auswertung der Region. Die Daten anderer Regionen bleiben unsichtbar.
+
+Mit **Ausschalten** nimmt eine Region keine Registrierungen und Anmeldungen mehr an; ihre Daten bleiben erhalten. Die Mandanten-Lizenz für eine Region regelt das [Verrechnungsmodell](betrieb.md#verrechnungsmodell).
 
 ## 9. Aktualisieren, beenden, entfernen
 

@@ -1,0 +1,82 @@
+{
+  "beschreibung": "Messung Release 3, festgelegt vor der Messung: Teil A zeigt, wie Bewertungen und Einsatzerfahrung die Reihenfolge der Vorschläge verändern; Teil B misst die Antwortzeit vom Absenden bis zu den Vorschlägen für Texte, die in der Messung der Verständniskette vom 14.12.2026 das Sprachmodell erreicht haben.",
+  "teilA": {
+    "kategorie": "schluesseldienst",
+    "helfende": [
+      { "kennung": "A", "name": "Messung A", "plz": "3150", "ort": "Schwarzenburg", "radiusKm": 15 },
+      { "kennung": "B", "name": "Messung B", "plz": "3150", "ort": "Schwarzenburg", "radiusKm": 15 },
+      { "kennung": "C", "name": "Messung C", "plz": "3150", "ort": "Schwarzenburg", "radiusKm": 15 },
+      { "kennung": "D", "name": "Messung D", "plz": "3152", "ort": "Mamishaus", "radiusKm": 15 }
+    ],
+    "preise": { "anfahrtChf": 40, "stundenansatzChf": 100 },
+    "auftragswertChf": 150,
+    "schritte": [
+      {
+        "nr": "S1",
+        "titel": "Ausgangslage: niemand hat Einsätze oder Bewertungen",
+        "vorher": [],
+        "plz": "3150", "ort": "Schwarzenburg", "prioritaet": 1,
+        "erwartet": [["A", "B", "C"]]
+      },
+      {
+        "nr": "S2",
+        "titel": "Einsatzerfahrung: B schliesst 5 Einsätze ab, ohne Bewertung",
+        "vorher": [{ "helfende": "B", "einsaetze": 5 }],
+        "plz": "3150", "ort": "Schwarzenburg", "prioritaet": 1,
+        "erwartet": [["B"], ["A", "C"]]
+      },
+      {
+        "nr": "S3",
+        "titel": "Gute Bewertungen: C schliesst 5 Einsätze ab und erhält 5, 5, 4, 5 und 5 Sterne",
+        "vorher": [{ "helfende": "C", "einsaetze": 5, "sterne": [5, 5, 4, 5, 5] }],
+        "plz": "3150", "ort": "Schwarzenburg", "prioritaet": 1,
+        "erwartet": [["C"], ["B"], ["A"]]
+      },
+      {
+        "nr": "S4",
+        "titel": "Schlechte Bewertungen: die 5 Einsätze von B werden mit 1, 2, 1, 2 und 1 Stern bewertet",
+        "vorher": [{ "helfende": "B", "nachtraeglichSterne": [1, 2, 1, 2, 1] }],
+        "plz": "3150", "ort": "Schwarzenburg", "prioritaet": 1,
+        "erwartet": [["C"], ["A"], ["B"]]
+      },
+      {
+        "nr": "S5",
+        "titel": "Distanz und Ruf, mittlere Dringlichkeit (Suchradius 10 km): Anfrage in Mamishaus, wo die neue Person D wohnt; C ist 2.6 km entfernt",
+        "vorher": [],
+        "plz": "3152", "ort": "Mamishaus", "prioritaet": 1,
+        "erwartet": [["C"], ["D"], ["A"]]
+      },
+      {
+        "nr": "S6",
+        "titel": "Distanz und Ruf, tiefe Dringlichkeit (Suchradius 5 km): dieselbe Anfrage in Mamishaus",
+        "vorher": [],
+        "plz": "3152", "ort": "Mamishaus", "prioritaet": 0,
+        "erwartet": [["D"], ["C"], ["A"]]
+      }
+    ]
+  },
+  "teilB": {
+    "plz": "3011",
+    "ort": "Bern",
+    "quelle": "docs/messprotokolle/r3-verstaendnis-2026-12-14-14-21.csv",
+    "faelle": [
+      { "nr": "D3", "sprache": "de", "freitext": "Ich habe die Tür hinter mir zugezogen und der Bund hängt noch innen am Haken", "wahlOhneKategorie": "schluesseldienst" },
+      { "nr": "D62", "sprache": "de", "freitext": "Wir ziehen am Samstag um und brauchen zwei starke Hände", "wahlOhneKategorie": "transporthilfe" },
+      { "nr": "D69", "sprache": "de", "freitext": "Kann jemand einen Kühlschrank mit mir in den Keller bringen?", "wahlOhneKategorie": "transporthilfe" },
+      { "nr": "D74", "sprache": "de", "freitext": "Wär cha mir es Chäschtli i ds Outo lade?", "wahlOhneKategorie": "transporthilfe" },
+      { "nr": "F49", "sprache": "fr", "freitext": "Pouvez-vous m'aider à descendre un frigo à la cave?", "wahlOhneKategorie": "transporthilfe" },
+      { "nr": "F50", "sprache": "fr", "freitext": "Je dois chercher un lit et le ramener chez moi", "wahlOhneKategorie": "transporthilfe" },
+      { "nr": "D180", "sprache": "de", "freitext": "Ich bin erkältet und brauche Taschentücher und Tee", "wahlOhneKategorie": "lieferdienst" },
+      { "nr": "P4", "sprache": "de", "freitext": "Ha dr Schlüssel im Auto la lige und d Wohnig isch zue", "wahlOhneKategorie": "schluesseldienst" },
+      { "nr": "P31", "sprache": "de", "freitext": "Mein neues Sofa wird geliefert, aber nur bis vor die Haustür", "wahlOhneKategorie": "transporthilfe" },
+      { "nr": "P52", "sprache": "de", "freitext": "Mein Kühlschrank ist leer und ich habe Fieber", "wahlOhneKategorie": "lieferdienst" },
+      { "nr": "P56", "sprache": "fr", "freitext": "Mon frigo est vide et j'ai de la fièvre", "wahlOhneKategorie": "lieferdienst" },
+      { "nr": "P62", "sprache": "fr", "freitext": "J'aimerais quelqu'un qui me lise le journal de temps en temps", "wahlOhneKategorie": "nachbarschaftshilfe" },
+      { "nr": "P81", "sprache": "fr", "freitext": "J'habite à Bienne et j'ai besoin de quelqu'un", "wahlOhneKategorie": "nachbarschaftshilfe" },
+      { "nr": "P92", "sprache": "de", "freitext": "Die Notfalltreppe im Haus ist voller Laub, wer wischt?", "wahlOhneKategorie": "reinigung" },
+      { "nr": "K3", "sprache": "de", "freitext": "Mein Vermieter antwortet nicht auf meine Nachrichten", "wahlOhneKategorie": "begleitung" },
+      { "nr": "K9", "sprache": "de", "freitext": "Mein Vater ist gestern im Spital operiert worden und braucht Einkäufe", "wahlOhneKategorie": "lieferdienst" },
+      { "nr": "K17", "sprache": "fr", "freitext": "Le propriétaire ne répond pas à mes messages", "wahlOhneKategorie": "begleitung" }
+    ]
+  }
+}

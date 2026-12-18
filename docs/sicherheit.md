@@ -73,6 +73,7 @@ Am 16.12.2026 habe ich die Pakete mit denselben Befehlen erneut geprüft und die
 | Tokens mit HS256 signiert, höchstens 60 Minuten gültig; Schlüssel mit mindestens 256 Bit aus der Umgebung | Kopf und Laufzeit des Tokens; ohne ausreichend langen Schlüssel startet die Schnittstelle nicht |
 | Ablauf, Herausgeber und Zielgruppe werden geprüft | Abgelaufene Tokens und Tokens mit fremdem Herausgeber oder fremder Zielgruppe ergeben `401` |
 | Schlüssel und Passwörter nur in der lokalen `.env` | `.env` steht in `.gitignore`, die Vorlage enthält nur Platzhalter; ohne Datenbankpasswort startet die Plattform nicht |
+| Sicherungen nur für den Eigentümer lesbar (`600`); die Kopie für den USB-Stick mit AES-256 verschlüsselt | [`sicherung.test.sh`](../tests/sicherung/sicherung.test.sh): Rechte `600`, Kopie ohne Schlüssel nicht lesbar, falscher Schlüssel abgewiesen |
 | Verbindungen von aussen nur über HTTPS | siehe A02, Lastverteiler |
 
 ## A05 Injektion

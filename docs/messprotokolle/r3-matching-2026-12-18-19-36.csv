@@ -1,0 +1,36 @@
+﻿Teil;Schritt;Rang;Helfende;DistanzM;Einsaetze;Bewertungen;Schnitt;TeilDistanz;TeilBewertung;TeilErfahrung;Punktzahl;WieErwartet;Nr;Sprache;Weg;Kategorie;ZeitVerstehenMs;ZeitErfassenMs;ZeitVorschlaegeMs;ZeitGesamtMs;ImZielbereich
+A;S1;1;B;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S1;2;A;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S1;3;C;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S2;1;B;0;5;0;0;1;0.6;0.5;0.87;1;;;;;;;;;
+A;S2;2;A;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S2;3;C;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S3;1;C;0;5;5;4.8;1;0.96;0.5;0.942;1;;;;;;;;;
+A;S3;2;B;0;5;0;0;1;0.6;0.5;0.87;1;;;;;;;;;
+A;S3;3;A;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S4;1;C;0;5;5;4.8;1;0.96;0.5;0.942;1;;;;;;;;;
+A;S4;2;A;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S4;3;B;0;5;5;1.4;1;0.28;0.5;0.806;1;;;;;;;;;
+A;S5;1;C;2611;5;5;4.8;0.7389;0.96;0.5;0.8506;1;;;;;;;;;
+A;S5;2;D;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S5;3;A;2611;0;0;0;0.7389;0.6;0;0.7286;1;;;;;;;;;
+A;S6;1;D;0;0;0;0;1;0.6;0;0.82;1;;;;;;;;;
+A;S6;2;C;2611;5;5;4.8;0.4779;0.96;0.5;0.7593;1;;;;;;;;;
+A;S6;3;A;2611;0;0;0;0.4779;0.6;0;0.6373;1;;;;;;;;;
+B;;;;;;;;;;;;;D3;de;Sprachmodell;schluesseldienst;4060;95;18;4173;1
+B;;;;;;;;;;;;;D62;de;Sprachmodell;transporthilfe;3278;63;10;3351;1
+B;;;;;;;;;;;;;D69;de;Sprachmodell;transporthilfe;2588;55;11;2654;1
+B;;;;;;;;;;;;;D74;de;keine sichere Kategorie, Person wählt;transporthilfe;2317;67;9;2394;1
+B;;;;;;;;;;;;;F49;fr;keine sichere Kategorie, Person wählt;transporthilfe;3176;39;11;3226;1
+B;;;;;;;;;;;;;F50;fr;keine sichere Kategorie, Person wählt;transporthilfe;2017;47;10;2074;1
+B;;;;;;;;;;;;;D180;de;Sprachmodell;nachbarschaftshilfe;2727;67;12;2806;1
+B;;;;;;;;;;;;;P4;de;Sprachmodell;schluesseldienst;2878;44;11;2933;1
+B;;;;;;;;;;;;;P31;de;Sprachmodell;lieferdienst;3111;36;15;3162;1
+B;;;;;;;;;;;;;P52;de;keine sichere Kategorie, Person wählt;lieferdienst;2602;50;12;2664;1
+B;;;;;;;;;;;;;P56;fr;keine sichere Kategorie, Person wählt;lieferdienst;4119;60;26;4205;1
+B;;;;;;;;;;;;;P62;fr;Sprachmodell;begleitung;3133;67;16;3216;1
+B;;;;;;;;;;;;;P81;fr;Sprachmodell;begleitung;2771;73;15;2859;1
+B;;;;;;;;;;;;;P92;de;Sprachmodell;reinigung;3086;56;12;3154;1
+B;;;;;;;;;;;;;K3;de;Sprachmodell;begleitung;2390;50;96;2536;1
+B;;;;;;;;;;;;;K9;de;Sprachmodell;begleitung;2452;50;11;2513;1
+B;;;;;;;;;;;;;K17;fr;Sprachmodell;begleitung;2046;46;13;2104;1

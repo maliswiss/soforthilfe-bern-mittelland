@@ -24,7 +24,7 @@ Release 3 (30.11. bis 18.12.2026): Auswahl und Zusage in der Vorschlagsliste, «
 | Geheimnisprüfung | Gitleaks über die gesamte Historie | 1 Lauf | keine Zugangsdaten in irgendeinem Commit |
 | Hygieneprüfung | [`tests/hygiene`](../tests/hygiene) | 11 Tests | keine Geheimnisse, Build-Ausgaben, Office-Dateien oder vollständigen Prüfberichte im Repository |
 | Testübersicht der CI | [`tests/ci`](../tests/ci) | 10 Tests | Auswertung der Testausgaben |
-| Testfälle der Messung | [`tests/messprotokoll`](../tests/messprotokoll) | 13 Tests | Testfälle passen zu Stammdaten und Ortschaftenverzeichnis |
+| Testfälle der Messung | [`tests/messprotokoll`](../tests/messprotokoll) | 17 Tests | Testfälle passen zu Stammdaten und Ortschaftenverzeichnis; erwartete Reihenfolge mit Bewertungen und Einsatzerfahrung aus Gewichten und Formel |
 | Attrappe des Sprachmodells | [`tests/attrappe`](../tests/attrappe) | 5 Tests | feste Antworten, Fehlerfälle und Zählung der Aufrufe |
 | Einheitentests | [`backend/tests/Soforthilfe.Tests`](../backend/tests/Soforthilfe.Tests) | 595 Tests | Release 2 sowie Vermittlung, Status, Eskalation, Suche erweitern, Abschluss, Chat, Sperre, Löschung, Aufbewahrung, Auswertung, Echtzeit, Anmeldeschutz und Texte der E-Mail |
 | Zustandsprüfung und Stammdaten | CI-Schritte im Job «Backend bauen und testen» | alle Prüfungen | `/health/live`, `/health/ready`, `/api/info`, Fehlerantwort, Anzahl Zeilen je Tabelle |
@@ -34,7 +34,7 @@ Release 3 (30.11. bis 18.12.2026): Auswahl und Zusage in der Vorschlagsliste, «
 | Oberflächentests | [`tests/oberflaeche`](../tests/oberflaeche) | 55 Tests in 20 Dateien | Release 2 sowie Vermittlung, Abschluss, Chat, Koordination, Auswertung, Meine Daten, Datenschutz, Standortschutz, Fehlertexte auf Französisch |
 | Containerplattform | CI-Job «Containerplattform starten» | 6 Schritte | Start mit einem Befehl, Oberfläche und Schnittstelle über HTTPS, beide Instanzen über den Lastverteiler, Alarmregeln mit `promtool`, ausgefallene Instanz ohne Verkehr, Sicherung mit Wiederherstellungsprobe |
 | Tests der Sicherung | [`tests/sicherung/sicherung.test.sh`](../tests/sicherung/sicherung.test.sh) | 41 Fälle | Probe, Rechte, Aufbewahrung, Wiederherstellung, beschädigte Sicherung, Alarm, verschlüsselte Kopie für den USB-Stick |
-| Messungen und Prüfungen von aussen | [messprotokolle](messprotokolle/README.md) | 10 Protokolle | Last, Ausfall, Sicherung, USB-Kopie, Gegenprobe der Sicherheitstests, Punkt der Postleitzahl, Verständniskette, ZAP passiv und aktiv, manueller Sicherheitstest |
+| Messungen und Prüfungen von aussen | [messprotokolle](messprotokolle/README.md) | 11 Protokolle | Last, Ausfall, Sicherung, USB-Kopie, Gegenprobe der Sicherheitstests, Punkt der Postleitzahl, Verständniskette, Matching mit Bewertungen, Einsatzerfahrung und Sprachmodell, ZAP passiv und aktiv, manueller Sicherheitstest |
 
 ## Ergebnisse
 
@@ -43,7 +43,7 @@ Release 3 (30.11. bis 18.12.2026): Auswahl und Zusage in der Vorschlagsliste, «
 | Geheimnisprüfung | keine Funde |
 | Hygieneprüfung | 11 von 11 bestanden |
 | Testübersicht der CI | 10 von 10 bestanden |
-| Testfälle der Messung | 13 von 13 bestanden |
+| Testfälle der Messung | 17 von 17 bestanden |
 | Attrappe des Sprachmodells | 5 von 5 bestanden |
 | Einheitentests | 595 von 595 bestanden |
 | Zustandsprüfung und Stammdaten | alle Prüfungen bestanden |
@@ -63,7 +63,11 @@ Die Ergebnisse der automatischen Tests stammen aus dem CI-Lauf vom 18.12.2026 mi
 | Sicherung und Wiederherstellung | Wiederherstellung in 19,9 s, alle 17 Tabellen gleich | [r3-sicherung-2026-12-14.md](messprotokolle/r3-sicherung-2026-12-14.md) |
 | Verschlüsselte Kopie auf dem USB-Stick | Kopie mit AES-256 verschlüsselt und auf dem Stick geprüft, Wiederherstellung aus der Kopie, zwei Alarme mit Behebung | [r3-sicherung-usb-2026-12-17.md](messprotokolle/r3-sicherung-usb-2026-12-17.md) |
 | Verständniskette | 364 von 379 normalen Anliegen richtig (96 %), 121 von 121 Notfällen auf 144, kein Fehlalarm | [r3-verstaendnis-2026-12-14.md](messprotokolle/r3-verstaendnis-2026-12-14.md) |
+| Matching mit Bewertungen und Einsatzerfahrung | 6 von 6 Schritten wie erwartet: gute Bewertungen und Erfahrung bringen nach vorn, schlechte Bewertungen kosten den Rang, die Nähe bleibt das stärkste Kriterium | [r3-matching-2026-12-18-19-36.md](messprotokolle/r3-matching-2026-12-18-19-36.md) |
+| Antwortzeit über das Sprachmodell | vom Absenden bis zu den Vorschlägen im Median 2,9 s, höchstens 4,2 s; 17 von 17 Fällen unter 7 s | [r3-matching-2026-12-18-19-36.md](messprotokolle/r3-matching-2026-12-18-19-36.md#teil-b-antwortzeit-über-das-sprachmodell) |
 | Punkt der Postleitzahl | kleinere Teile im Median 1,4 km entfernt, mit 1,3 % der Adressen | [r3-plz-2026-12-15.md](messprotokolle/r3-plz-2026-12-15.md) |
+
+Die Messung des Matchings zeigt, dass Distanz, Bewertung und Erfahrung wie vorgesehen zusammenwirken und auch der langsamste Fall über das Sprachmodell mit 4,2 s klar im Zielbereich liegt.
 
 Für den Freitext habe ich 525 Sätze auf Deutsch, in Mundart und auf Französisch geschrieben. Viele Menschen in Bern schreiben in Mundart; darum enthält mein Testsatz auch Mundart-Sätze :)
 
@@ -131,5 +135,6 @@ Am 17.12.2026 habe ich auf meinem Rechner mit Mailpit einen ganzen Einsatz durch
 | Schnittstellentests | `node --test "tests/api/*.test.mjs"` mit `API_URL` und `TESTDATEN_PASSWORT`, für alle Fälle zusätzlich `SPRACHMODELL_ATTRAPPE` und `MAILSERVER_URL` mit laufenden Attrappen |
 | Oberflächentests | in `tests/oberflaeche`: `npm ci`, `npx playwright install chromium`, `npx playwright test` mit `OBERFLAECHE_URL` und `TESTDATEN_PASSWORT` |
 | Tests der Sicherung | `docker compose --profile plattform run --rm --no-deps -v "$PWD/tests/sicherung:/tests:ro" --entrypoint bash sicherung /tests/sicherung.test.sh` |
+| Messung Matching mit Bewertungen und Sprachmodell | `node tests/messprotokoll/messen-r3.mjs` mit `API_URL` und `TESTDATEN_PASSWORT`, Plattform mit Sprachmodell ([messung-matching.md](messung-matching.md#messung-in-release-3-bewertungen-einsatzerfahrung-und-sprachmodell)) |
 | Last- und Ausfalltest | [`tests/last/lasttest.ps1`](../tests/last/lasttest.ps1), [`tests/last/ausfalltest.ps1`](../tests/last/ausfalltest.ps1) |
 | Gegenprobe und ZAP | [`tests/sicherheit/gegenprobe.ps1`](../tests/sicherheit/gegenprobe.ps1), [`tests/sicherheit/zap.ps1`](../tests/sicherheit/zap.ps1) |

@@ -64,7 +64,7 @@ Was die Gewichte bedeuten, zeigt der Vergleich mit der Distanz bei 10 km Suchrad
 | 10 Einsätze statt keine | 0.10 | 2.9 km |
 | jetzt verfügbar statt nicht verfügbar | 0.06 | 1.7 km |
 
-Eine Person mit Bewertung 5 von 5 steht bei sonst gleichen Angaben auch 2 km weiter weg noch vor einer Person ohne Bewertungen; bei 3 km Unterschied gewinnt die Nähe. Bei hoher Dringlichkeit (15 km) wiegen dieselben Unterschiede 3.4, 4.3 und 2.6 km auf, bei tiefer (5 km) 1.1, 1.4 und 0.9 km.
+Eine Person mit Bewertung 5 von 5 steht bei sonst gleichen Angaben auch 2 km weiter weg noch vor einer Person ohne Bewertungen; bei 3 km Unterschied gewinnt die Nähe. Bei hoher Dringlichkeit (15 km) wiegen dieselben Unterschiede 3.4, 4.3 und 2.6 km auf, bei tiefer (5 km) 1.1, 1.4 und 0.9 km. Die [Messung in Release 3](messung-matching.md#messung-in-release-3-bewertungen-einsatzerfahrung-und-sprachmodell) bestätigt das mit echten Einsätzen und Bewertungen.
 
 Die Gewichte sind einstellbar, im Abschnitt `Matching:Gewichte` von `appsettings.json` oder über die Umgebung, zum Beispiel `Matching__Gewichte__Distanz=0.5`. Die Schnittstelle bringt sie auf die Summe 1; negative Gewichte oder lauter Nullen verhindern den Start.
 

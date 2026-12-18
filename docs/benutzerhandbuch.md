@@ -13,6 +13,7 @@ Alle Namen, Adressen und Telefonnummern in den Bildern sind erfunden (Testdaten,
 5. [Mandantenadministration](#5-mandantenadministration)
 6. [Plattformbetrieb](#6-plattformbetrieb)
 7. [Häufige Fragen](#7-häufige-fragen)
+8. [Hilfe und Kontakt](#8-hilfe-und-kontakt)
 
 ## 1. Für alle
 
@@ -211,3 +212,13 @@ Technische Aufgaben des Betriebs wie Sicherung, Überwachung und Updates stehen 
 | Warum sehe ich die Telefonnummer der helfenden Person noch nicht? | Kontaktdaten sind erst nach der Zusage sichtbar. Das schützt beide Seiten. |
 | Wer sieht meine Adresse? | Nur Sie und die Person, die zusagt, bis 7 Tage nach dem Abschluss. Danach löscht die Plattform die Adresse. |
 | Der Browser warnt vor dem Zertifikat. | Auf einem Testrechner nutzt die Plattform ein eigenes Zertifikat. Im Pilotbetrieb mit eigener Adresse gilt ein öffentliches Zertifikat ([pilotbetrieb.md](pilotbetrieb.md)). |
+
+## 8. Hilfe und Kontakt
+
+| Anliegen | Kontakt |
+|---|---|
+| Fragen zur Bedienung, zu Ihrem Konto oder zu einer Anfrage | Support per E-Mail `support@soforthilfe.example` oder Telefon `031 000 00 00`, Montag bis Freitag 09–17 Uhr |
+| Die Plattform funktioniert ausserhalb der Servicezeiten nicht | Notfall-Support `031 000 00 99`, nur bei wichtigen Störungen der Plattform |
+| Medizinischer Notfall | **144** anrufen; die Plattform ist kein Notfalldienst |
+
+Der Support leitet Fragen zu einer Anfrage oder einem Einsatz an die Koordination Ihrer Region weiter. Die Angaben stehen auch im Impressum und in der Fusszeile. Adresse, E-Mail-Adresse und Telefonnummern sind Platzhalter, solange die Plattform nicht im Betrieb ist; die Betreiberin ersetzt sie vor dem Start ([betrieb.md](betrieb.md#service-und-sla)).

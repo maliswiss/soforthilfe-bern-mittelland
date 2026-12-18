@@ -10,6 +10,14 @@ Protokolle der Messungen. Das Matching wurde gemessen mit [`messen.mjs`](../../t
 
 Für die Abnahme von Release 2 gilt Messung 3.
 
+## Matching mit Bewertungen, Einsatzerfahrung und Sprachmodell (Release 3)
+
+Protokoll der Messung, erzeugt mit [`messen-r3.mjs`](../../tests/messprotokoll/messen-r3.mjs): wie Bewertungen und Einsatzerfahrung die Reihenfolge der Vorschläge verändern, und die Antwortzeit vom Absenden bis zu den Vorschlägen für Texte über das Sprachmodell ([Beschreibung](../messung-matching.md#messung-in-release-3-bewertungen-einsatzerfahrung-und-sprachmodell)).
+
+| Datum | Protokoll | Tabelle | Ergebnis |
+|---|---|---|---|
+| 18.12.2026, 19:36 | [Protokoll](r3-matching-2026-12-18-19-36.md) | [Schritte und Fälle](r3-matching-2026-12-18-19-36.csv) | 6 von 6 Schritten wie erwartet; 17 von 17 Fällen unter 7 s, Median 2,9 s, höchstens 4,2 s |
+
 ## Lasttest (Release 3)
 
 Protokoll des Lasttests mit k6, erzeugt mit [`lasttest.ps1`](../../tests/last/lasttest.ps1); Szenario, Zielwerte und Befunde beschreibt das Protokoll selbst.
@@ -100,9 +108,11 @@ Protokoll der Prüfung auf meinem Rechner mit [`usb-kopie.ps1`](../../deploy/sic
 | `r2-matching-<Datum>-<Zeit>.md` | Ergebnis, Antwortzeit je Schritt, Messumgebung, Kriterien K1 bis K6, Testfälle mit Begründungen und Zeiten, Notfälle; ab Messung 2 die Zusatzmessung |
 | `r2-matching-<Datum>-<Zeit>.csv` | ein Fall pro Zeile mit Weg, Sicherheit, Kriterien, Rang 1, Distanz und Zeiten je Schritt |
 | `r2-matching-<Datum>-<Zeit>-zusatz.csv` | ein Zusatzfall pro Zeile mit erwarteter und erkannter Kategorie, Weg, Bewertung und Zeit |
+| `r3-matching-<Datum>-<Zeit>.md` | Ergebnis, Teil A mit Reihenfolge, Teilpunkten und Begründungen je Schritt, Teil B mit Zeiten je Fall und Schritt, Messumgebung |
+| `r3-matching-<Datum>-<Zeit>.csv` | Teil A ein Vorschlag pro Zeile mit Teilpunkten und Punktzahl, Teil B ein Fall pro Zeile mit Weg und Zeiten je Schritt |
 
 Die Tabellen sind UTF-8 mit Semikolon als Trennzeichen und lassen sich direkt in einer Tabellenkalkulation öffnen.
 
 ## Daten
 
-Die Protokolle enthalten nur fiktive Daten: die Helfenden der Messdaten aus [`testfaelle.json`](../../tests/messprotokoll/testfaelle.json) mit Adressen unter `beispiel.invalid`, die Testdaten der Plattform und die vor der Messung festgelegten Texte. Sie enthalten keine Zugangsdaten. Bei Notfällen steht nur der erkannte Begriff im Protokoll, nie Konto, Adresse oder Name.
+Die Protokolle enthalten nur fiktive Daten: die Helfenden der Messdaten aus [`testfaelle.json`](../../tests/messprotokoll/testfaelle.json) und [`r3-faelle.json`](../../tests/messprotokoll/r3-faelle.json) mit Adressen unter `beispiel.invalid`, die Testdaten der Plattform und die vor der Messung festgelegten Texte. Sie enthalten keine Zugangsdaten. Bei Notfällen steht nur der erkannte Begriff im Protokoll, nie Konto, Adresse oder Name.
